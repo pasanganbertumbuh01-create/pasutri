@@ -163,10 +163,50 @@ function mergeLocalRoom(code, patch) {
 /* ============================================================================
    HOST (MAIN SCREEN: TV / LAPTOP)
 ============================================================================ */
+async function resolveCoupleProfileNames(ownerKey) {
+    let p1 = (localStorage.getItem("lovalove_p1") || "").trim();
+    let p2 = (localStorage.getItem("lovalove_p2") || "").trim();
+    try {
+        const lp = window.LovaCouple?.profiles;
+        if (lp?.player1?.name) p1 = lp.player1.name;
+        if (lp?.player2?.name) p2 = lp.player2.name;
+    } catch (_) {}
+    if ((!p1 || !p2) && ownerKey && ownerKey.startsWith("couple_")) {
+        try {
+            const cSnap = await get(ref(database, `couples/${ownerKey}`));
+            const c = cSnap.val();
+            if (c) {
+                const [u1, u2] = await Promise.all([
+                    c.player1Uid ? get(ref(database, `users/${c.player1Uid}/name`)).catch(() => null) : null,
+                    c.player2Uid ? get(ref(database, `users/${c.player2Uid}/name`)).catch(() => null) : null
+                ]);
+                if (u1?.exists() && u1.val()) p1 = String(u1.val());
+                if (u2?.exists() && u2.val()) p2 = String(u2.val());
+            }
+        } catch (_) {}
+    }
+    return {
+        p1: p1 || "Player 1",
+        p2: p2 || "Player 2"
+    };
+}
+
+export async function fetchAirConsoleProfileNames(code) {
+    const cleanCode = String(code || "").replace(/\D/g, "").slice(0, 6);
+    if (cleanCode.length !== 6) return null;
+    try {
+        const snap = await get(ref(database, `airconsole/${cleanCode}/profileNames`));
+        if (snap.exists() && snap.val()) return snap.val();
+    } catch (_) {}
+    const local = readLocalRoom(cleanCode);
+    return local?.profileNames || null;
+}
+
 export async function createAirConsoleHost({ game, initialState = {}, preservePlayers = false, onPlayersChange, onCommand, onModeChange }) {
     const resolved = await resolveBoundAirConsoleCode();
     const code = resolved.code;
     const ownerKey = resolved.ownerKey;
+    const profileNames = await resolveCoupleProfileNames(ownerKey);
     const roomRef = ref(database, `airconsole/${code}`);
     let useLocalFallback = false;
     let unsubFirebase = null;
@@ -191,6 +231,7 @@ export async function createAirConsoleHost({ game, initialState = {}, preservePl
     const initialRoom = {
         code,
         ownerKey,
+        profileNames,
         game,
         status: (preservePlayers && existingRoom?.status === "playing") ? "playing" : "lobby",
         hostSlot: existingRoom?.hostSlot || "",
@@ -202,7 +243,7 @@ export async function createAirConsoleHost({ game, initialState = {}, preservePl
 
     try {
         if (preservePlayers && existingRoom) {
-            await update(roomRef, { game, status: initialRoom.status, state: initialState, command: null });
+            await update(roomRef, { game, profileNames, status: initialRoom.status, state: initialState, command: null });
         } else {
             await set(roomRef, initialRoom);
         }
