@@ -798,4 +798,11 @@
   } else {
     mountAmbient();
   }
+
+  /* ---------- PWA SERVICE WORKER REGISTRATION (CLEAN STANDALONE WEB APP) ---------- */
+  if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
 })();
