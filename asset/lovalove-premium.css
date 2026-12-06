@@ -9488,25 +9488,69 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
     font-size: 0.9rem !important;
   }
 
-  /* 1. Monopoli: Spacious Readable Board + Bigger Center Controls */
+  /* 1. Monopoli (LovePolly): Spacious Readable Board + Full-Size Center Controls */
+  body[data-ll-game="monopoli"]:not(.starting) {
+    padding: 8px 56px 14px 10px !important;
+  }
   body[data-ll-game="monopoli"] .game-container {
     height: auto !important;
     min-height: 100dvh !important;
+    align-items: flex-start !important;
   }
   body[data-ll-game="monopoli"] .monopoly-board {
-    width: min(calc(100vw - 64px), 780px) !important;
+    width: min(calc(100vw - 68px), 820px) !important;
     height: auto !important;
-    min-height: 520px !important;
+    min-height: 560px !important;
+    max-width: calc(100vw - 68px) !important;
     max-height: none !important;
   }
+  body[data-ll-game="monopoli"] .tile-title {
+    font-size: 0.66rem !important;
+    line-height: 1.15 !important;
+  }
+  body[data-ll-game="monopoli"] .tile-icon {
+    font-size: 1.05rem !important;
+  }
+  body[data-ll-game="monopoli"] .center-logo.ll-arena-2col {
+    grid-template-columns: 1.08fr auto !important;
+    gap: 16px !important;
+    padding: 14px 18px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col {
+    gap: 10px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .center-photo-circle {
+    width: 50px !important;
+    height: 50px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .player-card {
+    padding: 8px 12px !important;
+    min-height: 44px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .player-info h4 {
+    font-size: 0.88rem !important;
+  }
+  body[data-ll-game="monopoli"] .ll-player-step-btn {
+    margin-top: 5px !important;
+    padding: 6px 12px !important;
+    min-height: 34px !important;
+    font-size: 0.78rem !important;
+  }
   body[data-ll-game="monopoli"] .ll-arena-left-col .ll-clickable-dice {
-    width: 82px !important;
-    height: 82px !important;
+    width: 112px !important;
+    height: 112px !important;
   }
   body[data-ll-game="monopoli"] .ll-arena-2col .arena-challenge-zone {
-    width: 190px !important;
-    max-width: 190px !important;
-    height: 260px !important;
+    width: 220px !important;
+    max-width: 220px !important;
+    height: 295px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-2col .ll-deal-mini:not(.has-saved-card) .ll-deal-circle {
+    width: 126px !important;
+    height: 126px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-2col .ll-deal-mini:not(.has-saved-card) .ll-deal-circle-title {
+    font-size: 0.92rem !important;
   }
 
   /* 2. Ular Tangga: Full Comfortable Square Board + Readable Sidebar */
