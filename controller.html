@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>LovaLove Controller — Console Mode</title>
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest-controller.json">
     <meta name="theme-color" content="#e82575">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -841,12 +841,12 @@
                 <div class="connect-brand-icon"><i class="fa-solid fa-gamepad"></i></div>
                 <div><span class="kicker"><i class="fa-solid fa-tv"></i> CONSOLE MODE CONTROLLER</span></div>
                 <h1 style="font-size:1.75rem;margin-bottom:6px;line-height:1.15;">Sambungkan ke Layar</h1>
-                <p style="font-size:0.84rem;color:#7d3a5a;line-height:1.55;margin-bottom:16px;">Masukkan 6 digit kode dari layar TV/Laptop, pilih slot pemain, lalu kendalikan permainan dari sini.</p>
+                <p style="font-size:0.84rem;color:#7d3a5a;line-height:1.55;margin-bottom:16px;">Masukkan 6 digit kode dari layar TV/Laptop, lalu klik pilih namamu sesuai profil pasangan.</p>
                 <div class="field" style="margin-bottom:0;">
-                    <label>Pilih Slot Pemain</label>
+                    <label>Pilih Nama Pemain (Sesuai Profil)</label>
                     <div class="slot-grid">
-                        <button type="button" class="slot-btn active" data-slot="p1"><i class="fa-solid fa-xmark"></i> Player 1</button>
-                        <button type="button" class="slot-btn" data-slot="p2"><i class="fa-solid fa-heart"></i> Player 2</button>
+                        <button type="button" class="slot-btn active" data-slot="p1"><i class="fa-solid fa-xmark"></i> <span id="slotNameP1">Player 1</span></button>
+                        <button type="button" class="slot-btn" data-slot="p2"><i class="fa-solid fa-heart"></i> <span id="slotNameP2">Player 2</span></button>
                     </div>
                 </div>
             </div>
@@ -855,12 +855,11 @@
                     <label for="roomCodeInput">Kode Room (6 Angka)</label>
                     <input id="roomCodeInput" class="code-input" type="tel" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
                 </div>
-                <div class="field">
-                    <label for="playerNameInput">Nama Kamu</label>
-                    <input id="playerNameInput" class="name-input" type="text" maxlength="18" placeholder="Contoh: Abdan / Isti">
-                </div>
                 <button type="button" id="connectBtn" class="btn-main">
                     <i class="fa-solid fa-link"></i> SAMBUNGKAN KE LAYAR
+                </button>
+                <button type="button" id="installControllerBtn" class="btn-soft hidden" style="width:100%;margin-top:8px;border-radius:999px;">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Pasang Aplikasi Controller (Full Screen)
                 </button>
                 <p id="connectError" class="err-msg" role="status" aria-live="polite"></p>
             </div>
@@ -982,18 +981,54 @@
     <div id="setToast" class="set-toast"></div>
 
     <script type="module">
-        import { joinAirConsoleController, resolveBoundAirConsoleCode } from "./asset/lovalove-airconsole.js";
+        import { joinAirConsoleController, resolveBoundAirConsoleCode, fetchAirConsoleProfileNames } from "./asset/lovalove-airconsole.js";
 
         const connectView = document.getElementById("connectView");
         const waitingView = document.getElementById("waitingView");
         const gamepadView = document.getElementById("gamepadView");
         const roomCodeInput = document.getElementById("roomCodeInput");
-        const playerNameInput = document.getElementById("playerNameInput");
+        const slotNameP1El = document.getElementById("slotNameP1");
+        const slotNameP2El = document.getElementById("slotNameP2");
         const connectBtn = document.getElementById("connectBtn");
         const connectError = document.getElementById("connectError");
         const waitingStatusText = document.getElementById("waitingStatusText");
         const settingsModal = document.getElementById("ctrlSettingsModal");
         const toastEl = document.getElementById("setToast");
+
+        let profileNames = {
+            p1: (localStorage.getItem("lovalove_p1") || "").trim() || "Player 1",
+            p2: (localStorage.getItem("lovalove_p2") || "").trim() || "Player 2"
+        };
+
+        function applySlotProfileNames(names) {
+            if (names?.p1) profileNames.p1 = names.p1;
+            if (names?.p2) profileNames.p2 = names.p2;
+            if (slotNameP1El) slotNameP1El.textContent = profileNames.p1;
+            if (slotNameP2El) slotNameP2El.textContent = profileNames.p2;
+        }
+        applySlotProfileNames(profileNames);
+
+        async function refreshNamesForCode(code) {
+            const clean = String(code || "").replace(/\D/g, "").slice(0, 6);
+            if (clean.length !== 6) return;
+            const fetched = await fetchAirConsoleProfileNames(clean);
+            if (fetched) applySlotProfileNames(fetched);
+        }
+
+        let deferredInstallPrompt = null;
+        const installBtn = document.getElementById("installControllerBtn");
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            if (!isStandaloneApp() && installBtn) installBtn.classList.remove("hidden");
+        });
+        installBtn?.addEventListener("click", async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (_) {}
+            deferredInstallPrompt = null;
+            installBtn.classList.add("hidden");
+        });
 
         let selectedSlot = "p1";
         let controller = null;
@@ -1096,16 +1131,21 @@
         const urlCode = (params.get("code") || localStorage.getItem("lovalove_airconsole_code") || "").replace(/\D/g, "").slice(0, 6);
         if (urlCode) {
             roomCodeInput.value = urlCode;
+            refreshNamesForCode(urlCode);
         } else {
             resolveBoundAirConsoleCode().then((res) => {
-                if (res?.code && !roomCodeInput.value.trim()) roomCodeInput.value = res.code;
+                if (res?.code && !roomCodeInput.value.trim()) {
+                    roomCodeInput.value = res.code;
+                    refreshNamesForCode(res.code);
+                }
             }).catch(() => {});
         }
+        roomCodeInput.addEventListener("input", () => {
+            const val = roomCodeInput.value.replace(/\D/g, "").slice(0, 6);
+            if (val.length === 6) refreshNamesForCode(val);
+        });
         const urlSlot = params.get("slot");
         if (urlSlot === "p2") selectedSlot = "p2";
-
-        const savedName = localStorage.getItem(selectedSlot === "p1" ? "lovalove_p1" : "lovalove_p2") || "";
-        if (savedName) playerNameInput.value = savedName;
 
         document.querySelectorAll(".slot-btn").forEach(btn => {
             btn.classList.toggle("active", btn.dataset.slot === selectedSlot);
@@ -1113,21 +1153,23 @@
                 vibe();
                 selectedSlot = btn.dataset.slot;
                 document.querySelectorAll(".slot-btn").forEach(b => b.classList.toggle("active", b === btn));
-                const pref = localStorage.getItem(selectedSlot === "p1" ? "lovalove_p1" : "lovalove_p2");
-                if (pref && !playerNameInput.value.trim()) playerNameInput.value = pref;
             });
         });
 
         connectBtn.addEventListener("click", async () => {
             vibe(20);
+            enterConsoleFullscreen();
             connectError.textContent = "";
             waitingStatusText.textContent = "Menyambungkan ke layar";
             showScreen("waiting");
 
+            await refreshNamesForCode(roomCodeInput.value);
+            const chosenName = selectedSlot === "p1" ? profileNames.p1 : profileNames.p2;
+
             const res = await joinAirConsoleController({
                 code: roomCodeInput.value,
                 slot: selectedSlot,
-                name: playerNameInput.value.trim() || (selectedSlot === "p1" ? "Player 1" : "Player 2"),
+                name: chosenName,
                 onRoomUpdate: renderRoom,
                 onError: (msg) => {
                     showScreen("connect");

@@ -1,0 +1,25 @@
+{
+  "name": "LovaLove Controller",
+  "short_name": "LovaLove Pad",
+  "description": "Controller HP full-screen untuk Console Mode LovaLove Games.",
+  "start_url": "/controller.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#fff5f9",
+  "theme_color": "#e82575",
+  "icons": [
+    {
+      "src": "/asset/lovalovehome.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/asset/lovalovehome.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
