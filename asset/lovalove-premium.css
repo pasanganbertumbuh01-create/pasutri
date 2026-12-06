@@ -1042,7 +1042,8 @@ body[data-ll-game="ulartangga"] .cover-note {
   color: var(--vg-ink-soft) !important;
 }
 
-body[data-ll-game="monopoli"] .start-primary {
+body[data-ll-game="monopoli"] .start-primary,
+body[data-ll-game="ulartangga"] .cover-primary {
   font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif !important;
   background: linear-gradient(180deg, #ff74ae 0%, #f02f7e 55%, #d61a68 100%) !important;
   color: #ffffff !important;
@@ -1051,13 +1052,122 @@ body[data-ll-game="monopoli"] .start-primary {
   box-shadow: 0 6px 0 #9e104a, 0 12px 24px rgba(214, 26, 104, 0.34), inset 0 2px 1px rgba(255, 255, 255, 0.55) !important;
 }
 
-body[data-ll-game="monopoli"] .start-secondary {
+body[data-ll-game="monopoli"] .start-secondary,
+body[data-ll-game="ulartangga"] .cover-secondary {
   font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif !important;
   background: linear-gradient(180deg, #ffffff 0%, #ffeef4 100%) !important;
   color: var(--vg-ink) !important;
   border: 2px solid #f4b2cc !important;
   border-radius: 999px !important;
   box-shadow: 0 5px 0 #e095b3, 0 8px 18px rgba(154, 42, 89, 0.14) !important;
+}
+
+/* Ular Tangga (#startOverlay): Unified 2-Column Side-by-Side Player Picker Card */
+body[data-ll-game="ulartangga"] #startOverlay {
+  z-index: 20000 !important;
+  background: rgba(74, 18, 48, 0.58) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .start-modal {
+  width: min(560px, calc(100vw - 28px)) !important;
+  padding: 26px 28px !important;
+  border-radius: 30px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fff0f6 100%) !important;
+  border: 3px solid #f7b8d2 !important;
+  box-shadow: 0 10px 0 #df8cae, 0 28px 65px rgba(110, 18, 58, 0.34), inset 0 2px 0 #ffffff !important;
+  color: #4a1530 !important;
+  text-align: center !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .start-modal .hero-heart {
+  display: none !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .start-modal .modal-kicker {
+  display: inline-block !important;
+  padding: 4px 14px !important;
+  border-radius: 999px !important;
+  background: #ffe3f0 !important;
+  color: #c2145d !important;
+  font-family: 'Fredoka', sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  margin-bottom: 6px !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .start-modal h2 {
+  font-family: 'Fredoka', sans-serif !important;
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem) !important;
+  color: #8a1647 !important;
+  margin: 0 0 6px !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .start-modal .modal-sub {
+  font-size: 0.84rem !important;
+  color: #7d3a5a !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  margin-bottom: 16px !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .input-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  margin: 0 0 18px !important;
+  text-align: center !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .input-grid > div {
+  background: #ffffff !important;
+  border: 2px solid #f7c2d8 !important;
+  border-radius: 20px !important;
+  padding: 14px 12px !important;
+  box-shadow: 0 4px 0 #e6a6c1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .profile-preview {
+  width: 58px !important;
+  height: 58px !important;
+  margin: 0 auto !important;
+  border: 3px solid #ff74ae !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .input-grid label {
+  font-family: 'Fredoka', sans-serif !important;
+  font-size: 0.78rem !important;
+  color: #8a1647 !important;
+  letter-spacing: 0.06em !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay .input-grid select {
+  width: 100% !important;
+  padding: 10px 12px !important;
+  border: 2px solid #f2b5cf !important;
+  border-radius: 13px !important;
+  background: #fff9fc !important;
+  color: #4a1530 !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+}
+
+body[data-ll-game="ulartangga"] #startOverlay #startBtn {
+  min-height: 48px !important;
+  border-radius: 999px !important;
+  font-family: 'Fredoka', sans-serif !important;
+  font-size: 0.96rem !important;
+  font-weight: 700 !important;
+  border: 2.5px solid #ffd4e6 !important;
+  background: linear-gradient(180deg, #ff6da8 0%, #e82575 58%, #c2145d 100%) !important;
+  box-shadow: 0 5px 0 #940d46, 0 12px 24px rgba(232, 37, 117, 0.28) !important;
 }
 
 /* ============================================================================
