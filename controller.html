@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>LovaLove Controller — Console Mode</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#e82575">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="asset/lovalovehome.png">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -1038,6 +1044,10 @@
 
         document.addEventListener("pointerdown", () => {
             try {
+                const isStandalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone;
+                if (!isStandalone && window.innerWidth <= 960 && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                }
                 if (window.innerWidth <= 900 && screen.orientation && screen.orientation.lock) {
                     screen.orientation.lock("landscape").catch(() => {});
                 }
