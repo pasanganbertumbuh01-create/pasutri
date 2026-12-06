@@ -179,8 +179,19 @@ export function mountAirConsoleHost({
     const pill = document.createElement("div");
     pill.id = "llAcLivePill";
     pill.className = "ac-floating-pill";
-    pill.innerHTML = `<i class="fa-solid fa-tv"></i><span>CONSOLE MODE · <b id="llAcPillCode">------</b></span><span id="llAcPillP1">P1</span><span id="llAcPillP2">P2</span><button type="button" id="llAcExitBtn" class="ac-exit-btn">Keluar</button>`;
+    pill.innerHTML = `<i class="fa-solid fa-tv"></i><span>CONSOLE MODE · <b id="llAcPillCode">------</b></span><span id="llAcPillP1">P1</span><span id="llAcPillP2">P2</span><button type="button" id="llAcFsBtn" class="ac-exit-btn" style="background:#2485f5;" title="Layar Penuh"><i class="fa-solid fa-expand"></i></button><button type="button" id="llAcExitBtn" class="ac-exit-btn">Keluar</button>`;
     document.body.appendChild(pill);
+
+    function enterHostFullscreen() {
+        try {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                const el = document.documentElement;
+                const req = el.requestFullscreen || el.webkitRequestFullscreen;
+                if (req) Promise.resolve(req.call(el)).catch(() => {});
+            }
+        } catch (_) {}
+    }
+    pill.querySelector("#llAcFsBtn")?.addEventListener("click", enterHostFullscreen);
 
     let host = null;
     let active = false;
@@ -242,6 +253,7 @@ export function mountAirConsoleHost({
             started = true;
             setAirConsoleSessionActive(true);
             document.body.classList.add("ll-airconsole-watch-only");
+            enterHostFullscreen();
             modal.classList.remove("active");
             modal.setAttribute("aria-hidden", "true");
             pill.classList.add("active");
@@ -264,6 +276,7 @@ export function mountAirConsoleHost({
                 started = true;
                 setAirConsoleSessionActive(true);
                 document.body.classList.add("ll-airconsole-watch-only");
+                enterHostFullscreen();
                 modal.classList.remove("active");
                 modal.setAttribute("aria-hidden", "true");
                 pill.classList.add("active");
@@ -370,7 +383,7 @@ export function mountAirConsoleHost({
             btn.type = "button";
             btn.className = "ll-ac-launch-btn";
             btn.innerHTML = '<i class="fa-solid fa-mobile-screen-button"></i> CONSOLE MODE (TV + HP)';
-            btn.addEventListener("click", () => openAirConsole(false));
+            btn.addEventListener("click", () => { enterHostFullscreen(); openAirConsole(false); });
             container.appendChild(btn);
         }
         if (isAirConsoleSessionActive()) {
