@@ -4,36 +4,175 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk | LovaLove Games</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        :root { --pink: #f3a6b8; --gold: #ffe082; --panel: rgba(25, 10, 31, .92); }
+        :root {
+            --pink: #e82575;
+            --pink-dark: #940d46;
+            --berry: #8a1647;
+            --berry-soft: #7d3a5a;
+        }
         * { box-sizing: border-box; }
-        body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 20px; overflow-x: hidden; overflow-y: auto; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; background: radial-gradient(circle at 50% 20%, rgba(224,122,147,.22), transparent 32%), linear-gradient(145deg, #08030b, #21102a 52%, #08030b); }
-        .login-card { width: min(430px, 100%); padding: 34px 28px; border: 1px solid rgba(243,166,184,.25); border-radius: 26px; background: var(--panel); box-shadow: 0 28px 80px rgba(0,0,0,.5); }
-        .brand { margin-bottom: 26px; text-align: center; }
-        .brand-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 20px; color: var(--gold); background: rgba(255,255,255,.06); font-size: 26px; }
-        .eyebrow { margin-bottom: 9px; color: var(--pink); font-size: .65rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
-        h1 { margin: 0; font-family: Cinzel, serif; font-size: 1.8rem; color: var(--gold); }
-        .intro { margin: 10px 0 0; color: rgba(255,255,255,.7); font-size: .82rem; line-height: 1.6; text-align: center; }
-        form { display: grid; gap: 13px; }
-        label { display: grid; gap: 7px; color: #e9cbd4; font-size: .73rem; font-weight: 700; }
-        input { width: 100%; padding: 13px 14px; border: 1px solid rgba(243,166,184,.22); border-radius: 12px; outline: none; color: #fff; background: rgba(7,3,12,.72); font: inherit; }
-        input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(243,166,184,.1); }
-        button { width: 100%; padding: 13px 16px; border: 0; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #ed7895, #a93458); font: 700 .82rem 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
-        button:disabled { cursor: wait; opacity: .6; }
-        .google-button { margin-top: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); color: #fff; }
-        .google-button:hover { background: rgba(255,255,255,.12); }
-        .switch { margin: 18px 0 0; color: rgba(255,255,255,.62); font-size: .74rem; text-align: center; }
-        .switch button { width: auto; padding: 0; color: var(--gold); background: transparent; font-size: inherit; }
-        .status { min-height: 20px; margin: 4px 0 0; color: #ffb4c5; font-size: .73rem; line-height: 1.45; text-align: center; }
-        .forgot-password { padding: 0; color: var(--gold); background: transparent; font-size: .74rem; }
+        body {
+            min-height: 100dvh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            color: #4a1530;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background:
+                radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.72), transparent 36%),
+                radial-gradient(circle at 84% 80%, rgba(255, 173, 210, 0.42), transparent 38%),
+                linear-gradient(155deg, #fff5f9 0%, #ffe2f0 52%, #ffd2e7 100%);
+        }
+        .login-card {
+            position: relative;
+            width: min(440px, 100%);
+            padding: 32px 28px 26px;
+            border: 3px solid #f7b8d2;
+            border-radius: 30px;
+            background: linear-gradient(180deg, #ffffff 0%, #fff0f6 100%);
+            box-shadow: 0 10px 0 #df8cae, 0 28px 65px rgba(138, 22, 71, 0.24), inset 0 2px 0 #ffffff;
+        }
+        .brand { margin-bottom: 22px; text-align: center; }
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border: 3px solid #ffd4e6;
+            border-radius: 22px;
+            color: #ffffff;
+            background: linear-gradient(160deg, #ff70ac 0%, #e82575 62%, #b81256 100%);
+            box-shadow: 0 6px 0 #940d46, 0 14px 26px rgba(232, 37, 117, 0.28);
+            font-size: 26px;
+        }
+        .eyebrow {
+            display: inline-block;
+            margin-bottom: 8px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: #ffe3f0;
+            color: #c2145d;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        h1 {
+            margin: 0;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.95rem;
+            font-weight: 700;
+            color: var(--berry);
+        }
+        .intro {
+            margin: 8px 0 0;
+            color: var(--berry-soft);
+            font-size: 0.84rem;
+            font-weight: 600;
+            line-height: 1.55;
+            text-align: center;
+        }
+        form { display: grid; gap: 12px; }
+        label {
+            display: grid;
+            gap: 6px;
+            color: var(--berry);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #f2b3ce;
+            border-radius: 15px;
+            outline: none;
+            color: #4a1530;
+            background: #ffffff;
+            font: 600 0.88rem 'Plus Jakarta Sans', sans-serif;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input::placeholder { color: #b98da2; font-weight: 500; }
+        input:focus {
+            border-color: var(--pink);
+            box-shadow: 0 0 0 3px rgba(232, 37, 117, 0.14);
+        }
+        button {
+            width: 100%;
+            padding: 13px 18px;
+            border: 2.5px solid #ffd4e6;
+            border-radius: 999px;
+            color: #ffffff;
+            background: linear-gradient(180deg, #ff6da8 0%, #e82575 58%, #c2145d 100%);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #940d46, 0 12px 24px rgba(232, 37, 117, 0.25);
+            transition: transform 0.14s ease;
+        }
+        button:hover:not(:disabled) { transform: translateY(-2px); }
+        button:active:not(:disabled) { transform: translateY(2px); }
+        button:disabled { cursor: wait; opacity: 0.6; }
+        .google-button {
+            margin-top: 2px;
+            border: 2px solid #f0a7c7;
+            background: linear-gradient(180deg, #ffffff 0%, #ffeaf3 100%);
+            color: var(--berry);
+            box-shadow: 0 4px 0 #d98aa9;
+        }
+        .google-button:hover:not(:disabled) { background: linear-gradient(180deg, #ffffff 0%, #ffe0ee 100%); }
+        .switch {
+            margin: 14px 0 0;
+            color: var(--berry-soft);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        .switch button {
+            width: auto;
+            padding: 0 2px;
+            border: 0;
+            border-radius: 0;
+            color: #d61b69;
+            background: transparent;
+            box-shadow: none;
+            font-size: inherit;
+            text-decoration: underline;
+        }
+        .status {
+            min-height: 20px;
+            margin: 2px 0 0;
+            color: #c2145d;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.45;
+            text-align: center;
+        }
+        .forgot-password {
+            padding: 2px 0;
+            border: 0;
+            border-radius: 0;
+            color: #b41256;
+            background: transparent;
+            box-shadow: none;
+            font-size: 0.8rem;
+        }
         .hidden { display: none; }
     </style>
 </head>
 <body>
     <main class="login-card">
         <div class="brand">
-            <div class="brand-icon">&#9829;</div>
+            <div class="brand-icon"><i class="fa-solid fa-heart"></i></div>
             <div class="eyebrow">LovaLove Games</div>
             <h1 id="pageTitle">Selamat Datang</h1>
             <p class="intro" id="pageIntro">Masuk untuk menyimpan profil dan bermain bersama pasangan.</p>
@@ -88,7 +227,7 @@
         updateLicenseField();
 
         onAuthStateChanged(auth, user => {
-            if (user && !user.isAnonymous && sessionStorage.getItem('lovalove_license_verified') === '1') window.location.replace('Index.html');
+            if (user && !user.isAnonymous && sessionStorage.getItem('lovalove_license_verified') === '1') window.location.replace('index.html');
             if (user?.isAnonymous) signOut(auth);
         });
 
@@ -183,7 +322,7 @@
                     ? await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)
                     : { user: (await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)).user };
                 await verifyLicense(userCredential.user, licenseInput.value);
-                window.location.replace('Index.html');
+                window.location.replace('index.html');
             } catch (error) {
                 authStatus.textContent = error.message || '';
                 if (error.code) showError(error);
@@ -197,7 +336,7 @@
             try {
                 const result = await signInWithPopup(auth, new GoogleAuthProvider());
                 await verifyLicense(result.user, licenseInput.value);
-                window.location.replace('Index.html');
+                window.location.replace('index.html');
             } catch (error) {
                 authStatus.textContent = error.message || '';
                 if (error.code) showError(error);
