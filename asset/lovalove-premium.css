@@ -9719,19 +9719,6 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
     gap: 10px !important;
   }
 
-  /* 5. Yes or No / Truth or Dare / One Word: Larger Wheels & Cards */
-  body[data-ll-game="yesorno"] .ll-yn-arena,
-  body[data-ll-game="trueordare"] .game-container,
-  body[data-ll-game="belajar"] .game-shell {
-    height: auto !important;
-    min-height: calc(100dvh - 16px) !important;
-  }
-  body[data-ll-game="yesorno"] .wheel-wrapper,
-  body[data-ll-game="trueordare"] .wheel-wrapper {
-    width: min(330px, 44vw) !important;
-    height: min(330px, 44vw) !important;
-  }
-
   /* 6. Sambung Cerita (Cerita): Clean Spacious Layout + Smooth Scroll */
   body[data-ll-game="cerita"] {
     height: auto !important;
@@ -9821,13 +9808,88 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
     padding-bottom: 4px !important;
   }
 
-  /* 8. Botol Perasaan / Cari Kata / Puzzle / Book */
+  /* 8. Yes or No / Truth or Dare / One Word: Unclipped Cards + Clean Action Buttons Below */
+  body[data-ll-game="yesorno"] .ll-yn-arena,
+  body[data-ll-game="trueordare"] .game-container,
+  body[data-ll-game="belajar"] .game-shell {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 14px 60px 22px 16px !important;
+  }
+  body[data-ll-game="yesorno"] .ll-yn-arena {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+    gap: 16px !important;
+  }
+  body[data-ll-game="yesorno"] .wheel-col,
+  body[data-ll-game="yesorno"] .card-col,
+  body[data-ll-game="yesorno"] .challenge-card,
+  body[data-ll-game="trueordare"] .arena-grid,
+  body[data-ll-game="trueordare"] .wheel-section,
+  body[data-ll-game="trueordare"] .number-grid-section,
+  body[data-ll-game="belajar"] .main-grid,
+  body[data-ll-game="belajar"] .wheel-card,
+  body[data-ll-game="belajar"] .result-card {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body[data-ll-game="yesorno"] .wheel-wrapper,
+  body[data-ll-game="trueordare"] .wheel-wrapper {
+    width: min(300px, 42vw) !important;
+    height: min(300px, 42vw) !important;
+    margin: 0 auto 10px !important;
+  }
+
+  /* 9. Botol Perasaan (Jujur) & Cari Kata (Labirin): Clean Non-Overlapping Grid & Bottom Controls */
   body[data-ll-game="jujur"] .container,
   body[data-ll-game="labirin"] .container,
   body[data-ll-game="puzzle"] .game-container,
   body[data-ll-game="book"] .app-shell {
     height: auto !important;
+    max-height: none !important;
     min-height: calc(100dvh - 16px) !important;
+    overflow: visible !important;
+    padding: 14px 60px 22px 16px !important;
+  }
+  body[data-ll-game="jujur"] .players-wrapper,
+  body[data-ll-game="jujur"] .game-shell,
+  body[data-ll-game="labirin"] .board-layout,
+  body[data-ll-game="labirin"] .word-grid-card,
+  body[data-ll-game="puzzle"] .puzzle-wrapper {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body[data-ll-game="puzzle"] #puzzleBoard {
+    width: min(calc(100vw - 320px), 340px) !important;
+    height: min(calc(100vw - 320px), 340px) !important;
+  }
+
+  /* 10. Couple Book: Stack Editor & Live Preview cleanly on small mobile */
+  body[data-ll-game="book"] #builderPage,
+  body[data-ll-game="book"] #libraryPage,
+  body[data-ll-game="book"] .builder-layout,
+  body[data-ll-game="book"] .live-preview {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body[data-ll-game="book"] .builder-layout {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Universal Guarantee: Bottom Action Bars never overlap cards in Mobile Landscape */
+  body[data-ll-game] .bottom-controls,
+  body[data-ll-game] .controls,
+  body[data-ll-game] .game-actions,
+  body[data-ll-game] .actions,
+  body[data-ll-game] .preview-nav {
+    position: static !important;
+    flex-shrink: 0 !important;
+    margin-top: 12px !important;
+    padding-bottom: 4px !important;
   }
 }
 
