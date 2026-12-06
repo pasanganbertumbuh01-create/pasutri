@@ -9421,9 +9421,160 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
   body[data-ll-game] .ll-unified-splash .cover-actions > button:not(.ll-ac-launch-btn),
   body[data-ll-game] .ll-unified-splash .start-actions > button:not(.ll-ac-launch-btn),
   body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
-    min-height: 38px !important;
-    padding: 8px 14px !important;
-    font-size: 0.8rem !important;
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+    font-size: 0.9rem !important;
+  }
+}
+
+/* ============================================================================
+   MOBILE LANDSCAPE COMFORTABLE SCALE + SMOOTH LIGHT SCROLL (<= 960px)
+   - Keeps Laptop & Large Desktop (>= 961px) 100% 1-screen widescreen
+   - Enlarges buttons, boards, text, and cards on Mobile Landscape so it's easy
+     to tap and read with light vertical scrolling instead of tiny squished UI
+============================================================================ */
+@media (max-width: 960px) and (orientation: landscape) {
+  html,
+  body[data-ll-game] {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body[data-ll-game] .ll-intro-gate,
+  body[data-ll-game] .opening-screen,
+  body[data-ll-game] .start-screen,
+  body[data-ll-game] .cover-screen {
+    overflow-y: auto !important;
+    padding: 16px 18px !important;
+  }
+
+  body[data-ll-game] .ll-unified-splash {
+    max-height: none !important;
+    padding: 16px 20px 18px !important;
+  }
+
+  body[data-ll-game] .ll-unified-splash .ll-splash-art img {
+    max-height: 120px !important;
+  }
+
+  body[data-ll-game] .ll-unified-splash h1 {
+    font-size: 1.75rem !important;
+  }
+
+  body[data-ll-game] .ll-unified-splash .opening-subtitle {
+    font-size: 0.9rem !important;
+  }
+
+  /* Comfortable HUD Orbs */
+  body[data-ll-game] .ll-game-hud .ll-hud-orb,
+  body[data-ll-game] .ll-music-fab {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 1rem !important;
+  }
+
+  /* Bigger Tap-Friendly Buttons across all games */
+  body[data-ll-game] .btn-action,
+  body[data-ll-game] .action-btn,
+  body[data-ll-game] .primary,
+  body[data-ll-game] .secondary,
+  body[data-ll-game] .mini-action,
+  body[data-ll-game] .btn {
+    min-height: 42px !important;
+    padding: 10px 18px !important;
+    font-size: 0.9rem !important;
+  }
+
+  /* 1. Monopoli: Spacious Readable Board + Bigger Center Controls */
+  body[data-ll-game="monopoli"] .game-container {
+    height: auto !important;
+    min-height: 100dvh !important;
+  }
+  body[data-ll-game="monopoli"] .monopoly-board {
+    width: min(calc(100vw - 64px), 780px) !important;
+    height: auto !important;
+    min-height: 520px !important;
+    max-height: none !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .ll-clickable-dice {
+    width: 82px !important;
+    height: 82px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-2col .arena-challenge-zone {
+    width: 190px !important;
+    max-width: 190px !important;
+    height: 260px !important;
+  }
+
+  /* 2. Ular Tangga: Full Comfortable Square Board + Readable Sidebar */
+  body[data-ll-game="ulartangga"] .app {
+    height: auto !important;
+    min-height: 100dvh !important;
+  }
+  body[data-ll-game="ulartangga"] .main {
+    height: auto !important;
+    align-items: flex-start !important;
+  }
+  body[data-ll-game="ulartangga"] .board {
+    width: min(calc(100vw - 260px), 480px) !important;
+    height: min(calc(100vw - 260px), 480px) !important;
+  }
+
+  /* 3. Tic-Tac-Toe: Larger Playable Cells */
+  body[data-ll-game="tictac"] .game-container {
+    height: auto !important;
+    min-height: calc(100dvh - 16px) !important;
+    padding: 14px 18px !important;
+  }
+  body[data-ll-game="tictac"] .board-wrapper {
+    width: min(calc(100vw - 300px), 420px) !important;
+    height: min(calc(100vw - 300px), 420px) !important;
+  }
+
+  /* 4. Find The Number (Angka): Larger Number Cells */
+  body[data-ll-game="angka"] .game-page {
+    height: auto !important;
+    min-height: 100dvh !important;
+    padding: 10px 58px 16px 12px !important;
+  }
+  body[data-ll-game="angka"] .number-cell,
+  body[data-ll-game="angka"] .blank-cell {
+    min-height: 36px !important;
+    font-size: 0.94rem !important;
+  }
+
+  /* 5. Yes or No / Truth or Dare / One Word: Larger Wheels & Cards */
+  body[data-ll-game="yesorno"] .ll-yn-arena,
+  body[data-ll-game="trueordare"] .game-container,
+  body[data-ll-game="belajar"] .game-shell {
+    height: auto !important;
+    min-height: calc(100dvh - 16px) !important;
+  }
+  body[data-ll-game="yesorno"] .wheel-wrapper,
+  body[data-ll-game="trueordare"] .wheel-wrapper {
+    width: min(330px, 44vw) !important;
+    height: min(330px, 44vw) !important;
+  }
+
+  /* 6. Botol Perasaan / Cari Kata / Sambung Cerita / Gambar / Puzzle / Book */
+  body[data-ll-game="jujur"] .container,
+  body[data-ll-game="labirin"] .container,
+  body[data-ll-game="cerita"] .screen.active,
+  body[data-ll-game="gambar"] #gameScreen.active,
+  body[data-ll-game="puzzle"] .game-container,
+  body[data-ll-game="book"] .app-shell {
+    height: auto !important;
+    min-height: calc(100dvh - 16px) !important;
+  }
+  body[data-ll-game="gambar"] .reference-area:not(.hidden),
+  body[data-ll-game="gambar"] .ll-capture-card:not(.hidden) {
+    min-height: 300px !important;
+  }
+  body[data-ll-game="gambar"] .reference-image {
+    max-height: 290px !important;
   }
 }
 
