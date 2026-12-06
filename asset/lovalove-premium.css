@@ -9688,16 +9688,35 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
     height: min(calc(100vw - 300px), 420px) !important;
   }
 
-  /* 4. Find The Number (Angka): Larger Number Cells */
+  /* 4. Find The Number (Angka): Stack Player Boards cleanly on small mobile so every number is big & easy to tap */
   body[data-ll-game="angka"] .game-page {
     height: auto !important;
     min-height: 100dvh !important;
-    padding: 10px 58px 16px 12px !important;
+    overflow-y: auto !important;
+    padding: 12px 60px 22px 14px !important;
+  }
+  body[data-ll-game="angka"] .boards {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    height: auto !important;
+  }
+  body[data-ll-game="angka"] .player-board {
+    height: auto !important;
+    padding: 14px !important;
+  }
+  body[data-ll-game="angka"] .number-grid,
+  body[data-ll-game="angka"] .blank-grid {
+    gap: 6px !important;
   }
   body[data-ll-game="angka"] .number-cell,
   body[data-ll-game="angka"] .blank-cell {
-    min-height: 36px !important;
-    font-size: 0.94rem !important;
+    min-height: 42px !important;
+    font-size: 1rem !important;
+    border-radius: 10px !important;
+  }
+  body[data-ll-game="angka"] .ll-angka-board-actions {
+    margin-top: 10px !important;
+    gap: 10px !important;
   }
 
   /* 5. Yes or No / Truth or Dare / One Word: Larger Wheels & Cards */
@@ -9713,22 +9732,78 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
     height: min(330px, 44vw) !important;
   }
 
-  /* 6. Botol Perasaan / Cari Kata / Sambung Cerita / Gambar / Puzzle / Book */
+  /* 6. Sambung Cerita (Cerita): Clean Spacious Layout + Smooth Scroll */
+  body[data-ll-game="cerita"] {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+    padding: 10px 60px 20px 14px !important;
+  }
+  body[data-ll-game="cerita"] .screen.active {
+    height: auto !important;
+    min-height: calc(100dvh - 20px) !important;
+    padding: 16px 18px !important;
+    gap: 14px !important;
+    overflow: visible !important;
+  }
+  body[data-ll-game="cerita"] .players-row {
+    gap: 12px !important;
+  }
+  body[data-ll-game="cerita"] .letter-box {
+    padding: 14px 18px !important;
+  }
+  body[data-ll-game="cerita"] .letter {
+    font-size: clamp(2.4rem, 9vh, 3.6rem) !important;
+  }
+  body[data-ll-game="cerita"] .game-actions {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  /* 7. Couple Drawing (Gambar): Full Height Stage + Clean Scroll Down */
+  body[data-ll-game="gambar"] {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+    padding: 12px 60px 22px 14px !important;
+  }
+  body[data-ll-game="gambar"] .page,
+  body[data-ll-game="gambar"] main {
+    height: auto !important;
+    min-height: calc(100dvh - 24px) !important;
+    overflow: visible !important;
+  }
+  body[data-ll-game="gambar"] #gameScreen.active {
+    height: auto !important;
+    min-height: calc(100dvh - 24px) !important;
+    padding: 16px 18px !important;
+    gap: 14px !important;
+    overflow: visible !important;
+  }
+  body[data-ll-game="gambar"] .mode-grid {
+    gap: 12px !important;
+  }
+  body[data-ll-game="gambar"] .reference-area:not(.hidden),
+  body[data-ll-game="gambar"] .ll-capture-card:not(.hidden) {
+    max-height: none !important;
+    min-height: 310px !important;
+    padding: 14px !important;
+  }
+  body[data-ll-game="gambar"] .reference-image {
+    max-height: 310px !important;
+  }
+  body[data-ll-game="gambar"] #gameScreen:has(#result:not(.hidden)) .ll-gambar-stage {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  /* 8. Botol Perasaan / Cari Kata / Puzzle / Book */
   body[data-ll-game="jujur"] .container,
   body[data-ll-game="labirin"] .container,
-  body[data-ll-game="cerita"] .screen.active,
-  body[data-ll-game="gambar"] #gameScreen.active,
   body[data-ll-game="puzzle"] .game-container,
   body[data-ll-game="book"] .app-shell {
     height: auto !important;
     min-height: calc(100dvh - 16px) !important;
-  }
-  body[data-ll-game="gambar"] .reference-area:not(.hidden),
-  body[data-ll-game="gambar"] .ll-capture-card:not(.hidden) {
-    min-height: 300px !important;
-  }
-  body[data-ll-game="gambar"] .reference-image {
-    max-height: 290px !important;
   }
 }
 
