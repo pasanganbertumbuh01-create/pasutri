@@ -2895,18 +2895,20 @@ mountAirConsoleHost({
         document.getElementById("modeSetup")?.classList.remove("show");
         document.getElementById("profileSetup")?.classList.remove("show");
         document.getElementById("llIntroGate")?.classList.add("hidden");
-        document.getElementById("localModeBtn")?.click();
-        setTimeout(() => {
-            document.getElementById("profileStartBtn")?.click();
-            if (p1?.name) {
-                const n1 = document.querySelector("#scoreCard1 .score-name, #playerBoard1 .board-name");
-                if (n1) n1.textContent = p1.name;
-            }
-            if (p2?.name) {
-                const n2 = document.querySelector("#scoreCard2 .score-name, #playerBoard2 .board-name");
-                if (n2) n2.textContent = p2.name;
-            }
-        }, 80);
+        document.body.classList.remove("opening-active");
+        document.getElementById("profileStartBtn")?.click();
+        if (document.getElementById("gamePage")?.classList.contains("hidden")) {
+            document.getElementById("localModeBtn")?.click();
+            setTimeout(() => document.getElementById("profileStartBtn")?.click(), 60);
+        }
+        if (p1?.name) {
+            const n1 = document.querySelector("#scoreCard1 .score-name, #playerBoard1 .board-name");
+            if (n1) n1.textContent = p1.name;
+        }
+        if (p2?.name) {
+            const n2 = document.querySelector("#scoreCard2 .score-name, #playerBoard2 .board-name");
+            if (n2) n2.textContent = p2.name;
+        }
     },
     getState: () => ({
         topButtons: [

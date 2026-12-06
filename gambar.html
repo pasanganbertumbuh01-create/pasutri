@@ -2171,6 +2171,9 @@ mountAirConsoleHost({
     buttonContainerSelector: ".ll-intro-actions",
     onStart: () => {
         document.getElementById("llIntroGate")?.classList.add("hidden");
+        if (!document.getElementById("gameScreen")?.classList.contains("active")) {
+            document.getElementById("startBtn")?.click();
+        }
     },
     getState: () => {
         const topButtons = [

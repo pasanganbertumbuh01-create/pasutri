@@ -1218,9 +1218,12 @@ mountAirConsoleHost({
         if (p1?.name) state.name1 = p1.name;
         if (p2?.name) state.name2 = p2.name;
         state.started = true;
-        const cover = document.getElementById("cover");
-        if (cover) { cover.classList.add("hidden"); cover.style.display = "none"; }
+        document.getElementById("coverRulesOverlay")?.classList.remove("show");
+        document.getElementById("startOverlay")?.classList.remove("show");
         document.getElementById("setupOverlay")?.classList.remove("show");
+        document.getElementById("gameApp")?.classList.remove("covered");
+        const cover = document.getElementById("coverScreen");
+        if (cover) { cover.classList.add("hide"); cover.style.display = "none"; }
         render();
     },
     getState: () => {

@@ -7801,7 +7801,11 @@ mountAirConsoleHost({
     buttonContainerSelector: ".ll-intro-actions",
     onStart: () => {
         document.getElementById("llIntroGate")?.classList.add("hidden");
-        if (typeof openLibrary === "function") openLibrary();
+        if (typeof books !== "undefined" && Array.isArray(books) && books.length > 0 && typeof openReader === "function") {
+            openReader(books[0].id);
+        } else if (typeof openLibrary === "function") {
+            openLibrary();
+        }
     },
     getState: () => ({
         topButtons: [

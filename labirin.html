@@ -1074,21 +1074,19 @@ mountAirConsoleHost({
     title: "Cari Kata Couple",
     buttonContainerSelector: ".opening-actions",
     onStart: ({ p1, p2 }) => {
-        document.getElementById("openingPlayBtn")?.click();
-        setTimeout(() => {
-            document.getElementById("localModeBtn")?.click();
-            setTimeout(() => {
-                document.getElementById("profileStartBtn")?.click();
-                if (p1?.name) {
-                    const b1 = document.getElementById("claimPlayerOneBtn");
-                    if (b1) b1.textContent = p1.name + " Klaim";
-                }
-                if (p2?.name) {
-                    const b2 = document.getElementById("claimPlayerTwoBtn");
-                    if (b2) b2.textContent = p2.name + " Klaim";
-                }
-            }, 80);
-        }, 80);
+        const os = document.getElementById("openingScreen");
+        if (os) { os.classList.add("hidden"); os.style.display = "none"; }
+        document.getElementById("modeModal")?.classList.remove("active");
+        document.getElementById("profileSetup")?.classList.remove("active");
+        document.body.classList.remove("opening-active");
+        if (p1?.name) {
+            const b1 = document.getElementById("claimPlayerOneBtn");
+            if (b1) b1.textContent = p1.name + " Klaim";
+        }
+        if (p2?.name) {
+            const b2 = document.getElementById("claimPlayerTwoBtn");
+            if (b2) b2.textContent = p2.name + " Klaim";
+        }
     },
     getState: () => {
         const topButtons = [

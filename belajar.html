@@ -2742,7 +2742,10 @@ mountAirConsoleHost({
     onStart: () => {
         document.getElementById("llIntroGate")?.classList.add("hidden");
         document.getElementById("start")?.click();
-        setTimeout(() => document.getElementById("profileStartBtn")?.click(), 80);
+        setTimeout(() => {
+            document.getElementById("profileStartBtn")?.click();
+            setTimeout(() => document.getElementById("begin")?.click(), 80);
+        }, 80);
     },
     getState: () => {
         const topButtons = [{ id: "reset", command: "reset", label: "Main Ulang", icon: "fa-rotate-right", hostOnly: true }];
