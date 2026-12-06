@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LovaLove Controller — Console Mode</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --pink: #e82575;
+            --pink-dark: #940d46;
+            --berry: #5c1837;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(155deg, #fff5f9 0%, #ffe2f0 52%, #ffd2e7 100%);
+            color: var(--berry);
+            user-select: none;
+        }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+        }
+        .hidden,
+        .ll-rotate-guard { display: none !important; }
+
+        /* ===== ANIMATED ROTATE PHONE OVERLAY (MOBILE PORTRAIT ONLY) ===== */
+        .rotate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: 28px;
+            text-align: center;
+            background: linear-gradient(160deg, #4b0f2c 0%, #7d1546 52%, #b81a5f 100%);
+            color: #ffffff;
+        }
+        .rotate-phone-stage {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            display: grid;
+            place-items: center;
+        }
+        .rotate-ring {
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            border: 3px dashed rgba(255, 212, 230, 0.55);
+            animation: spinSlow 9s linear infinite;
+        }
+        .rotate-phone-icon {
+            width: 52px;
+            height: 86px;
+            border-radius: 12px;
+            border: 4px solid #ffffff;
+            background: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: tiltLandscape 2.2s ease-in-out infinite;
+        }
+        .rotate-phone-icon::before {
+            content: "";
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 3px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.75);
+        }
+        .rotate-phone-icon::after {
+            content: "";
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffd166;
+        }
+        .rotate-overlay h2 { font-family: 'Fredoka', sans-serif; font-size: 1.55rem; color: #fff; }
+        .rotate-overlay p { max-width: 290px; font-size: 0.88rem; line-height: 1.55; color: #ffdbe9; }
+        @keyframes tiltLandscape {
+            0%, 15% { transform: rotate(0deg); }
+            45%, 70% { transform: rotate(-90deg); }
+            90%, 100% { transform: rotate(0deg); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @media (max-width: 900px) and (orientation: portrait) {
+            .rotate-overlay { display: flex; }
+        }
+
+        /* ===== COMPACT CENTERED CARD FOR CONNECT/WAITING, FULLSCREEN FOR GAMEPAD ===== */
+        .pad-shell {
+            position: relative;
+            width: min(780px, calc(100vw - 28px));
+            height: auto;
+            max-height: calc(100dvh - 28px);
+            background: linear-gradient(180deg, #ffffff 0%, #fff1f7 100%);
+            border: 3px solid #f7b8d2;
+            border-radius: 30px;
+            padding: 28px 32px;
+            box-shadow: 0 10px 0 #df8cae, 0 24px 55px rgba(138, 22, 71, 0.24), inset 0 2px 0 #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            transition: width 0.25s ease, height 0.25s ease, padding 0.25s ease;
+        }
+        .pad-shell.is-waiting {
+            width: min(620px, calc(100vw - 28px));
+            padding: 36px 32px;
+        }
+        .pad-shell.is-gamepad {
+            width: calc(100vw - 16px);
+            height: calc(100dvh - 16px);
+            max-height: none;
+            border-radius: 26px;
+            padding: 12px 16px 14px;
+        }
+        .connect-brand-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #ff70ac 0%, #e82575 70%, #b81256 100%);
+            color: #ffffff;
+            font-size: 1.45rem;
+            display: inline-grid;
+            place-items: center;
+            box-shadow: 0 5px 0 #8a0c40, 0 12px 24px rgba(232, 37, 117, 0.28);
+            margin-bottom: 12px;
+        }
+        .connect-form-box {
+            background: #ffffff;
+            border: 2px solid #f6c4da;
+            border-radius: 22px;
+            padding: 18px 20px;
+            box-shadow: 0 5px 0 #ebd0dc;
+        }
+
+        /* Top-Right Settings Gear Orb */
+        .ctrl-settings-orb {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 200;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px solid #d4eeff;
+            background: linear-gradient(180deg, #5cc2ff 0%, #2485f5 58%, #1562c7 100%);
+            color: #ffffff;
+            font-size: 1.15rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #0e4696, 0 10px 22px rgba(21, 98, 199, 0.35);
+            display: grid;
+            place-items: center;
+            transition: transform 0.14s ease;
+        }
+        .ctrl-settings-orb:hover { transform: translateY(-2px); }
+        .ctrl-settings-orb:active { transform: translateY(2px); }
+
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 13px;
+            border-radius: 999px;
+            background: #ffe3f0;
+            color: #c2145d;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+        h1, h2 { font-family: 'Fredoka', sans-serif; color: #8a1647; }
+
+        /* ===== PAGE 1: CONNECT SCREEN ===== */
+        .landscape-2col {
+            display: grid;
+            grid-template-columns: 1fr 1.05fr;
+            gap: 26px;
+            align-items: center;
+            width: 100%;
+        }
+        .field { text-align: left; margin-bottom: 12px; }
+        .field label {
+            display: block;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #8a1647;
+            margin-bottom: 5px;
+        }
+        .code-input, .name-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 15px;
+            border: 2.5px solid #f2b3ce;
+            background: #ffffff;
+            color: #4a1530;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            outline: none;
+        }
+        .code-input { font-size: 1.55rem; letter-spacing: 0.34em; text-align: center; }
+        .name-input { font-size: 0.96rem; }
+        .code-input:focus, .name-input:focus { border-color: var(--pink); }
+
+        .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .slot-btn {
+            padding: 12px 10px;
+            border-radius: 15px;
+            border: 2.5px solid #f2b5cf;
+            background: #fff;
+            color: #8a1647;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #e29ebb;
+        }
+        .slot-btn.active {
+            background: linear-gradient(180deg, #ff70ac 0%, #e82575 100%);
+            border-color: #ffd4e6;
+            color: #fff;
+            box-shadow: 0 4px 0 #940d46;
+        }
+        .btn-main {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 999px;
+            border: 2.5px solid #ffd4e6;
+            background: linear-gradient(180deg, #ff6da8 0%, #e82575 58%, #c2145d 100%);
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #940d46, 0 12px 24px rgba(232, 37, 117, 0.28);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-main:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-soft {
+            padding: 12px 16px;
+            border-radius: 15px;
+            border: 2px solid #f0a7c7;
+            background: linear-gradient(180deg, #fff 0%, #ffeaf3 100%);
+            color: #8a1647;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d98aa9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .btn-main:active, .btn-soft:active, .slot-btn:active, .dpad-btn:active, .mode-tab:active {
+            transform: translateY(2px);
+        }
+        .err-msg { margin-top: 8px; min-height: 16px; font-size: 0.78rem; font-weight: 700; color: #c2145d; text-align: center; }
+
+        /* ===== PAGE 2: ANIMATED LOVALOVE WAITING SCREEN ===== */
+        #waitingView {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 14px;
+        }
+        .ll-wait-heart {
+            width: 78px;
+            height: 78px;
+            border-radius: 26px;
+            background: linear-gradient(145deg, #ff70ac 0%, #e82575 65%, #b81256 100%);
+            color: #ffffff;
+            font-size: 2.2rem;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 8px 0 #8a0c40, 0 18px 36px rgba(232, 37, 117, 0.34);
+            animation: heartBeatFloat 2.1s ease-in-out infinite;
+        }
+        .ll-wait-brand {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            background: linear-gradient(90deg, #b81256 0%, #ff4d94 35%, #ff9a3c 50%, #ff4d94 65%, #b81256 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: brandShimmer 3.2s linear infinite;
+            line-height: 1.05;
+        }
+        .ll-wait-status {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            color: #7d3a5a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ll-wait-dots span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #e82575;
+            margin: 0 2px;
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+        .ll-wait-dots span:nth-child(2) { animation-delay: 0.18s; }
+        .ll-wait-dots span:nth-child(3) { animation-delay: 0.36s; }
+        .wait-pills {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .player-pill {
+            min-width: 170px;
+            padding: 10px 16px;
+            border-radius: 16px;
+            border: 2px solid #f4bfd6;
+            background: #fff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #8a1647;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .player-pill.connected {
+            border-color: #7ee2b8;
+            background: #ecfff5;
+            color: #0f764b;
+        }
+        @keyframes heartBeatFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.06); }
+        }
+        @keyframes brandShimmer {
+            from { background-position: 0% center; }
+            to { background-position: 220% center; }
+        }
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+            40% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* ===== PAGE 3: MAXIMIZED FULL-STAGE GAMEPAD ===== */
+        #gamepadView {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+        }
+        .gp-top-controls {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            flex-shrink: 0;
+            padding: 0 58px 0 0;
+        }
+        .gp-top-controls.is-guest {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .mode-tab,
+        .gp-top-controls .btn-soft {
+            width: 100%;
+            padding: clamp(10px, 1.8vh, 15px) 14px;
+            border-radius: 16px;
+            border: 2.5px solid #f2b5cf;
+            background: linear-gradient(180deg, #fff 0%, #ffeaf3 100%);
+            color: #8a1647;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(0.84rem, 1.7vw, 1.08rem);
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #e29ebb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .mode-tab.active {
+            background: linear-gradient(180deg, #ff70ac, #e82575);
+            border-color: #ffd4e6;
+            color: #ffffff;
+            box-shadow: 0 4px 0 #940d46;
+        }
+        .gp-main-stage {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #touchPadArea {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mini-board {
+            display: grid;
+            gap: clamp(5px, 0.9vh, 10px);
+            padding: clamp(8px, 1.4vh, 14px);
+            border-radius: 22px;
+            background: #8a1647;
+            width: 100%;
+            height: 100%;
+            box-shadow: 0 8px 26px rgba(138, 22, 71, 0.26);
+        }
+        .mini-cell {
+            border: 0;
+            border-radius: 11px;
+            background: #fff;
+            color: #e82575;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.15rem, 4.4vh, 2.6rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.15s;
+        }
+        .mini-cell.taken { background: #fff0f6; cursor: default; }
+        .mini-cell.cursor { outline: 4px solid #ffc84a; outline-offset: -3px; background: #fff8de; }
+
+        .dpad-wrap {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            justify-items: center;
+            gap: 20px;
+            padding: 4px 8px;
+        }
+        .dpad-grid {
+            width: min(100%, calc(100dvh - 115px), 440px);
+            height: min(100%, calc(100dvh - 115px), 440px);
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
+            gap: clamp(8px, 1.5vh, 14px);
+        }
+        .dpad-btn {
+            border-radius: 22px;
+            border: 3px solid #f0a7c7;
+            background: linear-gradient(180deg, #fff 0%, #ffe6f2 100%);
+            color: #8a1647;
+            font-size: clamp(1.6rem, 5vh, 2.8rem);
+            cursor: pointer;
+            box-shadow: 0 6px 0 #d98aa9;
+            display: grid;
+            place-items: center;
+        }
+        .dpad-center {
+            border-radius: 50%;
+            background: #ffe0ee;
+            border: 3px solid #f4b7d2;
+            display: grid;
+            place-items: center;
+            color: #c2145d;
+            font-size: clamp(0.85rem, 2.2vh, 1.2rem);
+            font-weight: 800;
+        }
+        .action-big-btn {
+            width: min(92%, calc(100dvh - 125px), 360px);
+            height: min(92%, calc(100dvh - 125px), 360px);
+            border-radius: 50%;
+            border: 7px solid #ffd4e6;
+            background: linear-gradient(180deg, #ff6da8 0%, #e82575 58%, #b81256 100%);
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.6rem, 5vh, 2.8rem);
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 12px 0 #8a0c40, 0 22px 42px rgba(232, 37, 117, 0.38);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .action-big-btn:active { transform: translateY(5px); box-shadow: 0 7px 0 #8a0c40; }
+
+        /* ===== DYNAMIC UNIVERSAL PAD (ALL OTHER 12 GAMES) ===== */
+        #dynamicPadView {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+        }
+        .dyn-top-bar {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+            gap: 10px;
+            flex-shrink: 0;
+            padding: 0 58px 0 0;
+        }
+        .dyn-top-bar:empty { display: none; }
+        .dyn-top-btn {
+            width: 100%;
+            padding: clamp(10px, 1.8vh, 14px) 14px;
+            border-radius: 16px;
+            border: 2.5px solid #f2b5cf;
+            background: linear-gradient(180deg, #fff 0%, #ffeaf3 100%);
+            color: #8a1647;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(0.84rem, 1.7vw, 1.05rem);
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #e29ebb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .dyn-top-btn:active { transform: translateY(2px); }
+        .dyn-stage {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: grid;
+            gap: 14px;
+            align-items: stretch;
+            justify-items: stretch;
+        }
+        .dyn-stage.cols-1 { grid-template-columns: 1fr; }
+        .dyn-stage.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dyn-stage.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .dyn-stage.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+        .dyn-big-btn {
+            width: 100%;
+            height: 100%;
+            border-radius: 26px;
+            border: 4px solid #ffd4e6;
+            background: linear-gradient(180deg, #ff70ac 0%, #e82575 58%, #b81256 100%);
+            color: #ffffff;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.25rem, 3.6vh, 2.2rem);
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #8a0c40, 0 18px 34px rgba(232, 37, 117, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px;
+            text-align: center;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+        .dyn-big-btn i { font-size: clamp(2rem, 6.5vh, 3.6rem); }
+        .dyn-big-btn:active { transform: translateY(4px); }
+        .dyn-big-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .dyn-big-btn.blue {
+            border-color: #cde8ff;
+            background: linear-gradient(180deg, #64bfff 0%, #2780f0 58%, #1558bd 100%);
+            box-shadow: 0 10px 0 #0d3c87, 0 18px 34px rgba(39, 128, 240, 0.3);
+        }
+        .dyn-big-btn.gold {
+            border-color: #fff0b8;
+            background: linear-gradient(180deg, #ffd866 0%, #f5a61b 58%, #d67a04 100%);
+            color: #522400;
+            box-shadow: 0 10px 0 #995500, 0 18px 34px rgba(245, 166, 27, 0.3);
+        }
+        .dyn-big-btn.green {
+            border-color: #b7f5db;
+            background: linear-gradient(180deg, #4ae0a3 0%, #1db378 58%, #118456 100%);
+            box-shadow: 0 10px 0 #0a5939, 0 18px 34px rgba(29, 179, 120, 0.3);
+        }
+        .dyn-big-btn.soft {
+            border-color: #f2b5cf;
+            background: linear-gradient(180deg, #ffffff 0%, #ffeaf3 100%);
+            color: #8a1647;
+            box-shadow: 0 8px 0 #d98aa9, 0 14px 28px rgba(138, 22, 71, 0.15);
+        }
+
+        /* ===== LOBBY GAME PICKER ON PHONE (AIRCONSOLE HOME) ===== */
+        #lobbyPickerView {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+        .lp-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-right: 54px;
+            flex-shrink: 0;
+        }
+        .lp-head h2 { font-size: clamp(1.1rem, 2.5vw, 1.45rem); color: #8a1647; }
+        .lp-grid {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            overflow-y: auto;
+            padding: 2px 2px 6px;
+        }
+        .lp-game-btn {
+            border-radius: 18px;
+            border: 2.5px solid #f4bdd6;
+            background: linear-gradient(180deg, #ffffff 0%, #fff0f7 100%);
+            color: #8a1647;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(0.8rem, 1.6vw, 0.96rem);
+            font-weight: 700;
+            padding: 12px 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #df92b3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
+            transition: transform 0.12s ease;
+        }
+        .lp-game-btn i {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #ff70ac, #e82575);
+            color: #fff;
+            font-size: 1.1rem;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 3px 0 #940d46;
+        }
+        .lp-game-btn:active { transform: translateY(2px); }
+        @media (max-width: 720px) {
+            .lp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        }
+
+        /* ===== UNIFIED SETTINGS MODAL ===== */
+        .settings-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(74, 18, 48, 0.6);
+            backdrop-filter: blur(10px);
+        }
+        .settings-overlay.active { display: flex; }
+        .settings-card {
+            width: min(390px, calc(100vw - 28px));
+            padding: 22px;
+            border-radius: 26px;
+            background: linear-gradient(180deg, #ffffff 0%, #fff0f6 100%);
+            border: 3px solid #f7b8d2;
+            box-shadow: 0 10px 0 #df8cae, 0 24px 55px rgba(110, 18, 58, 0.34);
+            text-align: center;
+        }
+        .settings-card h3 { font-family: 'Fredoka', sans-serif; font-size: 1.35rem; color: #8a1647; margin-bottom: 14px; }
+        .settings-list { display: flex; flex-direction: column; gap: 9px; }
+        .set-btn {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 15px;
+            border: 2px solid #f0a7c7;
+            background: linear-gradient(180deg, #fff 0%, #ffeaf3 100%);
+            color: #8a1647;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d98aa9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .set-btn.green { border-color: #9be8c7; background: linear-gradient(180deg, #43d69b, #1ca670); color: #fff; box-shadow: 0 4px 0 #12704b; }
+        .set-btn.gold { border-color: #ffe8a3; background: linear-gradient(180deg, #ffd464, #f0a418); color: #5c2a00; box-shadow: 0 4px 0 #b37305; }
+        .set-btn.pink { border-color: #ffd4e6; background: linear-gradient(180deg, #ff6da8, #e82575); color: #fff; box-shadow: 0 4px 0 #940d46; }
+        .puzzle-photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 12px 0 16px;
+        }
+        .puzzle-slot-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 8px;
+            border-radius: 16px;
+            border: 2px dashed #e86ca0;
+            background: #fff5fa;
+            color: #8a1647;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .puzzle-slot-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: 12px;
+            background: #ffe0ee;
+            background-size: cover;
+            background-position: center;
+            display: grid;
+            place-items: center;
+            color: #c2145d;
+            font-size: 1.35rem;
+            border: 2px solid #f5bfd6;
+        }
+
+        .set-toast {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60000;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: #4a1530;
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .set-toast.show { opacity: 1; }
+
+        @media (max-height: 450px) {
+            .pad-shell { padding: 8px 12px 10px; border-radius: 18px; }
+            .gp-top-controls { gap: 6px; padding: 0 50px 0 0; }
+            .mode-tab, .gp-top-controls .btn-soft { padding: 7px 10px; font-size: 0.78rem; border-radius: 12px; }
+            .dpad-wrap { gap: 14px; }
+            .ll-wait-heart { width: 58px; height: 58px; font-size: 1.6rem; }
+            .ll-wait-brand { font-size: 2rem; }
+        }
+    </style>
+    <script src="asset/lovalove-fx.js" defer></script>
+</head>
+<body>
+    <!-- ANIMATED ROTATE PHONE OVERLAY (MOBILE PORTRAIT) -->
+    <div id="rotateOverlay" class="rotate-overlay" role="alert">
+        <div class="rotate-phone-stage">
+            <div class="rotate-ring"></div>
+            <div class="rotate-phone-icon"></div>
+        </div>
+        <h2>Putar Layar HP-mu</h2>
+        <p>Miringkan HP ke posisi <b>mendatar (Landscape)</b> agar tampilan controller nyaman dimainkan seperti gamepad konsol!</p>
+    </div>
+
+    <!-- TOP-RIGHT SETTINGS ORB -->
+    <button type="button" id="ctrlSettingsBtn" class="ctrl-settings-orb" title="Pengaturan" aria-label="Pengaturan">
+        <i class="fa-solid fa-gear"></i>
+    </button>
+
+    <main class="pad-shell" id="padShell">
+        <!-- HALAMAN 1: SAMBUNGKAN -->
+        <section id="connectView" class="landscape-2col">
+            <div style="text-align:left;">
+                <div class="connect-brand-icon"><i class="fa-solid fa-gamepad"></i></div>
+                <div><span class="kicker"><i class="fa-solid fa-tv"></i> CONSOLE MODE CONTROLLER</span></div>
+                <h1 style="font-size:1.75rem;margin-bottom:6px;line-height:1.15;">Sambungkan ke Layar</h1>
+                <p style="font-size:0.84rem;color:#7d3a5a;line-height:1.55;margin-bottom:16px;">Masukkan 6 digit kode dari layar TV/Laptop, pilih slot pemain, lalu kendalikan permainan dari sini.</p>
+                <div class="field" style="margin-bottom:0;">
+                    <label>Pilih Slot Pemain</label>
+                    <div class="slot-grid">
+                        <button type="button" class="slot-btn active" data-slot="p1"><i class="fa-solid fa-xmark"></i> Player 1</button>
+                        <button type="button" class="slot-btn" data-slot="p2"><i class="fa-solid fa-heart"></i> Player 2</button>
+                    </div>
+                </div>
+            </div>
+            <div class="connect-form-box">
+                <div class="field">
+                    <label for="roomCodeInput">Kode Room (6 Angka)</label>
+                    <input id="roomCodeInput" class="code-input" type="tel" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="playerNameInput">Nama Kamu</label>
+                    <input id="playerNameInput" class="name-input" type="text" maxlength="18" placeholder="Contoh: Abdan / Isti">
+                </div>
+                <button type="button" id="connectBtn" class="btn-main">
+                    <i class="fa-solid fa-link"></i> SAMBUNGKAN KE LAYAR
+                </button>
+                <p id="connectError" class="err-msg" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- HALAMAN 2: ANIMASI LOVALOVE (MENYAMBUNGKAN / MENUNGGU PASANGAN) -->
+        <section id="waitingView" class="hidden">
+            <div class="ll-wait-heart"><i class="fa-solid fa-heart"></i></div>
+            <div class="ll-wait-brand">LOVALOVE</div>
+            <div class="ll-wait-status">
+                <span id="waitingStatusText">Menunggu pasangan masuk</span>
+                <span class="ll-wait-dots"><span></span><span></span><span></span></span>
+            </div>
+            <div class="wait-pills">
+                <div class="player-pill" id="waitP1Pill">
+                    <span><i class="fa-solid fa-xmark"></i> Player 1</span>
+                    <small id="waitP1Status">Menunggu...</small>
+                </div>
+                <div class="player-pill" id="waitP2Pill">
+                    <span><i class="fa-solid fa-heart"></i> Player 2</span>
+                    <small id="waitP2Status">Menunggu...</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- HALAMAN 3: SENTUH PAPAN / D-PAD TV (1 BARIS ATAS + STAGE FULL LELUASA) -->
+        <section id="gamepadView" class="hidden">
+            <div class="gp-top-controls">
+                <button type="button" class="mode-tab active" data-pad="touch"><i class="fa-solid fa-hand-pointer"></i> Sentuh Papan</button>
+                <button type="button" class="mode-tab" data-pad="dpad"><i class="fa-solid fa-gamepad"></i> D-Pad TV</button>
+                <button type="button" id="padSizeBtn" class="btn-soft"><i class="fa-solid fa-table-cells"></i> Ganti Papan</button>
+                <button type="button" id="padResetBtn" class="btn-soft"><i class="fa-solid fa-rotate-right"></i> Main Ulang</button>
+            </div>
+
+            <div class="gp-main-stage">
+                <div id="touchPadArea">
+                    <div id="miniBoard" class="mini-board"></div>
+                </div>
+
+                <div id="dpadArea" class="dpad-wrap hidden">
+                    <div class="dpad-grid">
+                        <div></div>
+                        <button type="button" class="dpad-btn" data-dir="up"><i class="fa-solid fa-chevron-up"></i></button>
+                        <div></div>
+                        <button type="button" class="dpad-btn" data-dir="left"><i class="fa-solid fa-chevron-left"></i></button>
+                        <div class="dpad-center">POS</div>
+                        <button type="button" class="dpad-btn" data-dir="right"><i class="fa-solid fa-chevron-right"></i></button>
+                        <div></div>
+                        <button type="button" class="dpad-btn" data-dir="down"><i class="fa-solid fa-chevron-down"></i></button>
+                        <div></div>
+                    </div>
+                    <button type="button" id="dpadSelectBtn" class="action-big-btn">
+                        <i class="fa-solid fa-check"></i>
+                        <span>PILIH</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HALAMAN 4: DYNAMIC GAMEPAD (UNTUK 12 GAME LAINNYA) -->
+        <section id="dynamicPadView" class="hidden">
+            <div id="dynTopBar" class="dyn-top-bar"></div>
+            <div id="dynStage" class="dyn-stage cols-1"></div>
+        </section>
+
+        <!-- HALAMAN 5: PILIH GAME DARI HOME (AIRCONSOLE LOBBY) -->
+        <section id="lobbyPickerView" class="hidden">
+            <div class="lp-head">
+                <h2><i class="fa-solid fa-gamepad" style="color:#e82575"></i> Pilih Game di Layar Utama</h2>
+            </div>
+            <div id="lpGrid" class="lp-grid"></div>
+        </section>
+    </main>
+
+    <!-- UNIFIED SETTINGS POPUP -->
+    <div id="ctrlSettingsModal" class="settings-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="settings-card">
+            <h3><i class="fa-solid fa-gear"></i> Pengaturan</h3>
+            <div class="settings-list">
+                <button type="button" id="setSaveBtn" class="set-btn green"><i class="fa-solid fa-floppy-disk"></i> Simpan Progress</button>
+                <button type="button" id="setPuzzlePhotoBtn" class="set-btn pink hidden"><i class="fa-solid fa-images"></i> Ganti 3 Foto Puzzle</button>
+                <button type="button" id="setResetBtn" class="set-btn gold"><i class="fa-solid fa-rotate-right"></i> Reset Permainan</button>
+                <button type="button" class="set-btn gold" data-ll-sfx-btn aria-pressed="true"><i class="fa-solid fa-music"></i><span>Musik</span></button>
+                <button type="button" id="setHomeBtn" class="set-btn pink"><i class="fa-solid fa-house"></i> Kembali ke Home</button>
+                <button type="button" id="setCloseBtn" class="set-btn"><i class="fa-solid fa-xmark"></i> Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL UPLOAD 3 FOTO PUZZLE DARI HP -->
+    <div id="puzzlePhotoModal" class="settings-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="settings-card" style="width:min(480px,calc(100vw - 24px));">
+            <h3><i class="fa-solid fa-images"></i> Upload 3 Foto Puzzle</h3>
+            <p style="font-size:0.78rem;color:#7d3a5a;margin:-6px 0 4px;">Pilih hingga 3 foto dari HP untuk dipasang ke papan puzzle di layar utama.</p>
+            <div class="puzzle-photo-grid">
+                <label class="puzzle-slot-label">
+                    <div class="puzzle-slot-thumb" id="pzThumb0"><i class="fa-solid fa-plus"></i></div>
+                    <span>Foto 1 (5×5)</span>
+                    <input type="file" id="pzInput0" accept="image/*" style="display:none">
+                </label>
+                <label class="puzzle-slot-label">
+                    <div class="puzzle-slot-thumb" id="pzThumb1"><i class="fa-solid fa-plus"></i></div>
+                    <span>Foto 2 (7×7)</span>
+                    <input type="file" id="pzInput1" accept="image/*" style="display:none">
+                </label>
+                <label class="puzzle-slot-label">
+                    <div class="puzzle-slot-thumb" id="pzThumb2"><i class="fa-solid fa-plus"></i></div>
+                    <span>Foto 3 (9×9)</span>
+                    <input type="file" id="pzInput2" accept="image/*" style="display:none">
+                </label>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button type="button" id="pzApplyBtn" class="set-btn pink" style="flex:1;"><i class="fa-solid fa-check"></i> Pasang ke Layar</button>
+                <button type="button" id="pzCloseBtn" class="set-btn" style="width:auto;padding:11px 18px;">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="setToast" class="set-toast"></div>
+
+    <script type="module">
+        import { joinAirConsoleController, resolveBoundAirConsoleCode } from "./asset/lovalove-airconsole.js";
+
+        const connectView = document.getElementById("connectView");
+        const waitingView = document.getElementById("waitingView");
+        const gamepadView = document.getElementById("gamepadView");
+        const roomCodeInput = document.getElementById("roomCodeInput");
+        const playerNameInput = document.getElementById("playerNameInput");
+        const connectBtn = document.getElementById("connectBtn");
+        const connectError = document.getElementById("connectError");
+        const waitingStatusText = document.getElementById("waitingStatusText");
+        const settingsModal = document.getElementById("ctrlSettingsModal");
+        const toastEl = document.getElementById("setToast");
+
+        let selectedSlot = "p1";
+        let controller = null;
+        let lastRoom = null;
+        let activePadMode = "touch";
+        let toastTimer = null;
+
+        const vibe = (ms = 16) => { try { navigator.vibrate?.(ms); } catch (_) {} };
+        const showToast = (msg) => {
+            toastEl.textContent = msg;
+            toastEl.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+        };
+
+        const padShell = document.getElementById("padShell");
+        const dynamicPadView = document.getElementById("dynamicPadView");
+        const lobbyPickerView = document.getElementById("lobbyPickerView");
+        function showScreen(name) {
+            connectView.classList.toggle("hidden", name !== "connect");
+            waitingView.classList.toggle("hidden", name !== "waiting");
+            gamepadView.classList.toggle("hidden", name !== "gamepad");
+            dynamicPadView.classList.toggle("hidden", name !== "dynamic");
+            lobbyPickerView.classList.toggle("hidden", name !== "lobby");
+            padShell.classList.toggle("is-waiting", name === "waiting");
+            padShell.classList.toggle("is-gamepad", name === "gamepad" || name === "dynamic" || name === "lobby");
+        }
+
+        const LOBBY_GAMES = [
+            { title: "Truth or Dare", url: "trueordare.html", icon: "fa-fire" },
+            { title: "Botol Perasaan", url: "jujur.html", icon: "fa-jar" },
+            { title: "Cari Kata", url: "labirin.html", icon: "fa-magnifying-glass" },
+            { title: "One Word", url: "belajar.html", icon: "fa-comment-dots" },
+            { title: "Tic-Tac-Toe", url: "tictac.html", icon: "fa-table-cells" },
+            { title: "LovePolly", url: "monopoli.html", icon: "fa-dice" },
+            { title: "Ular Tangga", url: "ulartangga.html", icon: "fa-stairs" },
+            { title: "Couple Puzzle", url: "puzzle.html", icon: "fa-puzzle-piece" },
+            { title: "Yes or No", url: "yesorno.html", icon: "fa-rotate" },
+            { title: "Find Number", url: "angka.html", icon: "fa-arrow-down-1-9" },
+            { title: "Sambung Cerita", url: "cerita.html", icon: "fa-book-open" },
+            { title: "Couple Drawing", url: "gambar.html", icon: "fa-paintbrush" },
+            { title: "Couple Book", url: "book.html", icon: "fa-heart" }
+        ];
+
+        function renderLobbyPicker(room) {
+            const mySlot = controller?.slot || selectedSlot;
+            const isHost = mySlot === getHostSlot(room);
+            if (!isHost) {
+                waitingStatusText.textContent = "Pasangan sedang memilih game";
+                showScreen("waiting");
+                return;
+            }
+            const grid = document.getElementById("lpGrid");
+            if (!grid.dataset.built) {
+                grid.dataset.built = "1";
+                LOBBY_GAMES.forEach(g => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "lp-game-btn";
+                    btn.innerHTML = `<i class="fa-solid ${g.icon}"></i><span>${g.title}</span>`;
+                    btn.addEventListener("click", () => {
+                        vibe(24);
+                        controller?.sendCommand("open_game", { url: g.url, hostOnly: true });
+                        showToast(`Membuka ${g.title}...`);
+                    });
+                    grid.appendChild(btn);
+                });
+            }
+            showScreen("lobby");
+        }
+
+        document.addEventListener("pointerdown", () => {
+            try {
+                if (window.innerWidth <= 900 && screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock("landscape").catch(() => {});
+                }
+            } catch (_) {}
+        }, { once: true, passive: true });
+
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = (params.get("code") || localStorage.getItem("lovalove_airconsole_code") || "").replace(/\D/g, "").slice(0, 6);
+        if (urlCode) {
+            roomCodeInput.value = urlCode;
+        } else {
+            resolveBoundAirConsoleCode().then((res) => {
+                if (res?.code && !roomCodeInput.value.trim()) roomCodeInput.value = res.code;
+            }).catch(() => {});
+        }
+        const urlSlot = params.get("slot");
+        if (urlSlot === "p2") selectedSlot = "p2";
+
+        const savedName = localStorage.getItem(selectedSlot === "p1" ? "lovalove_p1" : "lovalove_p2") || "";
+        if (savedName) playerNameInput.value = savedName;
+
+        document.querySelectorAll(".slot-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.slot === selectedSlot);
+            btn.addEventListener("click", () => {
+                vibe();
+                selectedSlot = btn.dataset.slot;
+                document.querySelectorAll(".slot-btn").forEach(b => b.classList.toggle("active", b === btn));
+                const pref = localStorage.getItem(selectedSlot === "p1" ? "lovalove_p1" : "lovalove_p2");
+                if (pref && !playerNameInput.value.trim()) playerNameInput.value = pref;
+            });
+        });
+
+        connectBtn.addEventListener("click", async () => {
+            vibe(20);
+            connectError.textContent = "";
+            waitingStatusText.textContent = "Menyambungkan ke layar";
+            showScreen("waiting");
+
+            const res = await joinAirConsoleController({
+                code: roomCodeInput.value,
+                slot: selectedSlot,
+                name: playerNameInput.value.trim() || (selectedSlot === "p1" ? "Player 1" : "Player 2"),
+                onRoomUpdate: renderRoom,
+                onError: (msg) => {
+                    showScreen("connect");
+                    connectError.textContent = msg;
+                }
+            });
+
+            if (!res) {
+                showScreen("connect");
+                return;
+            }
+
+            controller = res;
+            waitingStatusText.textContent = "Menunggu pasangan masuk";
+            if (lastRoom) renderRoom(lastRoom);
+        });
+
+        function getHostSlot(room) {
+            if (!room) return "p1";
+            if (room.hostSlot === "p1" || room.hostSlot === "p2") return room.hostSlot;
+            const p1 = room.players?.p1;
+            const p2 = room.players?.p2;
+            if (p1?.connected && !p2?.connected) return "p1";
+            if (p2?.connected && !p1?.connected) return "p2";
+            if (p1?.joinedAt && p2?.joinedAt) return p1.joinedAt <= p2.joinedAt ? "p1" : "p2";
+            return "p1";
+        }
+
+        function syncRolePermissions(room) {
+            const mySlot = controller?.slot || selectedSlot;
+            const isHost = mySlot === getHostSlot(room);
+            const isPuzzle = room?.game === "puzzle" || room?.state?.game === "puzzle";
+            document.getElementById("padSizeBtn").classList.toggle("hidden", !isHost);
+            document.getElementById("padResetBtn").classList.toggle("hidden", !isHost);
+            document.getElementById("setResetBtn").classList.toggle("hidden", !isHost);
+            document.getElementById("setHomeBtn").classList.toggle("hidden", !isHost);
+            document.getElementById("setPuzzlePhotoBtn")?.classList.toggle("hidden", !(isHost && isPuzzle));
+            document.querySelector(".gp-top-controls")?.classList.toggle("is-guest", !isHost);
+        }
+
+        function renderRoom(room) {
+            if (!room) return;
+            lastRoom = room;
+            const p1 = room.players?.p1 || {};
+            const p2 = room.players?.p2 || {};
+            const bothConnected = Boolean(p1.connected && p2.connected);
+
+            syncRolePermissions(room);
+
+            document.getElementById("waitP1Pill").classList.toggle("connected", Boolean(p1.connected));
+            document.getElementById("waitP2Pill").classList.toggle("connected", Boolean(p2.connected));
+            document.getElementById("waitP1Status").textContent = p1.connected ? `${p1.name || "Player 1"} · Masuk ✓` : "Menunggu...";
+            document.getElementById("waitP2Status").textContent = p2.connected ? `${p2.name || "Player 2"} · Masuk ✓` : "Menunggu...";
+
+            if (bothConnected) {
+                if (room.game === "lobby" || room.state?.layout === "lobby") {
+                    renderLobbyPicker(room);
+                } else if (room.state?.layout === "pad" || (room.game && room.game !== "tictac")) {
+                    showScreen("dynamic");
+                    renderDynamicPad(room);
+                } else {
+                    showScreen("gamepad");
+                    renderGamepad(room);
+                }
+            } else {
+                waitingStatusText.textContent = "Menunggu pasangan masuk";
+                showScreen("waiting");
+            }
+        }
+
+        function renderDynamicPad(room) {
+            const st = room.state || {};
+            const mySlot = controller?.slot || selectedSlot;
+            const isHost = mySlot === getHostSlot(room);
+
+            const topBar = document.getElementById("dynTopBar");
+            const stage = document.getElementById("dynStage");
+            const topButtons = Array.isArray(st.topButtons) ? st.topButtons.filter(b => !b.hostOnly || isHost) : [];
+            const mainButtons = Array.isArray(st.buttons) ? st.buttons.filter(b => {
+                if (b.hostOnly && !isHost) return false;
+                if (b.forSlot && b.forSlot !== mySlot) return false;
+                return true;
+            }) : [];
+
+            topBar.innerHTML = "";
+            topButtons.forEach(btnCfg => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "dyn-top-btn";
+                b.innerHTML = `${btnCfg.icon ? `<i class="fa-solid ${btnCfg.icon}"></i>` : ""}<span>${btnCfg.label}</span>`;
+                b.disabled = Boolean(btnCfg.disabled);
+                b.addEventListener("click", () => {
+                    vibe(16);
+                    if (btnCfg.command === "reset") {
+                        controller?.sendCommand("reset", {});
+                        showToast("Permainan dimulai ulang ✓");
+                    } else if (btnCfg.id === "open_puzzle_photos") {
+                        openPuzzlePhotoModal();
+                    } else {
+                        controller?.sendCommand("action", { id: btnCfg.id, hostOnly: Boolean(btnCfg.hostOnly) });
+                    }
+                });
+                topBar.appendChild(b);
+            });
+
+            const count = Math.max(1, Math.min(4, mainButtons.length));
+            stage.className = `dyn-stage cols-${count}`;
+            stage.innerHTML = "";
+            mainButtons.forEach(btnCfg => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = `dyn-big-btn ${btnCfg.tone || ""}`;
+                b.innerHTML = `${btnCfg.icon ? `<i class="fa-solid ${btnCfg.icon}"></i>` : ""}<span>${btnCfg.label}</span>`;
+                const lockedByTurn = btnCfg.activeSlot && btnCfg.activeSlot !== mySlot;
+                b.disabled = Boolean(btnCfg.disabled || lockedByTurn);
+                b.addEventListener("click", () => {
+                    if (b.disabled) return;
+                    vibe(22);
+                    controller?.sendCommand("action", { id: btnCfg.id, hostOnly: Boolean(btnCfg.hostOnly) });
+                });
+                stage.appendChild(b);
+            });
+        }
+
+        function renderGamepad(room) {
+            const st = room.state || {};
+            const size = Number(st.boardSize) || 7;
+            const sizeBtn = document.getElementById("padSizeBtn");
+            if (sizeBtn) sizeBtn.innerHTML = `<i class="fa-solid fa-table-cells"></i> Ganti Papan (${size}×${size})`;
+            const total = size * size;
+            const rawBoard = st.board;
+            const board = Array.from({ length: total }, (_, i) => {
+                if (Array.isArray(rawBoard)) return rawBoard[i] || "";
+                if (rawBoard && typeof rawBoard === "object") return rawBoard[i] || "";
+                return "";
+            });
+            const cur = st.currentPlayer || "X";
+            const isActive = st.isGameActive !== false;
+            const mySlot = controller?.slot || selectedSlot;
+            const myTurn = isActive && ((mySlot === "p1" && cur === "X") || (mySlot === "p2" && cur !== "X"));
+
+            const cursorIdx = st.cursor?.[mySlot] ?? Math.floor(total / 2);
+            const miniBoard = document.getElementById("miniBoard");
+            miniBoard.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            miniBoard.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+            miniBoard.style.opacity = myTurn ? "1" : "0.72";
+            miniBoard.innerHTML = "";
+
+            board.forEach((val, idx) => {
+                const cell = document.createElement("button");
+                cell.type = "button";
+                cell.className = "mini-cell" + (val ? " taken" : "") + (idx === cursorIdx ? " cursor" : "");
+                if (val === "X") {
+                    cell.innerHTML = '<i class="fa-solid fa-xmark" style="color:#e82575"></i>';
+                } else if (val) {
+                    cell.innerHTML = '<i class="fa-solid fa-heart" style="color:#347ef2"></i>';
+                }
+                cell.disabled = !myTurn || Boolean(val);
+                cell.addEventListener("click", () => {
+                    if (!myTurn || val) return;
+                    vibe(22);
+                    controller?.sendCommand("place", { index: idx });
+                });
+                miniBoard.appendChild(cell);
+            });
+        }
+
+        document.querySelectorAll(".mode-tab").forEach(btn => {
+            btn.addEventListener("click", () => {
+                vibe();
+                activePadMode = btn.dataset.pad;
+                document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b === btn));
+                document.getElementById("touchPadArea").classList.toggle("hidden", activePadMode !== "touch");
+                document.getElementById("dpadArea").classList.toggle("hidden", activePadMode !== "dpad");
+            });
+        });
+
+        document.querySelectorAll(".dpad-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                vibe(14);
+                controller?.sendCommand("move", { dir: btn.dataset.dir });
+            });
+        });
+
+        document.getElementById("dpadSelectBtn").addEventListener("click", () => {
+            vibe(24);
+            controller?.sendCommand("place_cursor", {});
+        });
+
+        document.getElementById("padResetBtn").addEventListener("click", () => {
+            vibe(20);
+            if (lastRoom?.state) {
+                const sz = Number(lastRoom.state.boardSize) || 7;
+                lastRoom.state.board = Array(sz * sz).fill("");
+                lastRoom.state.currentPlayer = "X";
+                lastRoom.state.scoreX = 0;
+                lastRoom.state.scoreO = 0;
+                lastRoom.state.isGameActive = true;
+                renderGamepad(lastRoom);
+            }
+            controller?.sendCommand("reset", {});
+            showToast("Permainan dimulai ulang ✓");
+        });
+
+        document.getElementById("padSizeBtn").addEventListener("click", () => {
+            vibe(16);
+            const sizes = [3, 5, 7, 9];
+            const cur = Number(lastRoom?.state?.boardSize) || 7;
+            const next = sizes[(sizes.indexOf(cur) + 1) % sizes.length];
+            if (lastRoom?.state) {
+                lastRoom.state.boardSize = next;
+                lastRoom.state.board = Array(next * next).fill("");
+                lastRoom.state.currentPlayer = "X";
+                lastRoom.state.scoreX = 0;
+                lastRoom.state.scoreO = 0;
+                lastRoom.state.isGameActive = true;
+                renderGamepad(lastRoom);
+            }
+            controller?.sendCommand("set_size", { size: next });
+            showToast(`Papan diganti ke ${next}×${next} ✓`);
+        });
+
+        // Settings Modal
+        const openSettings = () => {
+            settingsModal.classList.add("active");
+            settingsModal.setAttribute("aria-hidden", "false");
+        };
+        const closeSettings = () => {
+            settingsModal.classList.remove("active");
+            settingsModal.setAttribute("aria-hidden", "true");
+        };
+        document.getElementById("ctrlSettingsBtn").addEventListener("click", openSettings);
+        document.getElementById("setCloseBtn").addEventListener("click", closeSettings);
+        settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
+
+        document.getElementById("setSaveBtn").addEventListener("click", () => {
+            vibe(18);
+            controller?.sendCommand("save", {});
+            closeSettings();
+            showToast("Progress permainan disimpan ✓");
+        });
+
+        document.getElementById("setResetBtn").addEventListener("click", () => {
+            vibe(20);
+            if (lastRoom?.state) {
+                const sz = Number(lastRoom.state.boardSize) || 7;
+                lastRoom.state.board = Array(sz * sz).fill("");
+                lastRoom.state.currentPlayer = "X";
+                lastRoom.state.scoreX = 0;
+                lastRoom.state.scoreO = 0;
+                lastRoom.state.isGameActive = true;
+                if (lastRoom.game === "tictac") renderGamepad(lastRoom);
+            }
+            controller?.sendCommand("reset", {});
+            closeSettings();
+            showToast("Permainan direset ✓");
+        });
+
+        // ===== UPLOAD 3 FOTO PUZZLE DARI HP =====
+        const puzzlePhotoModal = document.getElementById("puzzlePhotoModal");
+        const uploadedPuzzlePhotos = ["", "", ""];
+
+        function compressImageToSquare(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const side = 460;
+                        const canvas = document.createElement("canvas");
+                        canvas.width = side;
+                        canvas.height = side;
+                        const ctx = canvas.getContext("2d");
+                        const minDim = Math.min(img.width, img.height);
+                        const sx = (img.width - minDim) / 2;
+                        const sy = (img.height - minDim) / 2;
+                        ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, side, side);
+                        resolve(canvas.toDataURL("image/jpeg", 0.74));
+                    };
+                    img.onerror = () => resolve("");
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => resolve("");
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function openPuzzlePhotoModal() {
+            closeSettings();
+            puzzlePhotoModal.classList.add("active");
+            puzzlePhotoModal.setAttribute("aria-hidden", "false");
+        }
+        function closePuzzlePhotoModal() {
+            puzzlePhotoModal.classList.remove("active");
+            puzzlePhotoModal.setAttribute("aria-hidden", "true");
+        }
+
+        [0, 1, 2].forEach((idx) => {
+            const inp = document.getElementById(`pzInput${idx}`);
+            const thumb = document.getElementById(`pzThumb${idx}`);
+            inp?.addEventListener("change", async (ev) => {
+                const file = ev.target.files?.[0];
+                if (!file) return;
+                const dataUrl = await compressImageToSquare(file);
+                if (!dataUrl) return;
+                uploadedPuzzlePhotos[idx] = dataUrl;
+                thumb.style.backgroundImage = `url('${dataUrl}')`;
+                thumb.innerHTML = "";
+            });
+        });
+
+        document.getElementById("setPuzzlePhotoBtn")?.addEventListener("click", openPuzzlePhotoModal);
+        document.getElementById("pzCloseBtn")?.addEventListener("click", closePuzzlePhotoModal);
+        puzzlePhotoModal?.addEventListener("click", (e) => { if (e.target === puzzlePhotoModal) closePuzzlePhotoModal(); });
+
+        document.getElementById("pzApplyBtn")?.addEventListener("click", () => {
+            if (!uploadedPuzzlePhotos.some(Boolean)) {
+                showToast("Pilih minimal 1 foto dulu ya!");
+                return;
+            }
+            vibe(24);
+            controller?.sendCommand("action", {
+                id: "upload_photos",
+                hostOnly: true,
+                photos: [...uploadedPuzzlePhotos]
+            });
+            closePuzzlePhotoModal();
+            showToast("3 Foto Puzzle dikirim ke layar ✓");
+        });
+
+        document.getElementById("setHomeBtn").addEventListener("click", async () => {
+            vibe(20);
+            closeSettings();
+            await controller?.sendCommand("home", {});
+            showToast("Kembali ke Lobby Utama ✓");
+        });
+
+        window.addEventListener("beforeunload", () => { controller?.disconnect(); });
+    </script>
+</body>
+</html>

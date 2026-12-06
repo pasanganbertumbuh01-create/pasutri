@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find The Number</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #0b080a;
+    --paper: #171014;
+    --card: #1d151b;
+    --text: #f7edf1;
+    --muted: #a9959f;
+    --brown: #c59a73;
+    --brown-dark: #9b6f4f;
+    --brown-soft: rgba(197,154,115,.12);
+    --line: rgba(255,255,255,.10);
+    --white: #ffffff;
+    --danger: #a85c6c;
+    --success: #819b83;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 12% 8%, rgba(197,154,115,.14), transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(142,55,87,.20), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(110,35,64,.18), transparent 38%),
+        var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* =========================
+   APP
+========================= */
+
+.app {
+    width: 100%;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* =========================
+   LANDING
+========================= */
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+#gamePage.active {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    width: 100%;
+    min-height: 100vh;
+    padding: 30px clamp(18px, 4vw, 56px) 56px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background:
+        radial-gradient(circle at 50% -10%, rgba(142,55,87,.18), transparent 32%),
+        var(--bg);
+}
+
+#gamePage .game-header,
+#gamePage .score-row,
+#gamePage .target-panel,
+#gamePage .game-layout,
+#gamePage .bottom-controls,
+#gamePage .game-footer {
+    width: min(1180px, 100%);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.landing {
+    min-height: 100svh;
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.landing-card {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100svh - 64px);
+    position: relative;
+    overflow: hidden;
+    background:
+        linear-gradient(145deg, rgba(35,22,29,.96), rgba(17,12,16,.97));
+    border: 1px solid rgba(197,154,115,.22);
+    border-radius: 32px;
+    padding: 54px clamp(28px, 6vw, 80px);
+    box-shadow:
+        0 30px 90px rgba(0,0,0,.55),
+        0 0 80px rgba(118,45,72,.10),
+        inset 0 1px 0 rgba(255,255,255,.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.landing-card::before {
+    content: "";
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: rgba(197,154,115,.08);
+    filter: blur(2px);
+    left: -150px;
+    bottom: -150px;
+}
+
+.landing-card::after {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(142,55,87,.10);
+    filter: blur(2px);
+    right: -130px;
+    top: -130px;
+}
+
+.landing-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+.small-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 16px;
+    border-radius: 100px;
+    background: rgba(197,154,115,.10);
+    border: 1px solid rgba(197,154,115,.18);
+    color: var(--brown);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.brand-icon {
+    font-size: 15px;
+}
+
+.landing h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(55px, 9vw, 105px);
+    line-height: .84;
+    letter-spacing: 0;
+    margin: 28px 0 22px;
+    color: #f8eef2;
+    text-shadow: 0 10px 35px rgba(0,0,0,.35);
+}
+
+.landing-subtitle {
+    font-family: Georgia, serif;
+    font-size: clamp(14px, 2vw, 18px);
+    letter-spacing: .25em;
+    color: var(--brown);
+    text-transform: uppercase;
+    margin-bottom: 25px;
+}
+
+.landing-description {
+    max-width: 580px;
+    margin: auto;
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.landing-actions {
+    margin: 28px auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(125px, 180px));
+    justify-content: center;
+    gap: 10px;
+}
+
+.menu-card {
+    min-height: 118px;
+    padding: 16px;
+    border: 1px solid rgba(197,154,115,.16);
+    background: rgba(255,255,255,.035);
+    border-radius: 16px;
+    cursor: pointer;
+    color: var(--text);
+    box-shadow: 0 14px 35px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.04);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(197,154,115,.55);
+    box-shadow: 0 18px 40px rgba(0,0,0,.32), 0 0 30px rgba(197,154,115,.08);
+}
+
+.menu-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(197,154,115,.10);
+    border: 1px solid rgba(197,154,115,.20);
+    color: var(--brown);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 10px;
+    font-size: 16px;
+}
+
+.menu-card h3 {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    margin-bottom: 4px;
+}
+
+.menu-card p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.landing-footer {
+    margin-top: 38px;
+    color: var(--brown);
+    font-size: 10px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+}
+
+/* =========================
+   MODAL
+========================= */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(39,28,22,.58);
+    backdrop-filter: blur(7px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-box {
+    width: min(620px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(145deg, #241820, #151015);
+    border: 1px solid rgba(197,154,115,.16);
+    border-radius: 26px;
+    padding: 35px;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+}
+
+.close-modal {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.05);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.modal-eyebrow {
+    color: var(--brown);
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.modal-title {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    margin: 7px 0 25px;
+}
+
+.rules {
+    display: grid;
+    gap: 13px;
+}
+
+.rule {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 13px;
+    align-items: start;
+}
+
+.rule-number {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--brown);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-family: Georgia, serif;
+    font-size: 18px;
+}
+
+.rule h4 {
+    margin: 2px 0 4px;
+    font-family: Georgia, serif;
+    font-size: 16px;
+}
+
+.rule p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.tip {
+    margin-top: 22px;
+    background: rgba(197,154,115,.08);
+    border: 1px solid rgba(197,154,115,.16);
+    border-radius: 15px;
+    padding: 15px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.tip strong {
+    color: var(--brown-dark);
+}
+
+/* =========================
+   GAME HEADER
+========================= */
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 18px;
+}
+
+.game-title-wrap .eyebrow {
+    color: var(--brown);
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.game-title {
+    font-family: Georgia, serif;
+    font-size: clamp(30px, 5vw, 48px);
+    margin: 5px 0;
+}
+
+.game-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    min-height: 44px;
+    padding: 0 17px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.045);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #a87554, #7e4e48);
+    color: white;
+    border-color: var(--brown-dark);
+}
+
+.btn-brown {
+    background: var(--brown);
+    color: white;
+    border-color: var(--brown);
+}
+
+/* =========================
+   SCORE
+========================= */
+
+.score-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.score-card {
+    padding: 15px 18px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(197,154,115,.13);
+    border-radius: 17px;
+}
+
+.score-card.active {
+    border-color: var(--brown);
+    background: rgba(197,154,115,.10);
+}
+
+.score-name {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.score-number {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    margin-top: 2px;
+}
+
+.vs {
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--muted);
+    letter-spacing: .12em;
+}
+
+/* =========================
+   TARGET
+========================= */
+
+.target-panel {
+    background: rgba(29,21,27,.88);
+    border: 1px solid rgba(197,154,115,.13);
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    display: block;
+}
+
+.target-panel.offline-turn {
+    padding: 16px 20px;
+}
+
+.turn-label {
+    color: var(--brown);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.target-number {
+    font-family: Georgia, serif;
+    font-size: clamp(45px, 7vw, 68px);
+    line-height: 1;
+    margin: 5px 0 8px;
+}
+
+.target-panel.offline-turn .target-number {
+    display: none;
+}
+
+.target-instruction {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.target-panel.offline-turn .target-instruction {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brown-dark);
+}
+
+/* =========================
+   MAIN GAME AREA
+========================= */
+
+.game-layout {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(280px, 1.6fr) minmax(180px, 1fr);
+    gap: 14px;
+    align-items: stretch;
+}
+
+.player-board {
+    background: rgba(255,255,255,.032);
+    border: 1px solid rgba(197,154,115,.13);
+    border-radius: 20px;
+    padding: 13px;
+}
+
+.player-board.active {
+    border-color: var(--brown);
+}
+
+.player-board.searching {
+    opacity: .52;
+    filter: saturate(.65);
+    pointer-events: none;
+}
+
+.board-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.board-name {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.board-count {
+    color: var(--muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.blank-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid rgba(197,154,115,.13);
+    padding: 5px;
+    border-radius: 10px;
+}
+
+.blank-cell {
+    aspect-ratio: 1;
+    border: 1px solid #ded5cb;
+    background: rgba(255,255,255,.025);
+    cursor: pointer;
+    position: relative;
+    border-radius: 4px;
+}
+
+.blank-cell:hover {
+    background: rgba(197,154,115,.07);
+}
+
+.blank-cell.filled {
+    background: rgba(197,154,115,.08);
+}
+
+.blank-cell.filled::after {
+    content: "";
+    position: absolute;
+    width: 65%;
+    height: 2px;
+    background: #b99b88;
+    left: 18%;
+    top: 48%;
+    transform: rotate(-43deg);
+    border-radius: 10px;
+}
+
+/* =========================
+   NUMBER BOARD
+========================= */
+
+.number-board {
+    background: rgba(255,255,255,.028);
+    border: 1px solid rgba(197,154,115,.13);
+    border-radius: 20px;
+    padding: 14px;
+}
+
+.number-board-heading {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.number-board-heading small {
+    display: block;
+    color: var(--brown);
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    font-weight: 900;
+    font-size: 9px;
+}
+
+.number-board-heading span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.number-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+}
+
+.number-cell {
+    aspect-ratio: 1;
+    border: 1px solid #ddd4cb;
+    background: rgba(255,255,255,.035);
+    color: var(--text);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(10px, 1.7vw, 15px);
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    transition: .13s ease;
+    padding: 0;
+}
+
+.number-cell:hover {
+    transform: scale(1.035);
+    border-color: var(--brown);
+}
+
+.number-cell.highlight {
+    background: rgba(197,154,115,.10);
+    border-color: var(--brown);
+    color: var(--brown-dark);
+}
+
+.number-cell.selected {
+    background: var(--brown-dark);
+    border-color: var(--brown-dark);
+    color: white;
+    box-shadow: 0 0 0 3px rgba(99,70,51,.18);
+    transform: translateY(-2px);
+}
+
+.number-cell.found {
+    background: rgba(197,154,115,.18);
+    border-color: rgba(197,154,115,.48);
+    color: #f0d5bf;
+}
+
+.number-cell.found::after {
+    content: "✓";
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: 9px;
+}
+
+/* =========================
+   GAME CONTROLS
+========================= */
+
+.shuffle-row {
+    display: flex;
+    justify-content: center;
+    margin: 14px 0;
+}
+
+.shuffle-btn {
+    min-width: 230px;
+}
+
+.bottom-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 10px;
+}
+
+.bottom-controls .btn {
+    width: 100%;
+}
+
+.status {
+    display: none;
+    min-height: 0;
+    text-align: center;
+    margin: 10px 0 5px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.game-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(130,100,75,.18);
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.quote {
+    text-align: center;
+    font-family: Georgia, serif;
+    color: var(--brown);
+    font-style: italic;
+}
+
+/* =========================
+   RESULT
+========================= */
+
+.result-score {
+    font-family: Georgia, serif;
+    font-size: 40px;
+    margin: 10px 0;
+    color: var(--brown-dark);
+}
+
+.result-message {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 850px) {
+
+    .landing-card {
+        min-height: 620px;
+        padding: 40px 25px;
+    }
+
+    .game-layout {
+        grid-template-columns: 1fr 1.7fr 1fr;
+        gap: 7px;
+    }
+
+    .player-board {
+        padding: 8px;
+    }
+
+    .number-board {
+        padding: 9px;
+    }
+
+    .number-grid {
+        gap: 3px;
+    }
+
+    .blank-grid {
+        gap: 2px;
+        padding: 3px;
+    }
+
+    .bottom-controls {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+
+    #gamePage.active {
+        padding: 22px 14px 40px;
+    }
+
+    .app {
+        width: 100%;
+        padding: 0;
+    }
+
+    .landing {
+        min-height: 100svh;
+        padding: 14px;
+    }
+
+    .landing-card {
+        border-radius: 24px;
+        height: min(650px, calc(100svh - 28px));
+        min-height: 0;
+        padding: 30px 16px;
+    }
+
+    .landing h1 {
+        font-size: 54px;
+        margin-top: 28px;
+    }
+
+    .landing-actions {
+        grid-template-columns: 1fr;
+        max-width: 240px;
+    }
+
+    .menu-card {
+        min-height: 94px;
+        padding: 14px;
+    }
+
+    .game-header {
+        align-items: flex-start;
+    }
+
+    .header-actions {
+        flex-direction: column;
+    }
+
+    .header-actions .btn {
+        white-space: nowrap;
+    }
+
+    .score-row {
+        gap: 5px;
+    }
+
+    .score-card {
+        padding: 11px;
+    }
+
+    .game-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .number-board {
+        order: 1;
+    }
+
+    .player-board {
+        order: 2;
+    }
+
+    .player-board:first-child {
+        order: 2;
+    }
+
+    .player-board:last-child {
+        order: 3;
+    }
+
+    .blank-grid {
+        grid-template-columns: repeat(9, 1fr);
+    }
+
+    .number-grid {
+        grid-template-columns: repeat(6, 1fr);
+    }
+
+    .bottom-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .game-footer {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .landing h1 {
+        font-size: 45px;
+    }
+
+    .landing-subtitle {
+        letter-spacing: .16em;
+        font-size: 11px;
+    }
+
+    .target-number {
+        font-size: 48px;
+    }
+
+    .number-cell {
+        font-size: 10px;
+    }
+}
+
+/* ===== PREMIUM ROMANTIC THEME FINISH ===== */
+body,
+.btn,
+.menu-card,
+.landing-description,
+.game-subtitle,
+.target-instruction,
+.status,
+.game-footer,
+.modal,
+.rule p {
+    font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.landing h1,
+.landing-subtitle,
+.menu-card h3,
+.modal-title,
+.rule h4,
+.game-title,
+.target-number,
+.score-number,
+.result-score,
+.quote {
+    font-family: "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+.landing h1 {
+    letter-spacing: .025em;
+}
+
+.game-title {
+    color: #f8eef2;
+    letter-spacing: .02em;
+}
+
+.game-title-wrap .eyebrow,
+.turn-label,
+.number-board-heading small,
+.modal-eyebrow {
+    color: #c59a73;
+}
+
+.btn {
+    border-color: rgba(197,154,115,.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #a87554, #7e4e48);
+    border-color: rgba(197,154,115,.42);
+    box-shadow: 0 10px 25px rgba(126,78,72,.20);
+}
+
+.btn-brown {
+    background: linear-gradient(135deg, #8f5f55, #6f4650);
+    border-color: rgba(197,154,115,.28);
+}
+
+.score-card,
+.target-panel,
+.player-board,
+.number-board {
+    box-shadow: 0 18px 45px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.025);
+}
+
+.number-cell {
+    border-color: rgba(197,154,115,.12);
+}
+
+.number-cell:hover {
+    border-color: rgba(197,154,115,.55);
+    box-shadow: 0 0 16px rgba(197,154,115,.08);
+}
+
+.number-cell.selected {
+    background: linear-gradient(135deg, #a87554, #7e4e48);
+    border-color: rgba(197,154,115,.55);
+    box-shadow: 0 0 0 3px rgba(197,154,115,.13), 0 8px 22px rgba(0,0,0,.22);
+}
+
+.number-cell.found {
+    background: rgba(197,154,115,.16);
+}
+
+.player-board.active,
+.score-card.active {
+    border-color: rgba(197,154,115,.55);
+    box-shadow: 0 0 0 1px rgba(197,154,115,.10), 0 18px 45px rgba(0,0,0,.18);
+}
+
+.player-board.searching {
+    opacity: .38;
+    filter: saturate(.55);
+}
+
+.rule-number {
+    background: linear-gradient(135deg, #a87554, #7e4e48);
+}
+
+.profile-modal{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(39,28,22,.72);backdrop-filter:blur(10px)}
+.profile-modal.show{display:flex}
+.profile-modal-card{width:min(460px,100%);padding:28px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 25px 70px rgba(0,0,0,.35);text-align:center}
+.profile-modal-card h2{font-family:Georgia,serif;color:var(--text);margin:8px 0}
+.profile-modal-card p{color:var(--muted);font-size:12px;line-height:1.6}
+.profile-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.profile-choice{display:grid;gap:8px;text-align:left;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.profile-choice select{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--text);font:inherit;font-size:11px}
+.angka-profile-preview{display:none;width:58px;height:58px;object-fit:cover;border-radius:50%;margin:0 auto 4px;border:2px solid var(--brown)}
+.profile-modal-actions{display:flex;gap:9px}.profile-modal-actions button{flex:1}
+
+@media (max-width: 650px) {
+    .landing-card {
+        background: linear-gradient(145deg, rgba(35,22,29,.98), rgba(17,12,16,.99));
+    }
+}
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="asset/lovalove-premium.css">
+<script src="asset/lovalove-fx.js" defer></script>
+</head>
+
+<body data-ll-game="angka" data-ll-family="dark">
+<div class="ll-intro-gate" id="llIntroGate">
+    <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+    <div class="ll-unified-splash">
+        <div class="ll-splash-art">
+            <img src="asset/find the number.png" alt="Find The Number Couple Game">
+        </div>
+        <h1>FIND THE NUMBER</h1>
+        <p class="opening-subtitle">Uji ketelitian dan kecepatan kalian mencari angka tersembunyi bersama!</p>
+        <div class="ll-intro-actions">
+            <button class="btn-action" id="playButton" type="button"><i class="fa-solid fa-play"></i> MULAI MAIN</button>
+            <button class="ll-splash-rules-btn" id="rulesButton" type="button"><i class="fa-regular fa-circle-question"></i> CARA BERMAIN</button>
+        </div>
+    </div>
+</div>
+
+<div class="app">
+
+    <section id="homePage" class="page" style="display:none !important" aria-hidden="true"></section>
+
+    <div class="profile-modal" id="profileSetup">
+        <div class="profile-modal-card">
+            <div class="landing-subtitle">PILIH PEMAIN</div>
+            <h2>Siapa yang bermain?</h2>
+            <p>Pilih profil tersimpan. Nama dan foto akan otomatis terhubung ke game.</p>
+            <div class="profile-setup-grid">
+                <label class="profile-choice">
+                    <img id="profilePreview1" class="angka-profile-preview" alt="Foto Player 1">
+                    Player 1
+                    <select id="name1Select" aria-label="Pilih profil Player 1"></select>
+                </label>
+                <label class="profile-choice">
+                    <img id="profilePreview2" class="angka-profile-preview" alt="Foto Player 2">
+                    Player 2
+                    <select id="name2Select" aria-label="Pilih profil Player 2"></select>
+                </label>
+            </div>
+            <div class="profile-modal-actions">
+                <button class="btn" id="profileCancelBtn" type="button">Batal</button>
+                <button class="btn btn-primary" id="profileStartBtn" type="button">Mulai Bermain</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-modal" id="modeSetup">
+        <div class="profile-modal-card">
+            <div class="landing-subtitle">MODE PERMAINAN</div>
+            <h2>Pilih cara bermain</h2>
+            <p>Satu device untuk bergantian, atau live bersama akun pasangan.</p>
+            <div class="profile-modal-actions">
+                <button class="btn" id="localModeBtn" type="button">Satu Device</button>
+                <button class="btn btn-primary" id="coupleModeBtn" type="button">Main dengan Pasangan</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =========================
+         GAME PAGE
+    ========================== -->
+
+    <section id="gamePage" class="page">
+
+        <div class="game-header">
+
+            <div class="game-title-wrap">
+
+                <div class="game-title">
+                    Find The Number
+                </div>
+
+                <div class="game-subtitle">
+                    Positive × Negative · Pilih angka secara manual
+                </div>
+
+            </div>
+
+            <div class="header-actions">
+
+                <button
+                    class="btn"
+                    id="gameRulesButton"
+                    type="button">
+                    <i class="fa-regular fa-circle-question"></i>&nbsp; Cara Bermain
+                </button>
+
+                <button
+                    class="btn"
+                    id="homeButton"
+                    type="button">
+                    Beranda
+                </button>
+
+                <button
+                    class="btn btn-primary"
+                    id="newGameButton"
+                    type="button">
+                    Game Baru
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- GAME -->
+
+        <div class="game-layout">
+
+
+            <!-- PLAYER 1 BOARD -->
+
+            <div
+                class="player-board active"
+                id="playerBoard1">
+
+                <div
+                    class="score-card active ll-angka-player-profile"
+                    id="scoreCard1">
+
+                    <div class="score-name">
+                        Player 1
+                    </div>
+
+                    <div class="ll-angka-profile-meta">
+                        <div class="score-number" id="score1">0</div>
+                        <div class="board-count" id="count1">0 / 60</div>
+                    </div>
+
+                </div>
+
+                <div class="board-heading ll-angka-hidden-heading" aria-hidden="true">
+                    <div class="board-name">Player 1</div>
+                </div>
+
+                <div
+                    class="blank-grid"
+                    id="blankGrid1">
+                </div>
+
+                <div class="ll-angka-player-actions">
+                    <button class="btn ll-angka-fill-btn" id="fillButtonP1" type="button"><i class="fa-solid fa-pen"></i> Isi Kotak</button>
+                    <button class="btn btn-primary ll-angka-found-btn" id="foundButtonP1" type="button"><i class="fa-solid fa-check"></i> Ketemu</button>
+                </div>
+
+            </div>
+
+
+            <!-- NUMBER BOARD -->
+
+            <div class="number-board">
+
+                <div class="number-board-heading">
+
+                    <small>
+                        Papan Angka Acak
+                    </small>
+
+                    <span>
+                        Perhatikan tanda minusnya!
+                    </span>
+
+                </div>
+
+                <div
+                    class="number-grid"
+                    id="numberGrid">
+                </div>
+
+            </div>
+
+
+            <!-- PLAYER 2 BOARD -->
+
+            <div
+                class="player-board"
+                id="playerBoard2">
+
+                <div
+                    class="score-card ll-angka-player-profile"
+                    id="scoreCard2">
+
+                    <div class="score-name">
+                        Player 2
+                    </div>
+
+                    <div class="ll-angka-profile-meta">
+                        <div class="score-number" id="score2">0</div>
+                        <div class="board-count" id="count2">0 / 60</div>
+                    </div>
+
+                </div>
+
+                <div class="board-heading ll-angka-hidden-heading" aria-hidden="true">
+                    <div class="board-name">Player 2</div>
+                </div>
+
+                <div
+                    class="blank-grid"
+                    id="blankGrid2">
+                </div>
+
+                <div class="ll-angka-player-actions">
+                    <button class="btn ll-angka-fill-btn" id="fillButtonP2" type="button"><i class="fa-solid fa-pen"></i> Isi Kotak</button>
+                    <button class="btn btn-primary ll-angka-found-btn" id="foundButtonP2" type="button"><i class="fa-solid fa-check"></i> Ketemu</button>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTROLS -->
+
+        <div class="bottom-controls">
+
+            <button
+                class="btn"
+                id="fillButton"
+                type="button">
+
+                ✎ &nbsp; Isi 1 Kotak
+
+            </button>
+
+
+            <button
+                class="btn btn-brown shuffle-btn"
+                id="shuffleButton"
+                type="button">
+
+                ⤨ &nbsp; Acak Posisi Angka
+
+            </button>
+
+
+            <button
+                class="btn btn-primary"
+                id="foundButton"
+                type="button">
+
+                ✓ &nbsp; Ketemu
+
+            </button>
+
+
+        </div>
+
+
+        <div
+            class="status"
+            id="status"
+            aria-live="polite">
+
+            Pilih angka secara offline.
+
+        </div>
+
+
+        <div class="game-footer">
+
+            <div>
+                Round
+                <strong id="roundNumber">1</strong>
+            </div>
+
+            <button
+                class="btn"
+                id="endGameButton"
+                type="button">
+                ⚑ &nbsp; Akhiri Game
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =========================
+     RULES MODAL
+========================== -->
+
+<div
+    class="modal hidden"
+    id="rulesModal">
+
+    <div class="modal-box">
+
+        <button
+            class="close-modal"
+            id="closeRules"
+            type="button">
+            ×
+        </button>
+
+        <div class="modal-eyebrow">
+            Find The Number
+        </div>
+
+        <div class="modal-title">
+            Cara Main
+        </div>
+
+
+        <div class="rules">
+
+
+            <div class="rule">
+
+                <div class="rule-number">
+                    1
+                </div>
+
+                <div>
+
+                    <h4>
+                        Dua Pemain
+                    </h4>
+
+                    <p>
+                        Game dimainkan oleh 2 orang
+                        secara bergantian.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="rule">
+
+                <div class="rule-number">
+                    2
+                </div>
+
+                <div>
+
+                    <h4>
+                        Tentukan Angka Offline
+                    </h4>
+
+                    <p>
+                        Salah satu player menyebut angka secara
+                        langsung tanpa bantuan sistem. Angka boleh
+                        positif atau negatif, misalnya 25 atau -17.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="rule">
+
+                <div class="rule-number">
+                    3
+                </div>
+
+                <div>
+
+                    <h4>
+                        Cari di Papan
+                    </h4>
+
+                    <p>
+                        Player yang sedang mencari memperhatikan
+                        papan angka acak di tengah dan mencari angka
+                        yang sudah disebut oleh lawannya.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="rule">
+
+                <div class="rule-number">
+                    4
+                </div>
+
+                <div>
+
+                    <h4>
+                        Tandai Pilihan
+                    </h4>
+
+
+
+                    <p>
+                        Setelah menemukan angka, player pencari
+                        klik angka tersebut. Angka akan berubah
+                        warna sebagai tanda pilihan.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="rule">
+
+                <div class="rule-number">
+                    5
+                </div>
+
+                <div>
+
+                    <h4>
+                        Konfirmasi Ketemu
+                    </h4>
+
+                    <p>
+                        Tekan tombol "Ketemu" setelah angka dipilih.
+                        Player pencari mendapat 1 poin dan angka
+                        tersebut ditandai sebagai angka yang sudah ditemukan.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="rule">
+
+                <div class="rule-number">
+                    6
+                </div>
+
+                <div>
+
+                    <h4>
+                        Isi Kotak Lawan
+                    </h4>
+
+                    <p>
+                        Saat satu player mencari, papan kotaknya
+                        dikunci agar fokus. Player lawan dapat
+                        mengisi kotaknya dengan klik manual atau
+                        tombol "Isi 1 Kotak".
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="tip">
+
+            <strong>Tips:</strong>
+            Perhatikan baik-baik tanda minusnya.
+            Angka <b>25</b> berbeda dengan <b>-25</b>.
+            Setelah menekan "Ketemu", giliran langsung berpindah.
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     RESULT MODAL
+========================== -->
+
+<div
+    class="modal hidden"
+    id="resultModal">
+
+    <div
+        class="modal-box"
+        style="text-align:center;">
+
+        <div class="modal-eyebrow">
+            Game Selesai
+        </div>
+
+        <div
+            class="modal-title"
+            id="resultTitle">
+            Player 1 Menang
+        </div>
+
+        <div
+            class="result-score"
+            id="resultScore">
+            5 — 3
+        </div>
+
+        <div
+            class="result-message"
+            id="resultMessage">
+        </div>
+
+        <button
+            class="btn btn-primary"
+            id="playAgainButton"
+            type="button"
+            style="width:100%;">
+
+            Main Lagi
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   FIND THE NUMBER
+    FIND THE NUMBER GAME
+========================================================= */
+
+(function () {
+
+    "use strict";
+
+
+    /* =========================
+       ELEMENTS
+    ========================== */
+
+    const homePage =
+        document.getElementById("homePage");
+
+    const gamePage =
+        document.getElementById("gamePage");
+
+    const playButton =
+        document.getElementById("playButton");
+
+    const rulesButton =
+        document.getElementById("rulesButton");
+    const gameRulesButton =
+        document.getElementById("gameRulesButton");
+    if (gameRulesButton) {
+        gameRulesButton.addEventListener("click", function () {
+            rulesModal.classList.remove("hidden");
+        });
+    }
+
+    const closeRules =
+        document.getElementById("closeRules");
+
+    const rulesModal =
+        document.getElementById("rulesModal");
+
+    const homeButton =
+        document.getElementById("homeButton");
+
+    const newGameButton =
+        document.getElementById("newGameButton");
+
+    const shuffleButton =
+        document.getElementById("shuffleButton");
+
+    const foundButton =
+        document.getElementById("foundButton");
+
+    const fillButton =
+        document.getElementById("fillButton");
+
+    const endGameButton =
+        document.getElementById("endGameButton");
+
+    const resultModal =
+        document.getElementById("resultModal");
+
+    const playAgainButton =
+        document.getElementById("playAgainButton");
+
+    const numberGrid =
+        document.getElementById("numberGrid");
+
+    const blankGrid1 =
+        document.getElementById("blankGrid1");
+
+    const blankGrid2 =
+        document.getElementById("blankGrid2");
+
+    const score1El =
+        document.getElementById("score1");
+
+    const score2El =
+        document.getElementById("score2");
+
+    const scoreCard1 =
+        document.getElementById("scoreCard1");
+
+    const scoreCard2 =
+        document.getElementById("scoreCard2");
+
+    const playerBoard1 =
+        document.getElementById("playerBoard1");
+
+    const playerBoard2 =
+        document.getElementById("playerBoard2");
+
+    const count1El =
+        document.getElementById("count1");
+
+    const count2El =
+        document.getElementById("count2");
+
+    const statusEl =
+        document.getElementById("status");
+
+    const roundNumberEl =
+        document.getElementById("roundNumber");
+
+    const resultTitleEl =
+        document.getElementById("resultTitle");
+
+    const resultScoreEl =
+        document.getElementById("resultScore");
+
+    const resultMessageEl =
+        document.getElementById("resultMessage");
+
+    let audioContext = null;
+    function playTone(frequency, duration, type = "sine", volume = .05) {
+        try {
+            const AudioCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtor) return;
+            audioContext = audioContext || new AudioCtor();
+            if (audioContext.state === "suspended") audioContext.resume();
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            const now = audioContext.currentTime;
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(frequency, now);
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(now);
+            oscillator.stop(now + duration);
+        } catch (error) {}
+    }
+    function playNumberClickSound() { playTone(520, .08, "triangle", .04); }
+    function playCorrectSound() { playTone(660, .12, "sine", .06); setTimeout(() => playTone(880, .18, "sine", .04), 70); }
+    function playInvalidSound() { playTone(150, .12, "square", .035); }
+    function playTurnSound() { playTone(520, .12, "sine", .04); setTimeout(() => playTone(780, .16, "sine", .03), 75); }
+    function playWinSound() { [523, 659, 784, 1047].forEach((tone, index) => setTimeout(() => playTone(tone, .22, "sine", .06), index * 100)); }
+
+
+    /* =========================
+       SETTINGS
+    ========================== */
+
+    const TOTAL_NUMBERS = 60;
+
+    const TOTAL_BOXES = 60;
+
+    /*
+       Angka dibuat dari -30 sampai 30.
+       Positif TIDAK diberi tanda +.
+    */
+
+    const NUMBER_POOL = [];
+
+    for (let i = 1; i <= 30; i++) {
+
+        NUMBER_POOL.push(i);
+
+        NUMBER_POOL.push(-i);
+
+    }
+
+
+    /* =========================
+       GAME STATE
+    ========================== */
+
+    let numbers = [];
+
+    let target = null;
+
+    let foundNumbers = new Set();
+
+    let playerBoxes = [
+        new Set(),
+        new Set()
+    ];
+
+    let scores = [
+        0,
+        0
+    ];
+
+     /* turn is the player currently searching the number board. */
+
+    let turn = 1;
+
+    let round = 1;
+
+    let gameOver = false;
+    let angkaLive = false;
+    let angkaRemoteApplying = false;
+
+    function angkaSnapshot() {
+        return {
+            numbers,
+            target,
+            foundNumbers: [...foundNumbers],
+            playerBoxes: playerBoxes.map(boxes => [...boxes]),
+            scores,
+            turn,
+            round,
+            gameOver,
+            savedAt: Date.now()
+        };
+    }
+
+    function publishAngkaState() {
+        if (angkaLive && !angkaRemoteApplying && window.AngkaLive?.publish) {
+            window.AngkaLive.publish(angkaSnapshot());
+        }
+    }
+
+    function applyAngkaState(saved) {
+        if (!saved || !Array.isArray(saved.numbers)) return;
+        angkaRemoteApplying = true;
+        numbers = saved.numbers;
+        target = saved.target === null || saved.target === undefined ? null : Number(saved.target);
+        foundNumbers = new Set(Array.isArray(saved.foundNumbers) ? saved.foundNumbers : []);
+        playerBoxes = (saved.playerBoxes || [[], []]).map(boxes => new Set(boxes));
+        scores = Array.isArray(saved.scores) ? saved.scores : [0, 0];
+        turn = saved.turn === 2 ? 2 : 1;
+        round = Number(saved.round) || 1;
+        gameOver = saved.gameOver === true;
+        createNumberBoard(numbers);
+        createPlayerBoards();
+        foundNumbers.forEach(number => {
+            const cell = Array.from(numberGrid.children).find(item => Number(item.dataset.number) === Number(number));
+            cell?.classList.add("found");
+        });
+        const selectedCell = Array.from(numberGrid.children).find(item => Number(item.dataset.number) === target);
+        selectedCell?.classList.add("selected");
+        playerBoxes.forEach((boxes, playerIndex) => boxes.forEach(index => {
+            const cell = (playerIndex === 0 ? blankGrid1 : blankGrid2).children[index];
+            cell?.classList.add("filled");
+        }));
+        roundNumberEl.textContent = round;
+        updateScores();
+        updateBoxCounts();
+        updateActivePlayer();
+        angkaRemoteApplying = false;
+    }
+
+
+    /* =========================
+       HELPERS
+    ========================== */
+
+    function shuffle(array) {
+
+        const arr = [...array];
+
+        for (
+            let i = arr.length - 1;
+            i > 0;
+            i--
+        ) {
+
+            const j =
+                Math.floor(Math.random() * (i + 1));
+
+            [
+                arr[i],
+                arr[j]
+            ] = [
+                arr[j],
+                arr[i]
+            ];
+
+        }
+
+        return arr;
+
+    }
+
+
+    function formatNumber(number) {
+
+        /*
+           Positif:
+           25
+
+           Negatif:
+           -25
+        */
+
+        return String(number);
+
+    }
+
+
+    function getFinder() {
+
+        return turn === 1 ? 2 : 1;
+
+    }
+
+
+    function getSpeaker() {
+
+        return turn;
+
+    }
+
+
+    /* =========================
+       PAGE NAVIGATION
+    ========================== */
+
+    function showHome() {
+
+        document.body.style.overflow = "";
+
+        gamePage.classList.remove("active");
+
+        homePage.classList.remove("active");
+
+        const intro = document.getElementById("llIntroGate");
+        if (intro) intro.classList.remove("hidden");
+
+    }
+
+
+    function showGame(reset = true) {
+
+        homePage.classList.remove("active");
+
+        const intro = document.getElementById("llIntroGate");
+        if (intro) intro.classList.add("hidden");
+
+        document.body.style.overflow = "hidden";
+
+        gamePage.classList.add("active");
+
+        gamePage.scrollTop = 0;
+
+        window.scrollTo(0, 0);
+
+        if (reset) resetGame();
+
+    }
+
+
+    /* =========================
+       RULES
+    ========================== */
+
+    function openRules() {
+
+        rulesModal.classList.remove("hidden");
+
+    }
+
+
+    function closeRulesModal() {
+
+        rulesModal.classList.add("hidden");
+
+    }
+
+
+    /* =========================
+       CREATE NUMBER BOARD
+    ========================== */
+
+    function createNumberBoard(existingNumbers = null) {
+
+        /*
+           Ambil 60 angka dari pool.
+           Karena pool berisi positif + negatif,
+           papan akan selalu memiliki campuran.
+        */
+
+        numbers = existingNumbers
+            ? [...existingNumbers]
+            : shuffle(NUMBER_POOL).slice(0, TOTAL_NUMBERS);
+
+        numberGrid.innerHTML = "";
+
+        numbers.forEach(function (number) {
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "number-cell";
+
+            button.textContent =
+                formatNumber(number);
+
+            button.dataset.number =
+                String(number);
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    handleNumberClick(
+                        number,
+                        button
+                    );
+
+                }
+            );
+
+            numberGrid.appendChild(button);
+
+        });
+
+    }
+
+
+    /* =========================
+       CREATE EMPTY BOARDS
+    ========================== */
+
+    function createPlayerBoards() {
+
+        blankGrid1.innerHTML = "";
+
+        blankGrid2.innerHTML = "";
+
+        for (
+            let i = 0;
+            i < TOTAL_BOXES;
+            i++
+        ) {
+
+            createBlankCell(
+                blankGrid1,
+                1,
+                i
+            );
+
+            createBlankCell(
+                blankGrid2,
+                2,
+                i
+            );
+
+        }
+
+    }
+
+
+    function createBlankCell(
+        container,
+        player,
+        index
+    ) {
+
+        const cell =
+            document.createElement("button");
+
+        cell.type = "button";
+
+        cell.className = "blank-cell";
+
+        cell.dataset.player =
+            String(player);
+
+        cell.dataset.index =
+            String(index);
+
+        cell.setAttribute(
+            "aria-label",
+            "Kotak Player " +
+            player +
+            " nomor " +
+            (index + 1)
+        );
+
+        cell.addEventListener(
+            "click",
+            function () {
+
+                togglePlayerBox(
+                    player,
+                    index,
+                    cell
+                );
+
+            }
+        );
+
+        container.appendChild(cell);
+
+    }
+
+
+    /* =========================
+       PLAYER BOX
+    ========================== */
+
+    function togglePlayerBox(
+        player,
+        index,
+        element
+    ) {
+
+        if (gameOver) {
+            return;
+        }
+
+        if (angkaLive && player === turn) {
+            statusEl.textContent = "Pemain yang sedang mencari tidak mengisi kotaknya.";
+            return;
+        }
+        if (angkaLive) {
+            const ownPlayer = window.AngkaLive?.role === "player1" ? 1 : 2;
+            if (player !== ownPlayer) return;
+        }
+
+        /* The player searching keeps their board clear for focus. */
+
+        if (player === turn) {
+
+            statusEl.textContent =
+            "Player " +
+                turn +
+            " sedang mencari angka.";
+
+            return;
+
+        }
+
+
+        const set =
+            playerBoxes[player - 1];
+
+
+        if (set.has(index)) {
+
+            set.delete(index);
+
+            element.classList.remove(
+                "filled"
+            );
+
+        } else {
+
+            set.add(index);
+
+            element.classList.add(
+                "filled"
+            );
+
+        }
+
+
+        updateBoxCounts();
+        publishAngkaState();
+
+        if (set.size >= TOTAL_BOXES) {
+            scores[player - 1]++;
+            updateScores();
+            finishGame(player);
+        }
+
+    }
+
+
+    /* =========================
+       AUTO FILL
+    ========================== */
+
+    function fillOneBox() {
+
+        if (gameOver) {
+            return;
+        }
+
+        if (angkaLive) {
+            const ownPlayer = window.AngkaLive?.role === "player1" ? 1 : 2;
+            if (ownPlayer === turn) return;
+        }
+
+        const playerIndex =
+            turn === 1 ? 1 : 0;
+
+        const set =
+            playerBoxes[playerIndex];
+
+
+        const available = [];
+
+        for (
+            let i = 0;
+            i < TOTAL_BOXES;
+            i++
+        ) {
+
+            if (!set.has(i)) {
+
+                available.push(i);
+
+            }
+
+        }
+
+
+        if (available.length === 0) {
+
+            statusEl.textContent =
+                "Semua kotak Player " +
+                (playerIndex + 1) +
+                " sudah terisi.";
+
+            return;
+
+        }
+
+
+        const randomIndex =
+            available[
+                Math.floor(
+                    Math.random() *
+                    available.length
+                )
+            ];
+
+
+        set.add(randomIndex);
+
+
+        const grid =
+            playerIndex === 0
+                ? blankGrid1
+                : blankGrid2;
+
+
+        const cell =
+            grid.children[randomIndex];
+
+
+        if (cell) {
+
+            cell.classList.add(
+                "filled"
+            );
+
+        }
+
+
+        updateBoxCounts();
+
+
+        statusEl.textContent =
+            "Player " +
+            (playerIndex + 1) +
+            " mengisi 1 kotak (" + set.size + "/" + TOTAL_BOXES + ").";
+        publishAngkaState();
+
+        if (set.size >= TOTAL_BOXES) {
+            scores[playerIndex]++;
+            updateScores();
+            finishGame(playerIndex + 1);
+        }
+
+    }
+
+
+    /* =========================
+       BOX COUNTS
+    ========================== */
+
+    function updateBoxCounts() {
+
+        count1El.textContent =
+            playerBoxes[0].size +
+            " / " +
+            TOTAL_BOXES;
+
+        count2El.textContent =
+            playerBoxes[1].size +
+            " / " +
+            TOTAL_BOXES;
+
+    }
+
+
+    /* =========================
+       ACTIVE PLAYER
+    ========================== */
+
+    function updateActivePlayer() {
+
+        scoreCard1.classList.toggle(
+            "active",
+            turn === 1
+        );
+
+        scoreCard2.classList.toggle(
+            "active",
+            turn === 2
+        );
+
+        playerBoard1.classList.toggle(
+            "active",
+            turn === 1
+        );
+
+        playerBoard2.classList.toggle(
+            "active",
+            turn === 2
+        );
+
+        playerBoard1.classList.toggle(
+            "searching",
+            turn === 1
+        );
+
+        playerBoard2.classList.toggle(
+            "searching",
+            turn === 2
+        );
+
+        const fP1 = document.getElementById("fillButtonP1");
+        const kP1 = document.getElementById("foundButtonP1");
+        const fP2 = document.getElementById("fillButtonP2");
+        const kP2 = document.getElementById("foundButtonP2");
+        if (fP1) fP1.disabled = gameOver || turn === 1;
+        if (kP1) kP1.disabled = gameOver || turn !== 1;
+        if (fP2) fP2.disabled = gameOver || turn === 2;
+        if (kP2) kP2.disabled = gameOver || turn !== 2;
+
+    }
+
+
+    /* =========================
+       SCORES
+    ========================== */
+
+    function updateScores() {
+
+        score1El.textContent =
+            scores[0];
+
+        score2El.textContent =
+            scores[1];
+
+    }
+
+
+    /* =========================
+       CHOOSE TARGET
+    ========================== */
+
+    function chooseTarget() {
+
+        if (gameOver) {
+            return;
+        }
+
+
+        target = null;
+
+
+        statusEl.textContent =
+            "Player " + turn +
+            " mencari. Player " +
+            (turn === 1 ? 2 : 1) +
+            " boleh mengisi kotaknya.";
+
+
+        updateActivePlayer();
+
+    }
+
+
+    /* =========================
+       NUMBER CLICK
+    ========================== */
+
+    function handleNumberClick(
+        number,
+        element
+    ) {
+
+        if (gameOver) {
+            return;
+        }
+
+        if (angkaLive) {
+            const ownPlayer = window.AngkaLive?.role === "player1" ? 1 : 2;
+            if (ownPlayer !== turn) return;
+        }
+
+
+        if (foundNumbers.has(number)) {
+            return;
+        }
+
+        numberGrid
+            .querySelectorAll(".selected")
+            .forEach(cell => cell.classList.remove("selected"));
+
+        target = number;
+        playNumberClickSound();
+
+        element.classList.add("selected");
+        publishAngkaState();
+
+        statusEl.textContent =
+            "Angka " + formatNumber(number) +
+            " dipilih. Tekan Ketemu untuk konfirmasi.";
+
+    }
+
+
+    /* =========================
+       CORRECT NUMBER
+    ========================== */
+
+    function markCorrectNumber(
+        element
+    ) {
+
+        if (angkaLive) {
+            const ownPlayer = window.AngkaLive?.role === "player1" ? 1 : 2;
+            if (ownPlayer !== turn) return;
+        }
+
+        if (target === null) {
+            playInvalidSound();
+            return;
+        }
+
+
+        foundNumbers.add(target);
+
+        numberGrid
+            .querySelectorAll(".selected")
+            .forEach(cell => cell.classList.remove("selected"));
+
+
+        element.classList.add(
+            "found"
+        );
+
+
+        /*
+           Pemain menemukan angka -> lawan berhenti mengisi kotak,
+           lalu giliran langsung berpindah!
+           Poin menang (+1) hanya didapat saat kotak 36/36 penuh.
+        */
+
+        const finder = turn;
+        playCorrectSound();
+
+        statusEl.textContent =
+            "Tepat! Angka " +
+            formatNumber(target) +
+            " ditemukan oleh Player " +
+            finder +
+            ". Giliran berpindah!";
+
+
+        /*
+           Cek apakah sudah selesai.
+        */
+
+        if (
+            foundNumbers.size >=
+            numbers.length
+        ) {
+
+            setTimeout(
+                finishGame,
+                650
+            );
+
+            return;
+
+        }
+
+
+        /*
+           Giliran berpindah.
+        */
+
+        turn = turn === 1 ? 2 : 1;
+        playTurnSound();
+        round++;
+        roundNumberEl.textContent = round;
+        chooseTarget();
+        publishAngkaState();
+
+    }
+
+
+    /* =========================
+       SHUFFLE POSITIONS
+    ========================== */
+
+    function shufflePositions() {
+
+        if (gameOver) {
+            return;
+        }
+
+
+        /*
+           Ini hanya mengacak posisi angka.
+           Angka yang sudah ditemukan tetap
+           dianggap ditemukan.
+
+           Target juga akan dipilih ulang
+           supaya permainan benar-benar
+           terasa baru.
+        */
+
+        createNumberBoard();
+
+
+        target = null;
+
+
+        statusEl.textContent =
+            "Posisi angka sudah diacak. " +
+            "Pilih angka secara manual.";
+
+        updateActivePlayer();
+        publishAngkaState();
+
+    }
+
+
+    /* =========================
+       RESET GAME
+    ========================== */
+
+    function resetGame() {
+
+        numbers = [];
+
+        target = null;
+
+        foundNumbers =
+            new Set();
+
+
+        playerBoxes = [
+            new Set(),
+            new Set()
+        ];
+
+
+        scores = [
+            0,
+            0
+        ];
+
+
+        turn = 1;
+
+        round = 1;
+
+        gameOver = false;
+
+
+        roundNumberEl.textContent =
+            "1";
+
+
+        createNumberBoard();
+
+        createPlayerBoards();
+
+
+        updateScores();
+
+        updateBoxCounts();
+
+        updateActivePlayer();
+
+
+        chooseTarget();
+
+        publishAngkaState();
+
+    }
+
+
+    /* =========================
+       FINISH GAME
+    ========================== */
+
+    function finishGame(boxWinner = null) {
+
+        gameOver = true;
+        playWinSound();
+        updateActivePlayer();
+
+        const p1Name = document.querySelector("#scoreCard1 .score-name")?.textContent?.trim() || "Player 1";
+        const p2Name = document.querySelector("#scoreCard2 .score-name")?.textContent?.trim() || "Player 2";
+
+        let title = "";
+
+        if (boxWinner === 1) {
+            title = p1Name + " Menang!";
+        } else if (boxWinner === 2) {
+            title = p2Name + " Menang!";
+        } else if (playerBoxes[0].size > playerBoxes[1].size) {
+            scores[0]++;
+            updateScores();
+            title = p1Name + " Menang!";
+        } else if (playerBoxes[1].size > playerBoxes[0].size) {
+            scores[1]++;
+            updateScores();
+            title = p2Name + " Menang!";
+        } else {
+            title = "Seri!";
+        }
+
+
+        resultTitleEl.textContent =
+            title;
+
+
+        resultScoreEl.textContent =
+            scores[0] +
+            " — " +
+            scores[1];
+
+
+        resultMessageEl.innerHTML =
+            (boxWinner
+                ? "<b>" + (boxWinner === 1 ? p1Name : p2Name) + "</b> berhasil mengisi penuh <b>" + TOTAL_BOXES + " kotak</b> dan mendapatkan <b>+1 Poin Menang</b>!<br><br>"
+                : "Semua angka selesai dicari!<br><br>") +
+            "Kotak yang berhasil diisi:<br>" +
+            p1Name + ": <b>" + playerBoxes[0].size + " / " + TOTAL_BOXES + "</b> · " +
+            p2Name + ": <b>" + playerBoxes[1].size + " / " + TOTAL_BOXES + "</b>.";
+
+
+        resultModal.classList.remove(
+            "hidden"
+        );
+
+        publishAngkaState();
+
+    }
+
+
+    /* =========================
+       EVENTS
+    ========================== */
+
+    const profileSetup =
+        document.getElementById("profileSetup");
+
+    function applySelectedProfiles() {
+        const player1 =
+            window.LovaProfile?.getPlayer(document.getElementById("name1Select").value) ||
+            {name:"Player 1",photo:""};
+
+        const player2 =
+            window.LovaProfile?.getPlayer(document.getElementById("name2Select").value) ||
+            {name:"Player 2",photo:""};
+
+        const s1 = document.querySelector("#scoreCard1 .score-name");
+        const b1 = document.querySelector("#playerBoard1 .board-name");
+        const s2 = document.querySelector("#scoreCard2 .score-name");
+        const b2 = document.querySelector("#playerBoard2 .board-name");
+        if (s1) s1.textContent = player1.name;
+        if (b1) b1.textContent = player1.name;
+        if (s2) s2.textContent = player2.name;
+        if (b2) b2.textContent = player2.name;
+
+        [[document.getElementById("scoreCard1"), player1], [document.getElementById("scoreCard2"), player2]]
+            .forEach(([card, player]) => {
+                if (!card || !player.photo) return;
+                let image = card.querySelector("img");
+                if (!image) {
+                    image = document.createElement("img");
+                    image.className = "lovalove-profile-avatar";
+                    card.insertBefore(image, card.firstChild);
+                }
+                image.src = player.photo;
+                image.alt = "Foto " + player.name;
+            });
+    }
+
+    playButton.addEventListener(
+        "click",
+        function () {
+            document.getElementById("modeSetup").classList.add("show");
+        }
+    );
+
+    document.getElementById("localModeBtn").addEventListener("click", function () {
+        angkaLive = false;
+        document.getElementById("modeSetup").classList.remove("show");
+        profileSetup.classList.add("show");
+    });
+
+    document.getElementById("coupleModeBtn").addEventListener("click", function () {
+        document.getElementById("modeSetup").classList.remove("show");
+        window.dispatchEvent(new CustomEvent("lovalove:angka-couple-request"));
+    });
+
+    window.addEventListener("lovalove:angka-status", function (event) {
+        document.getElementById("modeSetup").classList.add("show");
+        document.querySelector("#modeSetup p").textContent = event.detail;
+    });
+
+    window.addEventListener("lovalove:angka-state", function (event) {
+        if (angkaLive) applyAngkaState(event.detail);
+    });
+
+    window.addEventListener("lovalove:angka-profiles-ready", function (event) {
+        const profiles = event.detail.profiles;
+        angkaLive = true;
+        window.AngkaLiveRole = event.detail.role;
+        document.querySelector("#scoreCard1 .score-name").textContent = profiles.player1.name;
+        document.querySelector("#scoreCard2 .score-name").textContent = profiles.player2.name;
+        document.querySelector("#playerBoard1 .board-name").textContent = profiles.player1.name;
+        document.querySelector("#playerBoard2 .board-name").textContent = profiles.player2.name;
+        document.getElementById("modeSetup").classList.remove("show");
+        showGame(!event.detail.state);
+        if (event.detail.state) applyAngkaState(event.detail.state);
+    });
+
+    document.getElementById("profileStartBtn")
+        .addEventListener("click", function () {
+            applySelectedProfiles();
+            profileSetup.classList.remove("show");
+            showGame();
+        });
+
+    document.getElementById("profileCancelBtn")
+        .addEventListener("click", function () {
+            profileSetup.classList.remove("show");
+        });
+
+
+    rulesButton.addEventListener(
+        "click",
+        openRules
+    );
+
+
+    closeRules.addEventListener(
+        "click",
+        closeRulesModal
+    );
+
+
+    rulesModal.addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                event.target ===
+                rulesModal
+            ) {
+
+                closeRulesModal();
+
+            }
+
+        }
+    );
+
+
+    homeButton.addEventListener(
+        "click",
+        showHome
+    );
+
+
+    newGameButton.addEventListener(
+        "click",
+        resetGame
+    );
+
+
+    shuffleButton.addEventListener(
+        "click",
+        shufflePositions
+    );
+
+
+    fillButton.addEventListener(
+        "click",
+        fillOneBox
+    );
+
+
+    foundButton.addEventListener(
+        "click",
+        function () {
+
+            if (
+                gameOver ||
+                target === null ||
+                foundNumbers.has(target)
+            ) {
+                playInvalidSound();
+                statusEl.textContent =
+                    "Pilih angka di papan terlebih dahulu.";
+                return;
+            }
+
+            const selectedElement =
+                Array.from(numberGrid.children).find(
+                    element => Number(element.dataset.number) === target
+                );
+
+            if (selectedElement) {
+                markCorrectNumber(selectedElement);
+            }
+
+        }
+    );
+
+
+    const fillButtonP1 = document.getElementById("fillButtonP1");
+    const foundButtonP1 = document.getElementById("foundButtonP1");
+    const fillButtonP2 = document.getElementById("fillButtonP2");
+    const foundButtonP2 = document.getElementById("foundButtonP2");
+    if (fillButtonP1) fillButtonP1.addEventListener("click", function () { if (turn === 2) fillButton.click(); });
+    if (foundButtonP1) foundButtonP1.addEventListener("click", function () { if (turn === 1) foundButton.click(); });
+    if (fillButtonP2) fillButtonP2.addEventListener("click", function () { if (turn === 1) fillButton.click(); });
+    if (foundButtonP2) foundButtonP2.addEventListener("click", function () { if (turn === 2) foundButton.click(); });
+
+    endGameButton.addEventListener(
+        "click",
+        finishGame
+    );
+
+
+    playAgainButton.addEventListener(
+        "click",
+        function () {
+
+            resultModal.classList.add(
+                "hidden"
+            );
+
+            resetGame();
+
+        }
+    );
+
+
+    /* =========================
+       INITIAL STATE
+    ========================== */
+
+    createNumberBoard();
+
+    createPlayerBoards();
+
+    updateScores();
+
+    updateBoxCounts();
+
+    updateActivePlayer();
+
+    /* ===== PER-GAME SAVE / RESTORE / RESET (Tantangan Angka) ===== */
+    const ANGKA_STORAGE_KEY = "lovalove_angka_progress";
+    function saveAngkaProgress() {
+        const snap = angkaSnapshot();
+        snap.p1Name = document.querySelector("#scoreCard1 .score-name")?.textContent?.trim() || "Player 1";
+        snap.p2Name = document.querySelector("#scoreCard2 .score-name")?.textContent?.trim() || "Player 2";
+        snap.p1Photo = document.querySelector("#scoreCard1 img")?.getAttribute("src") || "";
+        snap.p2Photo = document.querySelector("#scoreCard2 img")?.getAttribute("src") || "";
+        localStorage.setItem(ANGKA_STORAGE_KEY, JSON.stringify(snap));
+    }
+    function restoreAngkaProgress() {
+        try {
+            const raw = localStorage.getItem(ANGKA_STORAGE_KEY);
+            if (!raw) return;
+            const d = JSON.parse(raw);
+            if (!d || !Array.isArray(d.numbers)) return;
+            if (d.p1Name) {
+                const s1 = document.querySelector("#scoreCard1 .score-name");
+                const b1 = document.querySelector("#playerBoard1 .board-name");
+                if (s1) s1.textContent = d.p1Name;
+                if (b1) b1.textContent = d.p1Name;
+            }
+            if (d.p2Name) {
+                const s2 = document.querySelector("#scoreCard2 .score-name");
+                const b2 = document.querySelector("#playerBoard2 .board-name");
+                if (s2) s2.textContent = d.p2Name;
+                if (b2) b2.textContent = d.p2Name;
+            }
+            [[document.getElementById("scoreCard1"), d.p1Photo, d.p1Name], [document.getElementById("scoreCard2"), d.p2Photo, d.p2Name]]
+                .forEach(([card, photo, name]) => {
+                    if (!card || !photo) return;
+                    let image = card.querySelector("img");
+                    if (!image) {
+                        image = document.createElement("img");
+                        image.className = "lovalove-profile-avatar";
+                        card.insertBefore(image, card.firstChild);
+                    }
+                    image.src = photo;
+                    image.alt = "Foto " + (name || "");
+                });
+            applyAngkaState(d);
+        } catch (e) {}
+    }
+    function resetAngkaProgress() {
+        if (!confirm("Reset progress Tantangan Angka dari awal?")) return;
+        localStorage.removeItem(ANGKA_STORAGE_KEY);
+        resultModal.classList.add("hidden");
+        resetGame();
+    }
+    window.LovaGameStorage = { save: saveAngkaProgress, reset: resetAngkaProgress };
+    restoreAngkaProgress();
+
+})();
+
+</script>
+
+<script src="asset/custom-profile.js"></script>
+<script type="module" src="asset/firebase-angka-room.js"></script>
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "angka",
+    title: "Find The Number",
+    buttonContainerSelector: ".ll-intro-actions",
+    onStart: ({ p1, p2 }) => {
+        document.getElementById("modeSetup")?.classList.remove("show");
+        document.getElementById("profileSetup")?.classList.remove("show");
+        document.getElementById("llIntroGate")?.classList.add("hidden");
+        document.getElementById("localModeBtn")?.click();
+        setTimeout(() => {
+            document.getElementById("profileStartBtn")?.click();
+            if (p1?.name) {
+                const n1 = document.querySelector("#scoreCard1 .score-name, #playerBoard1 .board-name");
+                if (n1) n1.textContent = p1.name;
+            }
+            if (p2?.name) {
+                const n2 = document.querySelector("#scoreCard2 .score-name, #playerBoard2 .board-name");
+                if (n2) n2.textContent = p2.name;
+            }
+        }, 80);
+    },
+    getState: () => ({
+        topButtons: [
+            { id: "shuffle", label: "Acak Posisi", icon: "fa-shuffle", hostOnly: true },
+            { id: "new_game", label: "Game Baru", icon: "fa-gamepad", hostOnly: true }
+        ],
+        buttons: [
+            { id: "fill_p1", label: "Isi Kotak", icon: "fa-pen", tone: "blue", forSlot: "p1" },
+            { id: "found_p1", label: "Ketemu!", icon: "fa-check", tone: "pink", forSlot: "p1" },
+            { id: "fill_p2", label: "Isi Kotak", icon: "fa-pen", tone: "blue", forSlot: "p2" },
+            { id: "found_p2", label: "Ketemu!", icon: "fa-check", tone: "pink", forSlot: "p2" }
+        ]
+    }),
+    onAction: (id) => {
+        if (id === "fill_p1") document.getElementById("fillButtonP1")?.click();
+        else if (id === "found_p1") document.getElementById("foundButtonP1")?.click();
+        else if (id === "fill_p2") document.getElementById("fillButtonP2")?.click();
+        else if (id === "found_p2") document.getElementById("foundButtonP2")?.click();
+        else if (id === "shuffle") document.getElementById("shuffleButton")?.click();
+        else if (id === "new_game") document.getElementById("newGameButton")?.click();
+    },
+    onSave: () => { window.LovaGameStorage?.save?.(); },
+    onReset: () => { document.getElementById("newGameButton")?.click(); }
+});
+</script>
+</body>
+</html>

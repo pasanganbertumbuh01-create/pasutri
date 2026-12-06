@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Couple Drawing Challenge</title>
+
+  <style>
+    :root {
+      --bg: #f8f5f2;
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-solid: #ffffff;
+
+      --text: #292225;
+      --muted: #8b7d82;
+
+      --line: #e9e0e3;
+
+      --accent: #9b536d;
+      --accent-dark: #743d51;
+
+      --soft: #f4e7ec;
+
+      --gold: #b39463;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+
+      overflow-x: hidden;
+
+      background:
+        radial-gradient(
+          circle at 10% 10%,
+          rgba(194, 145, 160, 0.12),
+          transparent 28%
+        ),
+        radial-gradient(
+          circle at 90% 80%,
+          rgba(179, 148, 99, 0.10),
+          transparent 30%
+        ),
+        var(--bg);
+
+      color: var(--text);
+
+      font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(155, 83, 109, 0.25);
+      outline-offset: 3px;
+    }
+
+    /* =========================================================
+       PAGE
+    ========================================================= */
+
+    .page {
+      width: min(100%, 980px);
+
+      margin: auto;
+
+      padding:
+        clamp(28px, 5vw, 52px)
+        clamp(15px, 3vw, 30px)
+        clamp(50px, 7vw, 80px);
+    }
+
+    /* =========================================================
+       HEADER
+    ========================================================= */
+
+    .header {
+      text-align: center;
+
+      margin-bottom: 38px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+
+      letter-spacing: 0.25em;
+
+      text-transform: uppercase;
+
+      color: var(--accent);
+
+      font-weight: 700;
+
+      margin-bottom: 13px;
+    }
+
+    .title {
+      font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+      font-size:
+        clamp(34px, 7vw, 58px);
+
+      font-weight: 500;
+
+      letter-spacing: -0.035em;
+
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      max-width: 560px;
+
+      margin:
+        15px
+        auto
+        0;
+
+      color: var(--muted);
+
+      font-size: 14px;
+
+      line-height: 1.7;
+    }
+
+    /* =========================================================
+       MODE WRAPPER
+    ========================================================= */
+
+    .mode-wrapper {
+      background: var(--surface);
+
+      backdrop-filter: blur(18px);
+
+      border:
+        1px solid
+        rgba(255, 255, 255, 0.8);
+
+      border-radius: 28px;
+
+      padding: 12px;
+
+      box-shadow:
+        0 20px 60px
+        rgba(70, 40, 50, 0.08);
+    }
+
+    /* =========================================================
+       MODE GRID
+    ========================================================= */
+
+    .mode-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+      gap: 12px;
+    }
+
+    .mode-card {
+      position: relative;
+
+      border:
+        1px solid
+        var(--line);
+
+      background:
+        rgba(255, 255, 255, 0.7);
+
+      border-radius: 21px;
+
+      padding:
+        25px
+        22px;
+
+      text-align: left;
+
+      cursor: pointer;
+
+      transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-2px);
+
+      box-shadow:
+        0 12px 30px
+        rgba(70, 40, 50, 0.06);
+    }
+
+    .mode-card.active {
+      background: var(--soft);
+
+      border-color: var(--accent);
+
+      box-shadow:
+        0 10px 30px
+        rgba(155, 83, 109, 0.08);
+    }
+
+    .mode-number {
+      font-size: 10px;
+
+      letter-spacing: 0.18em;
+
+      color: var(--muted);
+
+      margin-bottom: 18px;
+    }
+
+    .mode-icon {
+      font-size: 25px;
+
+      margin-bottom: 13px;
+    }
+
+    .mode-name {
+      font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+      font-size: 22px;
+
+      margin-bottom: 7px;
+    }
+
+    .mode-description {
+      color: var(--muted);
+
+      font-size: 13px;
+
+      line-height: 1.6;
+    }
+
+    .mode-check {
+      position: absolute;
+
+      right: 17px;
+      top: 17px;
+
+      width: 22px;
+      height: 22px;
+
+      border-radius: 50%;
+
+      background: transparent;
+
+      border:
+        1px solid
+        var(--line);
+
+      display: grid;
+
+      place-items: center;
+
+      font-size: 11px;
+
+      color: white;
+    }
+
+    .mode-card.active .mode-check {
+      background: var(--accent);
+
+      border-color: var(--accent);
+    }
+
+    /* =========================================================
+       START
+    ========================================================= */
+
+    .start-wrapper {
+      padding:
+        15px
+        5px
+        4px;
+    }
+
+    .start-btn {
+      width: 100%;
+
+      min-height: 56px;
+
+      border: 0;
+
+      border-radius: 17px;
+
+      background: var(--accent);
+
+      color: white;
+
+      cursor: pointer;
+
+      font-weight: 700;
+
+      letter-spacing: 0.02em;
+
+      transition:
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+
+      box-shadow:
+        0 10px 25px
+        rgba(155, 83, 109, 0.2);
+    }
+
+    .start-btn:hover {
+      background: var(--accent-dark);
+
+      transform: translateY(-1px);
+
+      box-shadow:
+        0 14px 30px
+        rgba(155, 83, 109, 0.25);
+    }
+
+    /* =========================================================
+       GAME
+    ========================================================= */
+
+    .game {
+      display: none;
+
+      width: 100%;
+
+      background: var(--surface);
+
+      backdrop-filter: blur(18px);
+
+      border:
+        1px solid
+        rgba(255, 255, 255, 0.8);
+
+      border-radius: 30px;
+
+      padding:
+        clamp(20px, 5vw, 38px);
+
+      box-shadow:
+        0 25px 70px
+        rgba(70, 40, 50, 0.09);
+    }
+
+    .game.active {
+      display: block;
+
+      animation:
+        reveal 0.45s ease;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+
+        transform:
+          translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+
+        transform:
+          translateY(0);
+      }
+    }
+
+    /* =========================================================
+       PHASE
+    ========================================================= */
+
+    .phase {
+      text-align: center;
+
+      margin-bottom: 25px;
+    }
+
+    .phase-title {
+      font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+      font-size:
+        clamp(27px, 5vw, 38px);
+
+      font-weight: 500;
+
+      margin-bottom: 8px;
+    }
+
+    .phase-text {
+      color: var(--muted);
+
+      font-size: 13px;
+
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       REFERENCE
+    ========================================================= */
+
+    .reference-area {
+      min-height: clamp(300px, 45vw, 390px);
+
+      border:
+        1px solid
+        var(--line);
+
+      border-radius: 24px;
+
+      background: var(--surface-solid);
+
+      display: flex;
+
+      justify-content: center;
+
+      align-items: center;
+
+      padding: clamp(14px, 4vw, 25px);
+
+      overflow: hidden;
+    }
+
+    .reference-image {
+      display: block;
+
+      max-width: 100%;
+
+      max-height: min(340px, 58vh);
+
+      width: auto;
+
+      height: auto;
+
+      object-fit: contain;
+
+      border-radius: 12px;
+    }
+
+    /* =========================================================
+       MEMORY DRAWING
+    ========================================================= */
+
+    .memory-drawing {
+      min-height: clamp(300px, 45vw, 390px);
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      flex-direction: column;
+
+      text-align: center;
+
+      border:
+        1px solid
+        var(--line);
+
+      border-radius: 24px;
+
+      background: var(--surface-solid);
+
+      padding: 20px;
+    }
+
+    .memory-label {
+      font-size: 11px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 0.22em;
+
+      color: var(--muted);
+
+      margin-bottom: 18px;
+    }
+
+    .big-timer {
+      font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+      font-size:
+        clamp(80px, 18vw, 145px);
+
+      line-height: 0.9;
+
+      font-weight: 400;
+
+      letter-spacing: -0.06em;
+
+      color: var(--text);
+
+      font-variant-numeric:
+        tabular-nums;
+
+      transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .big-timer.timer-warning {
+      color: var(--accent);
+
+      animation:
+        timerPulse 1s infinite;
+    }
+
+    @keyframes timerPulse {
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.025);
+      }
+    }
+
+    /* =========================================================
+       PROGRESS
+    ========================================================= */
+
+    .progress-wrapper {
+      margin-top: 22px;
+    }
+
+    .progress {
+      width: 100%;
+
+      height: 4px;
+
+      background: #eee7e9;
+
+      border-radius: 99px;
+
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+
+      width: 0%;
+
+      background: var(--accent);
+
+      transition:
+        width 0.1s linear;
+    }
+
+    /* =========================================================
+       ACTIONS
+    ========================================================= */
+
+    .actions {
+      display: flex;
+
+      gap: 10px;
+
+      margin-top: 22px;
+    }
+
+    .action-btn {
+      flex: 1;
+
+      min-height: 50px;
+
+      border-radius: 15px;
+
+      border:
+        1px solid
+        var(--line);
+
+      background: white;
+
+      color: var(--text);
+
+      cursor: pointer;
+
+      font-weight: 700;
+
+      transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent);
+
+      transform: translateY(-1px);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+
+      color: white;
+
+      border-color: var(--accent);
+    }
+
+    /* =========================================================
+       RESULT
+    ========================================================= */
+
+    .result {
+      text-align: center;
+
+      margin-top: 24px;
+
+      padding: 22px;
+
+      border-radius: 19px;
+
+      background: var(--soft);
+
+      color: var(--text);
+
+      font-size: 14px;
+
+      line-height: 1.7;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       MOBILE
+    ========================================================= */
+
+    @media (max-width: 600px) {
+
+      .page {
+        padding:
+          24px
+          12px
+          40px;
+      }
+
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .reference-area,
+      .memory-drawing {
+        min-height: 300px;
+      }
+
+      .mode-wrapper,
+      .game {
+        border-radius: 20px;
+      }
+
+      .mode-card {
+        padding: 20px 18px;
+      }
+
+      .start-wrapper {
+        padding: 12px 3px 3px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .phase {
+        margin-bottom: 18px;
+      }
+
+      .result {
+        padding: 18px 14px;
+      }
+
+    }
+
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="asset/lovalove-premium.css">
+  <script src="asset/lovalove-fx.js" defer></script>
+</head>
+
+
+<body data-ll-game="gambar" data-ll-family="editorial">
+<div class="ll-intro-gate" id="llIntroGate">
+    <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+    <div class="ll-unified-splash">
+        <div class="ll-splash-art">
+            <img src="asset/coupledrawing.png" alt="Couple Drawing Challenge">
+        </div>
+        <h1>COUPLE DRAWING</h1>
+        <p class="opening-subtitle">Tantangan menggambar seru untuk melihat seberapa kompak imajinasi kalian!</p>
+        <div class="ll-intro-actions">
+            <button class="btn-action" type="button" onclick="document.getElementById('llIntroGate').classList.add('hidden')"><i class="fa-solid fa-play"></i> MULAI MAIN</button>
+            <button class="ll-splash-rules-btn" id="howToBtn" type="button"><i class="fa-regular fa-circle-question"></i> CARA BERMAIN</button>
+        </div>
+    </div>
+</div>
+
+<div class="howto-overlay" id="howtoOverlay" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;">
+    <div class="howto-card">
+        <h2>Cara Bermain</h2>
+        <div class="howto-step">
+            <div class="howto-icon"><i class="fa-solid fa-pencil"></i></div>
+            <p><strong>Siapkan Kertas &amp; Alat Tulis</strong> — Masing-masing pemain menyiapkan kertas dan pulpen/pensil untuk menggambar.</p>
+        </div>
+        <div class="howto-step">
+            <div class="howto-icon"><i class="fa-solid fa-eye"></i></div>
+            <p><strong>Mode 01 · Lihat &amp; Gambar</strong> — Gambar referensi tetap tampil selama kalian menggambar dengan santai tanpa batas waktu.</p>
+        </div>
+        <div class="howto-step">
+            <div class="howto-icon"><i class="fa-solid fa-brain"></i></div>
+            <p><strong>Mode 02 · Ingat &amp; Gambar</strong> — Hafalkan gambar selama <strong>30 detik</strong>, lalu gambar dari ingatan dalam waktu <strong>1 menit</strong>.</p>
+        </div>
+        <div class="howto-step">
+            <div class="howto-icon"><i class="fa-solid fa-heart"></i></div>
+            <p><strong>Bandingkan Hasil</strong> — Setelah selesai, tunjukkan gambar kalian berdua dan bandingkan dengan referensi aslinya!</p>
+        </div>
+        <button class="action-btn primary" id="howtoCloseBtn" type="button" style="max-width:240px;margin:8px auto 0;width:100%;">MENGERTI</button>
+    </div>
+</div>
+
+  <main class="page">
+
+
+    <!-- =======================================================
+         HEADER
+    ======================================================== -->
+
+    <header class="header">
+
+      <div class="eyebrow">
+        Couple Games
+      </div>
+
+      <h1 class="title">
+        Drawing Challenge
+      </h1>
+
+      <p class="subtitle">
+        Lihat, gambar, dan lihat siapa yang punya tangan
+        paling jago meniru. Atau... berani uji ingatan kalian? ♡
+      </p>
+
+    </header>
+
+
+    <!-- =======================================================
+         MODE SCREEN
+    ======================================================== -->
+
+    <section
+      id="modeScreen"
+      class="mode-wrapper"
+    >
+
+      <div class="mode-grid">
+
+
+        <!-- MODE 1 -->
+
+        <button
+          type="button"
+          class="mode-card active"
+          data-mode="easy"
+        >
+
+          <span class="mode-check">
+            ✓
+          </span>
+
+          <div class="mode-number">
+            MODE 01
+          </div>
+
+          <div class="mode-icon">
+            👀
+          </div>
+
+          <div class="mode-name">
+            Lihat & Gambar
+          </div>
+
+          <div class="mode-description">
+            Referensi tetap terlihat selama kalian menggambar.
+            Santai, tidak ada batas waktu.
+          </div>
+
+        </button>
+
+
+        <!-- MODE 2 -->
+
+        <button
+          type="button"
+          class="mode-card"
+          data-mode="memory"
+        >
+
+          <span class="mode-check"></span>
+
+          <div class="mode-number">
+            MODE 02
+          </div>
+
+          <div class="mode-icon">
+            🧠
+          </div>
+
+          <div class="mode-name">
+            Ingat & Gambar
+          </div>
+
+          <div class="mode-description">
+            Lihat gambar selama 30 detik.
+            Setelah itu gambar hilang dan kalian punya
+            1 menit untuk menggambar.
+          </div>
+
+        </button>
+
+      </div>
+
+
+      <div class="start-wrapper">
+
+        <button
+          type="button"
+          id="startBtn"
+          class="start-btn"
+        >
+          Mulai Challenge
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- =======================================================
+         GAME SCREEN
+    ======================================================== -->
+
+    <section
+      id="gameScreen"
+      class="game"
+    >
+
+
+      <!-- PHASE -->
+
+      <div class="phase">
+
+        <h2
+          id="phaseTitle"
+          class="phase-title"
+        >
+          Gambar semirip mungkin
+        </h2>
+
+        <p
+          id="phaseText"
+          class="phase-text"
+        >
+          Referensi akan tetap terlihat selama kamu menggambar.
+        </p>
+
+      </div>
+
+
+      <!-- =====================================================
+           REFERENCE IMAGE + SIDE PHOTO CAPTURE CARD (RESULT)
+      ====================================================== -->
+
+      <div class="ll-gambar-stage" id="gambarStage">
+        <div
+          id="referenceArea"
+          class="reference-area"
+        >
+          <span class="ll-stage-pill" id="refPill"><i class="fa-solid fa-image"></i> Referensi Asli</span>
+          <img
+            id="referenceImage"
+            class="reference-image"
+            src="asset/DRAWING/level-1-01.png"
+            alt="Gambar referensi challenge"
+          />
+        </div>
+
+        <div id="photoCaptureCard" class="ll-capture-card hidden">
+          <span class="ll-stage-pill ll-pill-pink"><i class="fa-solid fa-camera"></i> Abadikan Hasil Gambar</span>
+          <div class="ll-capture-viewport" id="captureViewport">
+            <div class="ll-capture-placeholder" id="capturePlaceholder">
+              <div class="ll-capture-icon"><i class="fa-solid fa-camera-retro"></i></div>
+              <p>Potret hasil gambar kalian untuk dibandingkan &amp; disimpan sebagai kenangan!</p>
+            </div>
+            <video id="captureVideo" class="hidden" autoplay playsinline muted></video>
+            <img id="capturePreview" class="hidden" alt="Hasil foto gambar kalian" />
+            <canvas id="captureCanvas" class="hidden"></canvas>
+          </div>
+          <div class="ll-capture-controls">
+            <button type="button" class="ll-cap-btn ll-cap-primary" id="openCameraBtn"><i class="fa-solid fa-camera"></i> Buka Kamera</button>
+            <button type="button" class="ll-cap-btn ll-cap-primary hidden" id="snapPhotoBtn"><i class="fa-solid fa-circle-dot"></i> Ambil Foto</button>
+            <label class="ll-cap-btn ll-cap-secondary" id="uploadPhotoLabel">
+              <i class="fa-solid fa-upload"></i> Pilih Foto
+              <input type="file" id="uploadPhotoInput" accept="image/*" capture="environment" style="display:none" />
+            </label>
+            <button type="button" class="ll-cap-btn ll-cap-secondary hidden" id="retakePhotoBtn"><i class="fa-solid fa-rotate-left"></i> Ulangi</button>
+            <button type="button" class="ll-cap-btn ll-cap-gold hidden" id="downloadPhotoBtn"><i class="fa-solid fa-download"></i> Simpan Kenangan</button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- =====================================================
+           MEMORY DRAWING AREA
+
+           Pada fase ini gambar referensi DISEMBUNYIKAN.
+           Hanya timer besar yang terlihat.
+      ====================================================== -->
+
+      <div
+        id="memoryDrawing"
+        class="memory-drawing hidden"
+      >
+
+        <div class="ll-timer-badge"><i class="fa-solid fa-stopwatch"></i> WAKTU MENGGAMBAR</div>
+
+        <div
+          id="bigTimer"
+          class="big-timer"
+        >
+          01:00
+        </div>
+
+        <div class="ll-timer-sub">Gambar dari ingatanmu sebaik mungkin sebelum waktu habis!</div>
+
+      </div>
+
+
+      <!-- =====================================================
+           PROGRESS
+      ====================================================== -->
+
+      <div class="progress-wrapper">
+
+        <div class="progress">
+
+          <div
+            id="progressBar"
+            class="progress-bar"
+          ></div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =====================================================
+           ACTIONS
+      ====================================================== -->
+
+      <div
+        id="actions"
+        class="actions"
+      >
+
+        <button
+          type="button"
+          id="doneBtn"
+          class="action-btn primary"
+        >
+          Saya Sudah Selesai
+        </button>
+
+      </div>
+
+
+      <!-- RESULT -->
+
+      <div
+        id="result"
+        class="result hidden"
+      ></div>
+
+
+    </section>
+
+  </main>
+
+
+  <script>
+
+    /* =========================================================
+       30 GAMBAR ACAK (SEMUA ASET DI asset/DRAWING/)
+    ========================================================= */
+
+    const challenges = [
+      { image: "asset/DRAWING/4.jpeg" },
+      { image: "asset/DRAWING/5.jpeg" },
+      { image: "asset/DRAWING/6.jpeg" },
+      { image: "asset/DRAWING/7.jpeg" },
+      { image: "asset/DRAWING/8.jpeg" },
+      { image: "asset/DRAWING/9.jpeg" },
+      { image: "asset/DRAWING/10.jpeg" },
+      { image: "asset/DRAWING/11.png" },
+      { image: "asset/DRAWING/level-1-01.png" },
+      { image: "asset/DRAWING/level-1-02.png" },
+      { image: "asset/DRAWING/level-1-03.jpeg" },
+      { image: "asset/DRAWING/level-1-04.png" },
+      { image: "asset/DRAWING/level-1-05.png" },
+      { image: "asset/DRAWING/level-1-06.png" },
+      { image: "asset/DRAWING/level-2-01.png" },
+      { image: "asset/DRAWING/level-2-03.png" },
+      { image: "asset/DRAWING/level-2-04.png" },
+      { image: "asset/DRAWING/level-2-05.png" },
+      { image: "asset/DRAWING/level-2-06.png" },
+      { image: "asset/DRAWING/level-3-01.png" },
+      { image: "asset/DRAWING/level-3-02.png" },
+      { image: "asset/DRAWING/level-3-03.png" },
+      { image: "asset/DRAWING/level-3-04.png" },
+      { image: "asset/DRAWING/level-3-05.png" },
+      { image: "asset/DRAWING/level-3-06.png" },
+      { image: "asset/DRAWING/level-4-01.png" },
+      { image: "asset/DRAWING/level-4-02.png" },
+      { image: "asset/DRAWING/level-4-03.png" },
+      { image: "asset/DRAWING/level-4-04.png" },
+      { image: "asset/DRAWING/level-4-05.jpeg" }
+    ];
+
+
+    /* =========================================================
+       ELEMENTS
+    ========================================================= */
+
+    const modeScreen =
+      document.getElementById("modeScreen");
+
+    const pageHeader =
+      document.querySelector(".header");
+
+    const gameScreen =
+      document.getElementById("gameScreen");
+
+    const startBtn =
+      document.getElementById("startBtn");
+
+    const referenceArea =
+      document.getElementById("referenceArea");
+
+    const referenceImage =
+      document.getElementById("referenceImage");
+
+    const memoryDrawing =
+      document.getElementById("memoryDrawing");
+
+    const bigTimer =
+      document.getElementById("bigTimer");
+
+    const phaseTitle =
+      document.getElementById("phaseTitle");
+
+    const phaseText =
+      document.getElementById("phaseText");
+
+    const progressBar =
+      document.getElementById("progressBar");
+
+    const actions =
+      document.getElementById("actions");
+
+    const result =
+      document.getElementById("result");
+
+
+    /* =========================================================
+       STATE
+    ========================================================= */
+
+    let selectedMode = "easy";
+
+    let challengeOrder = [];
+    let deckPos = 0;
+    let currentChallenge = 0;
+    let isShuffling = false;
+    let shuffleTimeout = null;
+
+    // Preload semua aset gambar agar animasi acak mulus tanpa jeda
+    challenges.forEach(item => {
+      const preload = new Image();
+      preload.src = item.image;
+    });
+
+    function buildShuffledOrder(excludeIndex = -1) {
+      const order = challenges.map((_, idx) => idx);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      if (excludeIndex >= 0 && order.length > 1 && order[0] === excludeIndex) {
+        const swapWith = 1 + Math.floor(Math.random() * (order.length - 1));
+        [order[0], order[swapWith]] = [order[swapWith], order[0]];
+      }
+      return order;
+    }
+
+    function ensureDeck() {
+      if (!Array.isArray(challengeOrder) || challengeOrder.length !== challenges.length) {
+        challengeOrder = buildShuffledOrder();
+        deckPos = 0;
+      }
+      if (deckPos < 0 || deckPos >= challengeOrder.length) deckPos = 0;
+      currentChallenge = challengeOrder[deckPos];
+    }
+
+    function shuffleDrawingImage() {
+      if (isShuffling) return;
+      isShuffling = true;
+      clearInterval(timer);
+      if (shuffleTimeout) {
+        clearTimeout(shuffleTimeout);
+        shuffleTimeout = null;
+      }
+
+      const prevIndex = gameScreen.classList.contains("active") ? currentChallenge : -1;
+      challengeOrder = buildShuffledOrder(prevIndex);
+      deckPos = 0;
+      const targetIndex = challengeOrder[0];
+
+      // Siapkan urutan putaran semua aset lain lalu berakhir di aset terpilih
+      const spinSequence = challengeOrder.slice(1).concat(targetIndex);
+
+      const intro = document.getElementById("llIntroGate");
+      if (intro) intro.classList.add("hidden");
+      pageHeader.style.display = "none";
+      modeScreen.style.display = "none";
+      gameScreen.classList.add("active");
+
+      result.classList.add("hidden");
+      if (typeof resetPhotoCapture === "function") resetPhotoCapture(true);
+      memoryDrawing.classList.add("hidden");
+      referenceArea.classList.remove("hidden");
+      bigTimer.classList.remove("timer-warning");
+      progressBar.style.width = "0%";
+      actions.innerHTML = "";
+
+      phaseTitle.textContent = "Mengacak gambar...";
+      phaseText.textContent = "Sistem sedang memilih gambar acak untuk kalian!";
+
+      let step = 0;
+      const totalSteps = spinSequence.length;
+
+      function runSpinStep() {
+        const idx = spinSequence[step];
+        referenceImage.src = challenges[idx].image;
+        referenceImage.style.transition = "transform 0.08s ease";
+        referenceImage.style.transform = step % 2 === 0 ? "scale(0.97)" : "scale(1.01)";
+
+        if (step % 2 === 0 || step >= totalSteps - 6) {
+          playTone(460 + Math.min(step, 24) * 14, 0.045, "triangle", 0.025);
+        }
+
+        step++;
+        if (step < totalSteps) {
+          const remaining = totalSteps - step;
+          // Cepat di awal, melambat secara halus menjelang berhenti
+          let delay = 42;
+          if (remaining <= 1) delay = 240;
+          else if (remaining <= 2) delay = 190;
+          else if (remaining <= 3) delay = 150;
+          else if (remaining <= 5) delay = 110;
+          else if (remaining <= 8) delay = 75;
+          shuffleTimeout = setTimeout(runSpinStep, delay);
+        } else {
+          // Berhenti di aset terpilih
+          currentChallenge = targetIndex;
+          isShuffling = false;
+          shuffleTimeout = null;
+          playFinishDrawingSound();
+          referenceImage.style.transition = "transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)";
+          referenceImage.style.transform = "scale(1.06)";
+          setTimeout(() => {
+            referenceImage.style.transform = "scale(1)";
+          }, 220);
+          loadChallenge();
+          saveGambarProgress();
+        }
+      }
+
+      runSpinStep();
+    }
+    window.shuffleDrawingImage = shuffleDrawingImage;
+
+    let timer = null;
+    let audioContext = null;
+
+    function playTone(frequency, duration, type = "sine", volume = .05) {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        audioContext = audioContext || new AudioCtor();
+        if (audioContext.state === "suspended") audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const now = audioContext.currentTime;
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + duration);
+      } catch (error) {}
+    }
+
+    function playStartDrawingSound() { playTone(392, .12, "triangle"); setTimeout(() => playTone(587, .2, "triangle", .04), 80); }
+    function playColorOrModeSound() { playTone(620, .08, "triangle", .035); }
+    function playTimerTick() { playTone(620, .06, "square", .025); }
+    function playTimeUpSound() { [330, 247, 196].forEach((tone, index) => setTimeout(() => playTone(tone, .18, "sawtooth", .04), index * 90)); }
+    function playFinishDrawingSound() { playTone(660, .12, "sine", .055); setTimeout(() => playTone(880, .18, "sine", .04), 70); }
+    function playWinSound() { [523, 659, 784, 1047].forEach((tone, index) => setTimeout(() => playTone(tone, .22, "sine", .06), index * 100)); }
+
+
+    /* =========================================================
+       MODE SELECT
+    ========================================================= */
+
+    document
+      .querySelectorAll(".mode-card")
+      .forEach(card => {
+
+        card.addEventListener("click", () => {
+
+          document
+            .querySelectorAll(".mode-card")
+            .forEach(item => {
+
+              item.classList.remove("active");
+
+              item
+                .querySelector(".mode-check")
+                .textContent = "";
+
+            });
+
+
+          card.classList.add("active");
+
+
+          card
+            .querySelector(".mode-check")
+            .textContent = "✓";
+
+
+          selectedMode =
+            card.dataset.mode;
+          playColorOrModeSound();
+
+        });
+
+      });
+
+
+    /* =========================================================
+       START GAME
+    ========================================================= */
+
+    startBtn.addEventListener("click", () => {
+
+      playStartDrawingSound();
+
+      if (!Array.isArray(challengeOrder) || challengeOrder.length !== challenges.length) {
+        challengeOrder = buildShuffledOrder();
+        deckPos = 0;
+      }
+      currentChallenge = challengeOrder[deckPos] ?? 0;
+
+      pageHeader.style.display = "none";
+
+      modeScreen.style.display = "none";
+
+      gameScreen.classList.add("active");
+
+      loadChallenge();
+
+    });
+
+
+    /* =========================================================
+       LOAD CHALLENGE
+    ========================================================= */
+
+    function loadChallenge() {
+
+      clearInterval(timer);
+
+
+      const challenge =
+        challenges[currentChallenge];
+
+
+      if (!challenge) {
+
+        showFinal();
+
+        return;
+
+      }
+
+
+      /* -----------------------------------------
+         RESET
+      ----------------------------------------- */
+
+      result.classList.add("hidden");
+      if (typeof resetPhotoCapture === "function") resetPhotoCapture(true);
+
+      bigTimer.classList.remove(
+        "timer-warning"
+      );
+
+
+      progressBar.style.width = "0%";
+
+
+      /* -----------------------------------------
+         IMAGE
+      ----------------------------------------- */
+
+      referenceImage.src =
+        challenge.image;
+
+
+      /* -----------------------------------------
+         MODE
+      ----------------------------------------- */
+
+      if (selectedMode === "easy") {
+
+        startEasyMode();
+
+      } else {
+
+        startMemoryMode();
+
+      }
+
+    }
+
+
+    /* =========================================================
+       EASY MODE
+       
+       REFERENSI SELALU TERLIHAT.
+       TIDAK ADA TIMER.
+    ========================================================= */
+
+    function startEasyMode() {
+
+      referenceArea.classList.remove(
+        "hidden"
+      );
+
+      memoryDrawing.classList.add(
+        "hidden"
+      );
+
+
+      phaseTitle.textContent =
+        "Gambar semirip mungkin";
+
+
+      phaseText.textContent =
+        "Referensi akan tetap terlihat selama kamu menggambar.";
+
+
+      actions.innerHTML = `
+
+        <button
+          type="button"
+          id="doneBtn"
+          class="action-btn primary"
+        >
+          Saya Sudah Selesai
+        </button>
+
+      `;
+
+
+      document
+        .getElementById("doneBtn")
+        .addEventListener(
+          "click",
+          finishChallenge
+        );
+
+    }
+
+
+    /* =========================================================
+       MEMORY MODE — FASE MELIHAT
+       
+       30 DETIK.
+    ========================================================= */
+
+    function startMemoryMode() {
+
+      referenceArea.classList.remove(
+        "hidden"
+      );
+
+      memoryDrawing.classList.add(
+        "hidden"
+      );
+
+
+      phaseTitle.textContent =
+        "Ingat baik-baik";
+
+
+      phaseText.textContent =
+        "Kamu punya 30 detik untuk memperhatikan gambar.";
+
+
+      actions.innerHTML = "";
+
+
+      let remaining = 30;
+
+
+      progressBar.style.width =
+        "0%";
+
+
+      timer = setInterval(() => {
+
+        remaining--;
+        if (remaining <= 10 && remaining > 0) playTimerTick();
+
+
+        progressBar.style.width =
+          (
+            (30 - remaining) /
+            30 *
+            100
+          ) + "%";
+
+
+        if (remaining <= 0) {
+
+          clearInterval(timer);
+          playTimeUpSound();
+
+          startDrawingPhase();
+
+        }
+
+      }, 1000);
+
+    }
+
+
+    /* =========================================================
+       MEMORY MODE — FASE MENGGAMBAR
+       
+       GAMBAR HILANG.
+       
+       HANYA TIMER BESAR.
+       
+       60 DETIK.
+    ========================================================= */
+
+    function startDrawingPhase() {
+
+      playStartDrawingSound();
+
+      /*
+        REFERENSI DISEMBUNYIKAN TOTAL.
+      */
+
+      referenceArea.classList.add(
+        "hidden"
+      );
+
+
+      /*
+        TIMER BESAR DITAMPILKAN.
+      */
+
+      memoryDrawing.classList.remove(
+        "hidden"
+      );
+
+
+      phaseTitle.textContent =
+        "Sekarang gambar.";
+
+
+      phaseText.textContent =
+        "Andalkan ingatanmu. Jangan lihat referensi lagi.";
+
+
+      actions.innerHTML = "";
+
+
+      let remaining = 60;
+
+
+      bigTimer.classList.remove(
+        "timer-warning"
+      );
+
+
+      bigTimer.textContent =
+        formatTime(remaining);
+
+
+      progressBar.style.width =
+        "0%";
+
+
+      timer = setInterval(() => {
+
+        remaining--;
+        if (remaining <= 10 && remaining > 0) playTimerTick();
+
+
+        bigTimer.textContent =
+          formatTime(remaining);
+
+
+        progressBar.style.width =
+          (
+            (60 - remaining) /
+            60 *
+            100
+          ) + "%";
+
+
+        /*
+          10 DETIK TERAKHIR
+        */
+
+        if (remaining <= 10) {
+
+          bigTimer.classList.add(
+            "timer-warning"
+          );
+
+        }
+
+
+        /*
+          WAKTU HABIS
+        */
+
+        if (remaining <= 0) {
+
+          clearInterval(timer);
+
+          timeUp();
+
+        }
+
+      }, 1000);
+
+    }
+
+
+    /* =========================================================
+       TIME UP
+    ========================================================= */
+
+    function timeUp() {
+
+      playTimeUpSound();
+
+      bigTimer.textContent =
+        "00:00";
+
+
+      phaseTitle.textContent =
+        "Waktu habis.";
+
+
+      phaseText.textContent =
+        "Sekarang bandingkan hasil gambar kalian.";
+
+
+      finishActions();
+
+    }
+
+
+    /* =========================================================
+       FINISH CHALLENGE
+    ========================================================= */
+
+    function finishChallenge() {
+
+      clearInterval(timer);
+      playFinishDrawingSound();
+
+      finishActions();
+
+    }
+
+
+    /* =========================================================
+       SHOW RESULT
+       
+       REFERENSI MUNCUL KEMBALI.
+    ========================================================= */
+
+    function finishActions() {
+
+      memoryDrawing.classList.add(
+        "hidden"
+      );
+
+
+      referenceArea.classList.remove(
+        "hidden"
+      );
+
+
+      referenceImage.src =
+        challenges[
+          currentChallenge
+        ].image;
+
+
+      phaseTitle.textContent =
+        "Lihat hasilnya.";
+
+
+      phaseText.textContent =
+        "Bandingkan gambar kalian dengan referensi asli.";
+
+
+      progressBar.style.width =
+        "100%";
+
+
+      result.classList.remove(
+        "hidden"
+      );
+
+      if (typeof showPhotoCaptureCard === "function") showPhotoCaptureCard();
+
+
+      result.innerHTML = `
+
+        <i class="fa-solid fa-heart" style="color:#e82575;margin-right:6px;"></i>
+        <strong>Bagaimana hasilnya?</strong>
+        <br>
+
+        Tidak harus sempurna.
+        Yang penting kalian punya satu cerita kecil
+        untuk dikenang bersama.
+
+      `;
+
+
+      actions.innerHTML = `
+
+        <button
+          type="button"
+          id="nextBtn"
+          class="action-btn primary"
+        >
+          Gambar Berikutnya →
+        </button>
+
+      `;
+
+
+      document
+        .getElementById("nextBtn")
+        .addEventListener(
+          "click",
+          nextChallenge
+        );
+
+    }
+
+
+    /* =========================================================
+       NEXT CHALLENGE
+    ========================================================= */
+
+    function nextChallenge() {
+
+      playStartDrawingSound();
+
+      ensureDeck();
+      deckPos++;
+
+
+      if (
+        deckPos >=
+        challengeOrder.length
+      ) {
+
+        showFinal();
+
+        return;
+
+      }
+
+      currentChallenge = challengeOrder[deckPos];
+
+      loadChallenge();
+
+    }
+
+
+    /* =========================================================
+       FINAL SCREEN
+    ========================================================= */
+
+    function showFinal() {
+
+      clearInterval(timer);
+      playWinSound();
+
+
+      referenceArea.classList.add(
+        "hidden"
+      );
+
+
+      memoryDrawing.classList.add(
+        "hidden"
+      );
+
+
+      phaseTitle.textContent =
+        "Challenge selesai ♡";
+
+
+      phaseText.textContent =
+        `Kalian berhasil menyelesaikan semua ${challenges.length} gambar.`;
+
+
+      progressBar.style.width =
+        "100%";
+
+
+      result.classList.remove(
+        "hidden"
+      );
+
+      if (typeof showPhotoCaptureCard === "function") showPhotoCaptureCard();
+
+
+      result.innerHTML = `
+
+        ✨
+
+        <strong>Well done!</strong>
+
+        <br><br>
+
+        ${challenges.length} gambar sudah berhasil kalian lewati.
+
+        <br>
+
+        Bukan tentang siapa yang paling jago menggambar.
+
+        <br>
+
+        Yang penting,
+        kalian sudah membuat
+        ${challenges.length} cerita kecil bersama. ❤️
+
+      `;
+
+
+      actions.innerHTML = `
+
+        <button
+          type="button"
+          id="restartBtn"
+          class="action-btn primary"
+        >
+          Main Lagi
+        </button>
+
+      `;
+
+
+      document
+        .getElementById("restartBtn")
+        .addEventListener(
+          "click",
+          restartGame
+        );
+
+    }
+
+
+    /* =========================================================
+       RESTART
+    ========================================================= */
+
+    function restartGame() {
+
+      clearInterval(timer);
+      if (shuffleTimeout) { clearTimeout(shuffleTimeout); shuffleTimeout = null; }
+      isShuffling = false;
+
+      challengeOrder = buildShuffledOrder();
+      deckPos = 0;
+      currentChallenge = challengeOrder[0];
+
+
+      gameScreen.classList.remove(
+        "active"
+      );
+
+      pageHeader.style.display = "";
+
+
+      modeScreen.style.display =
+        "block";
+
+
+      result.classList.add(
+        "hidden"
+      );
+
+
+      bigTimer.classList.remove(
+        "timer-warning"
+      );
+
+    }
+
+
+    /* =========================================================
+       CLEAR TIMER
+    ========================================================= */
+
+    function clearIntervalTimer() {
+
+      if (timer) {
+
+        clearInterval(timer);
+
+        timer = null;
+
+      }
+
+    }
+
+
+    /*
+      Supaya fungsi clearInterval(timer)
+      tetap sederhana di seluruh kode.
+    */
+
+    function clearTimer() {
+
+      if (timer) {
+
+        clearInterval(timer);
+
+        timer = null;
+
+      }
+
+    }
+
+
+    /* =========================================================
+       TIME FORMAT
+    ========================================================= */
+
+    function formatTime(seconds) {
+
+      const minutes =
+        Math.floor(
+          seconds / 60
+        );
+
+
+      const secs =
+        seconds % 60;
+
+
+      return (
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(secs).padStart(2, "0")
+      );
+
+    }
+
+    /* ===== PER-GAME SAVE / RESTORE / RESET (Gambar Bareng) ===== */
+    const GAMBAR_STORAGE_KEY = "lovalove_gambar_progress";
+    function saveGambarProgress() {
+      localStorage.setItem(GAMBAR_STORAGE_KEY, JSON.stringify({
+        selectedMode,
+        challengeOrder,
+        deckPos,
+        currentChallenge
+      }));
+    }
+    function restoreGambarProgress() {
+      try {
+        const raw = localStorage.getItem(GAMBAR_STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (!d) return;
+        if (d.selectedMode) selectedMode = d.selectedMode;
+        if (Array.isArray(d.challengeOrder) && d.challengeOrder.length === challenges.length) {
+          challengeOrder = d.challengeOrder;
+        } else {
+          challengeOrder = buildShuffledOrder();
+        }
+        if (typeof d.deckPos === "number" && d.deckPos >= 0 && d.deckPos < challengeOrder.length) {
+          deckPos = d.deckPos;
+        } else {
+          deckPos = 0;
+        }
+        currentChallenge = challengeOrder[deckPos];
+      } catch (e) {}
+    }
+    function resetGambarProgress() {
+      if (!confirm("Reset progress Gambar Bareng dari awal?")) return;
+      localStorage.removeItem(GAMBAR_STORAGE_KEY);
+      clearTimer();
+      if (shuffleTimeout) { clearTimeout(shuffleTimeout); shuffleTimeout = null; }
+      isShuffling = false;
+      if (typeof resetPhotoCapture === "function") resetPhotoCapture(true);
+      challengeOrder = buildShuffledOrder();
+      deckPos = 0;
+      currentChallenge = challengeOrder[0];
+      gameScreen.classList.remove("active");
+      pageHeader.style.display = "";
+      modeScreen.style.display = "";
+    }
+    window.LovaGameStorage = { save: saveGambarProgress, reset: resetGambarProgress };
+    restoreGambarProgress();
+
+    const howToBtn = document.getElementById("howToBtn");
+    const howtoOverlay = document.getElementById("howtoOverlay");
+    const howtoCloseBtn = document.getElementById("howtoCloseBtn");
+    if (howToBtn && howtoOverlay) {
+      howToBtn.addEventListener("click", () => {
+        howtoOverlay.style.display = "flex";
+      });
+    }
+    if (howtoCloseBtn && howtoOverlay) {
+      howtoCloseBtn.addEventListener("click", () => {
+        howtoOverlay.style.display = "none";
+      });
+    }
+    if (howtoOverlay) {
+      howtoOverlay.addEventListener("click", (ev) => {
+        if (ev.target === howtoOverlay) howtoOverlay.style.display = "none";
+      });
+    }
+
+    /* ===== PHOTO CAPTURE & POLAROID DOWNLOAD FOR RESULT ===== */
+    const photoCaptureCard = document.getElementById("photoCaptureCard");
+    const captureVideo = document.getElementById("captureVideo");
+    const capturePreview = document.getElementById("capturePreview");
+    const captureCanvas = document.getElementById("captureCanvas");
+    const capturePlaceholder = document.getElementById("capturePlaceholder");
+    const openCameraBtn = document.getElementById("openCameraBtn");
+    const snapPhotoBtn = document.getElementById("snapPhotoBtn");
+    const uploadPhotoLabel = document.getElementById("uploadPhotoLabel");
+    const uploadPhotoInput = document.getElementById("uploadPhotoInput");
+    const retakePhotoBtn = document.getElementById("retakePhotoBtn");
+    const downloadPhotoBtn = document.getElementById("downloadPhotoBtn");
+    let cameraStream = null;
+    let capturedDataUrl = "";
+
+    function stopDrawingCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      if (captureVideo) {
+        captureVideo.srcObject = null;
+        captureVideo.classList.add("hidden");
+      }
+    }
+
+    function resetPhotoCapture(hideCard = false) {
+      stopDrawingCamera();
+      capturedDataUrl = "";
+      if (capturePreview) { capturePreview.src = ""; capturePreview.classList.add("hidden"); }
+      if (capturePlaceholder) capturePlaceholder.classList.remove("hidden");
+      if (openCameraBtn) openCameraBtn.classList.remove("hidden");
+      if (snapPhotoBtn) snapPhotoBtn.classList.add("hidden");
+      if (uploadPhotoLabel) uploadPhotoLabel.classList.remove("hidden");
+      if (retakePhotoBtn) retakePhotoBtn.classList.add("hidden");
+      if (downloadPhotoBtn) downloadPhotoBtn.classList.add("hidden");
+      if (uploadPhotoInput) uploadPhotoInput.value = "";
+      if (hideCard && photoCaptureCard) photoCaptureCard.classList.add("hidden");
+    }
+
+    function showPhotoCaptureCard() {
+      resetPhotoCapture(false);
+      if (photoCaptureCard) photoCaptureCard.classList.remove("hidden");
+    }
+
+    function setCapturedPhoto(dataUrl) {
+      stopDrawingCamera();
+      capturedDataUrl = dataUrl;
+      capturePreview.src = dataUrl;
+      capturePreview.classList.remove("hidden");
+      capturePlaceholder.classList.add("hidden");
+      openCameraBtn.classList.add("hidden");
+      snapPhotoBtn.classList.add("hidden");
+      uploadPhotoLabel.classList.add("hidden");
+      retakePhotoBtn.classList.remove("hidden");
+      downloadPhotoBtn.classList.remove("hidden");
+    }
+
+    if (openCameraBtn) {
+      openCameraBtn.addEventListener("click", async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          uploadPhotoInput.click();
+          return;
+        }
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+          captureVideo.srcObject = cameraStream;
+          captureVideo.classList.remove("hidden");
+          capturePlaceholder.classList.add("hidden");
+          capturePreview.classList.add("hidden");
+          openCameraBtn.classList.add("hidden");
+          snapPhotoBtn.classList.remove("hidden");
+          retakePhotoBtn.classList.add("hidden");
+          downloadPhotoBtn.classList.add("hidden");
+        } catch (err) {
+          uploadPhotoInput.click();
+        }
+      });
+    }
+
+    if (snapPhotoBtn) {
+      snapPhotoBtn.addEventListener("click", () => {
+        if (!captureVideo.videoWidth) return;
+        captureCanvas.width = captureVideo.videoWidth;
+        captureCanvas.height = captureVideo.videoHeight;
+        const cctx = captureCanvas.getContext("2d");
+        cctx.drawImage(captureVideo, 0, 0, captureCanvas.width, captureCanvas.height);
+        setCapturedPhoto(captureCanvas.toDataURL("image/png"));
+      });
+    }
+
+    if (uploadPhotoInput) {
+      uploadPhotoInput.addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => setCapturedPhoto(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (retakePhotoBtn) {
+      retakePhotoBtn.addEventListener("click", () => resetPhotoCapture(false));
+    }
+
+    if (downloadPhotoBtn) {
+      downloadPhotoBtn.addEventListener("click", () => {
+        if (!capturedDataUrl) return;
+        const out = document.createElement("canvas");
+        out.width = 1200;
+        out.height = 720;
+        const octx = out.getContext("2d");
+        octx.fillStyle = "#fff5f9";
+        octx.fillRect(0, 0, out.width, out.height);
+        octx.strokeStyle = "#f7b8d2";
+        octx.lineWidth = 10;
+        octx.strokeRect(14, 14, out.width - 28, out.height - 28);
+
+        octx.fillStyle = "#8a1647";
+        octx.font = "bold 32px 'Fredoka', sans-serif";
+        octx.textAlign = "center";
+        octx.fillText("LovaLove · Couple Drawing Memory", out.width / 2, 62);
+
+        const drawContain = (img, x, y, w, h, label) => {
+          octx.fillStyle = "#ffffff";
+          octx.fillRect(x, y, w, h);
+          octx.strokeStyle = "#f2a6c7";
+          octx.lineWidth = 4;
+          octx.strokeRect(x, y, w, h);
+          const ratio = Math.min((w - 24) / img.naturalWidth, (h - 24) / img.naturalHeight);
+          const dw = img.naturalWidth * ratio;
+          const dh = img.naturalHeight * ratio;
+          octx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+          octx.fillStyle = "#9b114d";
+          octx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
+          octx.fillText(label, x + w / 2, y + h + 34);
+        };
+
+        const userImg = new Image();
+        userImg.onload = () => {
+          const refImg = new Image();
+          refImg.crossOrigin = "anonymous";
+          refImg.onload = () => {
+            drawContain(refImg, 44, 92, 536, 540, "Referensi Asli");
+            drawContain(userImg, 620, 92, 536, 540, "Hasil Gambar Kami");
+            const link = document.createElement("a");
+            link.download = "lovelove-drawing-memory.png";
+            link.href = out.toDataURL("image/png");
+            link.click();
+          };
+          refImg.onerror = () => {
+            const link = document.createElement("a");
+            link.download = "lovelove-drawing-memory.png";
+            link.href = capturedDataUrl;
+            link.click();
+          };
+          refImg.src = referenceImage.src;
+        };
+        userImg.src = capturedDataUrl;
+      });
+    }
+
+  </script>
+
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "gambar",
+    title: "Couple Drawing",
+    buttonContainerSelector: ".ll-intro-actions",
+    onStart: () => {
+        document.getElementById("llIntroGate")?.classList.add("hidden");
+    },
+    getState: () => {
+        const topButtons = [
+            { id: "shuffle", label: "Acak Gambar", icon: "fa-shuffle", hostOnly: true },
+            { id: "reset", command: "reset", label: "Main Ulang", icon: "fa-rotate-right", hostOnly: true }
+        ];
+        const gameActive = document.getElementById("gameScreen")?.classList.contains("active");
+        if (!gameActive) {
+            return {
+                topButtons,
+                buttons: [
+                    { id: "mode_easy", label: "Lihat & Gambar", icon: "fa-eye", tone: "soft", hostOnly: true },
+                    { id: "mode_memory", label: "Ingat & Gambar", icon: "fa-brain", tone: "blue", hostOnly: true },
+                    { id: "start_chal", label: "Mulai Challenge", icon: "fa-play", tone: "pink", hostOnly: true }
+                ]
+            };
+        }
+        if (document.getElementById("doneBtn")) {
+            return { topButtons, buttons: [{ id: "done", label: "Saya Sudah Selesai", icon: "fa-check", tone: "green" }] };
+        }
+        if (document.getElementById("nextBtn")) {
+            return { topButtons, buttons: [{ id: "next", label: "Gambar Berikutnya", icon: "fa-arrow-right", tone: "pink" }] };
+        }
+        if (document.getElementById("restartBtn")) {
+            return { topButtons, buttons: [{ id: "restart", label: "Main Lagi", icon: "fa-rotate-right", tone: "gold", hostOnly: true }] };
+        }
+        return { topButtons, buttons: [{ id: "wait", label: "Waktu Menggambar Berjalan...", icon: "fa-stopwatch", tone: "soft", disabled: true }] };
+    },
+    onAction: (id) => {
+        if (id === "mode_easy") document.querySelector('.mode-card[data-mode="easy"]')?.click();
+        else if (id === "mode_memory") document.querySelector('.mode-card[data-mode="memory"]')?.click();
+        else if (id === "start_chal") document.getElementById("startBtn")?.click();
+        else if (id === "done") document.getElementById("doneBtn")?.click();
+        else if (id === "next") document.getElementById("nextBtn")?.click();
+        else if (id === "restart") document.getElementById("restartBtn")?.click();
+        else if (id === "shuffle") window.shuffleDrawingImage?.();
+    },
+    onSave: () => { window.LovaGameStorage?.save?.(); },
+    onReset: () => { if (typeof restartGame === "function") restartGame(); }
+});
+</script>
+</body>
+</html>

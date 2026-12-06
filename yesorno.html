@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yes or No Wheel 🎯</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b030b;
+            --rose-pink: #f3a6b8;
+            --rose-gold: linear-gradient(135deg, #f3a6b8 0%, #e07a93 50%, #b84d67 100%);
+            --gold-accent: linear-gradient(135deg, #ffe082 0%, #d4af37 100%);
+            --glass-border: rgba(243, 166, 184, 0.25);
+            --yes-color: #4a90e2; /* Warna Biru Soft untuk YES */
+            --no-color: #ff5252;  /* Warna Merah Soft untuk NO */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at center, #1f071e 0%, #0b030b 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 30px 20px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glow Background Element */
+        .glow-bg {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            background: rgba(224, 122, 147, 0.15);
+            filter: blur(140px);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 1;
+        }
+
+        .header .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 30px;
+            background: rgba(243, 166, 184, 0.1);
+            border: 1px solid var(--glass-border);
+            color: var(--rose-pink);
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            background: var(--gold-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* CONTAINER SPINNER RODA */
+        .wheel-wrapper {
+            position: relative;
+            z-index: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.01));
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(224, 122, 147, 0.15);
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+        }
+
+        /* JARUM PENUNJUK (POINTER ATAS) */
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 28px solid #ffe082;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+            z-index: 10;
+        }
+
+        /* CANVAS RODA PUTAR */
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            transition: transform 4s cubic-bezier(0.15, 0.99, 0.35, 1);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* TOMBOL SPIN DI TENGAH RODA */
+        .spin-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: var(--rose-gold);
+            border: 4px solid #ffffff;
+            border-radius: 50%;
+            color: #ffffff;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(243, 166, 184, 0.6), inset 0 0 10px rgba(0,0,0,0.3);
+            z-index: 11;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spin-btn:hover {
+            transform: translate(-50%, -50%) scale(1.08);
+            box-shadow: 0 0 30px rgba(243, 166, 184, 0.9);
+        }
+
+        .spin-btn:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        /* SECTION KARTU TANTANGAN */
+        .challenge-section {
+            width: 100%;
+            max-width: 480px;
+            z-index: 1;
+            background: linear-gradient(145deg, rgba(35, 10, 32, 0.7), rgba(15, 3, 14, 0.8));
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .challenge-section h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: var(--rose-pink);
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .challenge-card-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(243, 166, 184, 0.4);
+            border-radius: 14px;
+            padding: 15px;
+            min-height: 85px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .challenge-card-box h4 {
+            font-size: 0.95rem;
+            color: #ffe082;
+            margin-bottom: 5px;
+        }
+
+        .challenge-card-box p {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.4;
+        }
+
+        .btn-next-card {
+            background: rgba(243, 166, 184, 0.15);
+            border: 1px solid var(--glass-border);
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-next-card:hover {
+            background: rgba(243, 166, 184, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* POP-UP MODAL HASIL PUTARAN */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 3, 11, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: linear-gradient(145deg, rgba(35, 10, 32, 0.9), rgba(15, 3, 14, 0.95));
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 40px 30px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(243, 166, 184, 0.2);
+            transform: scale(0.8) translateY(30px);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-card h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-card.yes h2 { color: var(--yes-color); }
+        .modal-card.no h2 { color: var(--no-color); }
+
+        .modal-card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 25px;
+        }
+
+        .btn-close {
+            background: var(--rose-gold);
+            color: #ffffff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(224, 122, 147, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-close:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(224, 122, 147, 0.6);
+        }
+
+        /* Responsif untuk Layar HP */
+        @media (max-width: 480px) {
+            .wheel-container {
+                width: 280px;
+                height: 280px;
+            }
+            .spin-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 0.85rem;
+            }
+            body {
+                padding: 15px 10px;
+            }
+        }
+
+        /* =========================
+           HALAMAN AWAL — ADD-ON ONLY
+           GAME ASLI TIDAK DIUBAH
+        ========================== */
+        body.opening-active {
+            overflow: hidden !important;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .opening-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(224,122,147,.18), transparent 40%),
+                radial-gradient(circle at 18% 82%, rgba(243,166,184,.09), transparent 30%),
+                #080208;
+            color: #fff;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity .55s ease, visibility .55s ease, transform .6s ease;
+        }
+
+        .opening-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.02);
+        }
+
+        .opening-content {
+            width: min(600px, calc(100vw - 32px));
+            padding: 24px;
+            text-align: center;
+            animation: openingEnter .8s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .opening-symbol {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(243,166,184,.25);
+            border-radius: 50%;
+            background: rgba(255,255,255,.04);
+            box-shadow:
+                0 0 0 8px rgba(243,166,184,.025),
+                0 0 55px rgba(224,122,147,.18);
+        }
+
+        .opening-symbol i {
+            color: #f3a6b8;
+            font-size: 27px;
+            filter: drop-shadow(0 0 12px rgba(243,166,184,.45));
+        }
+
+        .opening-kicker {
+            margin-bottom: 13px;
+            color: rgba(255,255,255,.45);
+            font-size: .62rem;
+            font-weight: 600;
+            letter-spacing: .32em;
+        }
+
+        .opening-title {
+            margin: 0;
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.1rem, 7vw, 4.5rem);
+            line-height: 1.05;
+            letter-spacing: .09em;
+            background: linear-gradient(135deg, #ffe082 0%, #f3a6b8 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 12px 40px rgba(0,0,0,.35);
+        }
+
+        .opening-subtitle {
+            max-width: 500px;
+            margin: 18px auto 29px;
+            color: rgba(255,255,255,.62);
+            font-size: .86rem;
+            line-height: 1.75;
+            font-weight: 300;
+        }
+
+        .opening-divider {
+            width: 58px;
+            height: 1px;
+            margin: 0 auto 28px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+        }
+
+        .opening-actions {
+            display: flex;
+            justify-content: center;
+            gap: 11px;
+            flex-wrap: wrap;
+        }
+
+        .opening-main,
+        .opening-howto-btn {
+            min-width: 190px;
+            min-height: 49px;
+            padding: 13px 21px;
+            border-radius: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: .73rem;
+            font-weight: 600;
+            letter-spacing: .08em;
+            cursor: pointer;
+            transition: .25s ease;
+        }
+
+        .opening-main {
+            border: 1px solid rgba(255,255,255,.1);
+            color: #160710;
+            background: linear-gradient(135deg, #ffe082, #d4af37);
+            box-shadow: 0 12px 30px rgba(212,175,55,.20);
+        }
+
+        .opening-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 35px rgba(212,175,55,.32);
+        }
+
+        .opening-howto-btn {
+            color: rgba(255,255,255,.82);
+            border: 1px solid rgba(243,166,184,.22);
+            background: rgba(255,255,255,.045);
+            backdrop-filter: blur(12px);
+        }
+
+        .opening-howto-btn:hover {
+            transform: translateY(-3px);
+            background: rgba(255,255,255,.08);
+            border-color: rgba(243,166,184,.42);
+        }
+
+        .opening-note {
+            margin-top: 21px;
+            color: rgba(255,255,255,.27);
+            font-size: .59rem;
+            letter-spacing: .12em;
+        }
+
+        .howto-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(5,1,5,.80);
+            backdrop-filter: blur(13px);
+        }
+
+        .howto-overlay.show {
+            display: flex;
+        }
+
+        .howto-card {
+            width: min(430px, 100%);
+            padding: 27px 23px 21px;
+            border: 1px solid rgba(243,166,184,.25);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(35,10,32,.98), rgba(11,3,11,.98));
+            box-shadow: 0 25px 80px rgba(0,0,0,.6);
+            animation: howtoEnter .25s ease-out;
+        }
+
+        .howto-card h2 {
+            margin-bottom: 17px;
+            color: #ffe082;
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            text-align: center;
+        }
+
+        .howto-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+
+        .howto-step:last-of-type {
+            border-bottom: 0;
+        }
+
+        .howto-icon {
+            flex: 0 0 32px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            color: #ffe082;
+            background: rgba(212,175,55,.10);
+            font-size: .75rem;
+        }
+
+        .howto-step p {
+            margin: 0;
+            color: rgba(255,255,255,.66);
+            font-size: .74rem;
+            line-height: 1.6;
+        }
+
+        .howto-close {
+            width: 100%;
+            margin-top: 17px;
+            padding: 11px;
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 12px;
+            background: rgba(255,255,255,.05);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .howto-close:hover {
+            background: rgba(255,255,255,.09);
+        }
+
+        @keyframes openingEnter {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes howtoEnter {
+            from { opacity: 0; transform: translateY(12px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (max-width: 480px) {
+            .opening-content { padding: 20px 12px; }
+            .opening-symbol {
+                width: 65px;
+                height: 65px;
+                margin-bottom: 20px;
+            }
+            .opening-symbol i { font-size: 23px; }
+            .opening-kicker { font-size: .55rem; letter-spacing: .23em; }
+            .opening-actions { flex-direction: column; }
+            .opening-main, .opening-howto-btn { width: 100%; }
+            .howto-card { padding: 23px 18px 18px; }
+        }
+
+    </style>
+    <link rel="stylesheet" href="asset/lovalove-premium.css">
+    <script src="asset/lovalove-fx.js" defer></script>
+</head>
+<body class="opening-active" data-ll-game="yesorno" data-ll-family="dark">
+    <!-- HALAMAN AWAL SAJA -->
+    <div class="opening-screen" id="openingScreen">
+        <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+        <div class="opening-content ll-unified-splash">
+            <div class="ll-splash-art">
+                <img src="asset/yesorno.png" alt="Yes or No Wheel Couple Game">
+            </div>
+            <div class="opening-symbol">
+                <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+
+            <div class="opening-kicker">COUPLE GAME EXPERIENCE</div>
+
+            <h1 class="opening-title">YES OR NO</h1>
+
+            <p class="opening-subtitle">
+                Satu putaran, dua kemungkinan, dan keputusan yang akan menentukan
+                tantangan kalian. Siap menerima jawabannya?
+            </p>
+
+            <div class="opening-divider"></div>
+
+            <div class="opening-actions">
+                <button class="opening-main" id="openingStartBtn" type="button">
+                    <i class="fa-solid fa-play"></i>&nbsp; MULAI GAMES
+                </button>
+
+                <button class="opening-howto-btn" id="openingHowToBtn" type="button">
+                    <i class="fa-regular fa-circle-question"></i>&nbsp; CARA MAIN
+                </button>
+            </div>
+
+            <div class="opening-note">ONE SPIN · ONE ANSWER · ONE MOMENT TOGETHER</div>
+        </div>
+    </div>
+
+    <div class="howto-overlay" id="howtoOverlay">
+        <div class="howto-card">
+            <h2>CARA MAIN</h2>
+
+            <div class="howto-step">
+                <div class="howto-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <p>Pilih kartu tantangan yang ingin dimainkan. Kalian bisa menggantinya dengan tombol <strong>Ganti Kartu Tantangan</strong>.</p>
+            </div>
+
+            <div class="howto-step">
+                <div class="howto-icon"><i class="fa-solid fa-rotate"></i></div>
+                <p>Siapkan dua pilihan makanan sesuai panduan kartu, lalu tekan <strong>SPIN</strong>.</p>
+            </div>
+
+            <div class="howto-step">
+                <div class="howto-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <p>Roda akan menentukan hasil: <strong>YES</strong> atau <strong>NO</strong>.</p>
+            </div>
+
+            <div class="howto-step">
+                <div class="howto-icon"><i class="fa-solid fa-heart"></i></div>
+                <p>Ikuti hasil yang muncul dan nikmati tantangannya bersama pasangan.</p>
+            </div>
+
+            <button class="howto-close" id="howtoCloseBtn" type="button">MENGERTI</button>
+        </div>
+    </div>
+
+
+    <div class="glow-bg"></div>
+
+    <div class="header">
+        <span class="badge"><i class="fa-solid fa-utensils"></i> LovaLove </span>
+        <h1>Yes or No </h1>
+        <p>Ikuti panduan kartu di bawah, lalu putar roda untuk menentukan nasib kalian dalam permainan ini!</p>
+    </div>
+
+    <div class="ll-yn-arena">
+        <!-- Frame Spinner -->
+        <div class="wheel-wrapper">
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <canvas id="wheelCanvas" width="500" height="500"></canvas>
+                <button class="spin-btn" id="spinBtn" onclick="spinWheel()">SPIN</button>
+            </div>
+        </div>
+
+        <!-- Kartu Panduan Makanan -->
+        <div class="challenge-section">
+            <h3><i class="fa-solid fa-wand-magic-sparkles"></i> KARTU TANTANGAN</h3>
+            <div class="challenge-card-box" id="challengeCardBox">
+                <h4 id="cardTitle">1. Manis vs Pedas</h4>
+                <p id="cardDesc">Siapkan makanan manis dan pedas apa saja, lalu putar rodanya!</p>
+            </div>
+            <div class="ll-yn-actions">
+                <button class="ll-yn-spin-btn" id="spinActionBtn" type="button" onclick="spinWheel()"><i class="fa-solid fa-rotate"></i> Putar Roda Spin</button>
+                <button class="btn-next-card" type="button" onclick="nextChallengeCard()"><i class="fa-solid fa-shuffle"></i> Ganti Kartu Tantangan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pop-up Modal Hasil -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-card" id="modalCard">
+            <h2 id="resultText">YES!</h2>
+            <p id="resultSubtext">Takdir makanan telah ditentukan ✨</p>
+            <button class="btn-close" onclick="closeModal()">Putar Lagi</button>
+        </div>
+    </div>
+
+    <script>
+
+        // Opening screen only — gameplay asli tidak disentuh.
+        const openingScreen = document.getElementById("openingScreen");
+        const openingStartBtn = document.getElementById("openingStartBtn");
+        const openingHowToBtn = document.getElementById("openingHowToBtn");
+        const howtoOverlay = document.getElementById("howtoOverlay");
+        const howtoCloseBtn = document.getElementById("howtoCloseBtn");
+
+        openingStartBtn.addEventListener("click", () => {
+            playFinishSound();
+            howtoOverlay.classList.remove("show");
+            openingScreen.classList.add("hide");
+            document.body.classList.remove("opening-active");
+            window.scrollTo(0, 0);
+        });
+
+        openingHowToBtn.addEventListener("click", () => {
+            playPopupSound();
+            howtoOverlay.classList.add("show");
+        });
+
+        howtoCloseBtn.addEventListener("click", () => {
+            howtoOverlay.classList.remove("show");
+        });
+
+        howtoOverlay.addEventListener("click", (event) => {
+            if (event.target === howtoOverlay) {
+                howtoOverlay.classList.remove("show");
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                howtoOverlay.classList.remove("show");
+            }
+        });
+        // Daftar Kartu Panduan Makanan beserta teks hasil Pop-up yang berbeda
+        const challenges = [
+            {
+                title: "1. Manis vs Pedas",
+                guideText: "Siapkan makanan manis dan pedas apa saja, lalu putar rodanya!",
+                yesText: "kamu harus lahap makanan terpedas sekarang juga! 🌶️",
+                noText: "Selamat kamu bisa menikmati makanan manis sekarang! 🍰"
+            },
+            {
+                title: "2. Kopi Pahit vs Kecap Asin",
+                guideText: "Siapkan secangkir kopi hitam dan secangkir kecap asin, lalu putar rodanya!",
+                yesText: "kamu harus minum seteguk air kecap asin sekarang juga! 🧂",
+                noText: "Selamat kamu bisa menikmati tegukan kopi hitam pahit / teh manis! ☕"
+            },
+            {
+                title: "3. Sambal vs Susu",
+                guideText: "Siapkan satu sendok saus sambal dan satu sendok susu kental manis, lalu putar rodanya!",
+                yesText: "kamu harus rela makan sambal pedas sekarang juga! 🙈",
+                noText: "Selamat kamu bisa menikmati manisnya sesendok susu kental manis! 🥛"
+            },
+            {
+                title: "4. Jus Pare & Jus Buah Segar",
+                guideText: "Siapkan segelas jus pare mentah tanpa gula dan segelas jus buah segar favorit, lalu putar rodanya!",
+                yesText: "kamu harus teguk segelas jus pare mentah yang sangat pahit! 🥒",
+                noText: "Selamat kamu bisa menikmati segelas jus buah segar yang manis dan enak! 🧃"
+            },
+            {
+                title: "5. Tahu Putih Rebus Polos vs Tahu Goreng Krispi",
+                guideText: "Siapkan sepotong tahu putih rebus tanpa garam dan sepotong tahu goreng krispi gurih, lalu putar rodanya!",
+                yesText: "kamu harus makan tahu putih rebus hambar yang berair! ⬜",
+                noText: "Selamat kamu bisa menikmati tahu goreng krispi yang hangat dan gurih!"
+            }
+        ];
+
+        let currentCardIndex = 0;
+
+        function nextChallengeCard() {
+            playPopupSound();
+            currentCardIndex = (currentCardIndex + 1) % challenges.length;
+            const card = challenges[currentCardIndex];
+            document.getElementById('cardTitle').innerText = card.title;
+            document.getElementById('cardDesc').innerText = card.guideText;
+        }
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const modal = document.getElementById('resultModal');
+        const modalCard = document.getElementById('modalCard');
+        const resultText = document.getElementById('resultText');
+        let audioContext = null;
+
+        function playTone(frequency, duration, type = 'sine', volume = .05) {
+            try {
+                const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtor) return;
+                audioContext = audioContext || new AudioCtor();
+                if (audioContext.state === 'suspended') audioContext.resume();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                const now = audioContext.currentTime;
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(frequency, now);
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+                oscillator.connect(gain);
+                gain.connect(audioContext.destination);
+                oscillator.start(now);
+                oscillator.stop(now + duration);
+            } catch (error) {}
+        }
+
+        function playSpinSound() { playTone(620, .06, 'square', .025); }
+        function playWheelStopSound() { playTone(740, .14, 'sine', .06); setTimeout(() => playTone(988, .2, 'sine', .045), 70); }
+        function playYesSound() { playTone(660, .14, 'sine', .06); setTimeout(() => playTone(880, .2, 'sine', .045), 75); }
+        function playNoSound() { playTone(220, .14, 'sawtooth', .045); setTimeout(() => playTone(150, .18, 'sawtooth', .035), 75); }
+        function playPopupSound() { playTone(520, .12, 'sine', .04); setTimeout(() => playTone(760, .16, 'sine', .03), 55); }
+        function playFinishSound() { playTone(660, .1, 'triangle', .05); setTimeout(() => playTone(880, .16, 'triangle', .035), 65); }
+
+        // Pilihan Roda: 8 Sektor Bergantian Yes & No
+        const sectors = [
+            { label: 'YES', color: '#4a90e2' },
+            { label: 'NO',  color: '#ff5252' },
+            { label: 'YES', color: '#357abd' },
+            { label: 'NO',  color: '#e03e3e' },
+            { label: 'YES', color: '#4a90e2' },
+            { label: 'NO',  color: '#ff5252' },
+            { label: 'YES', color: '#357abd' },
+            { label: 'NO',  color: '#e03e3e' }
+        ];
+
+        const numSectors = sectors.length;
+        const arc = (2 * Math.PI) / numSectors;
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        // Gambar Roda Spin
+        function drawWheel() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2 - 10;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < numSectors; i++) {
+                const angle = i * arc;
+                
+                // Gambar Segmen
+                ctx.beginPath();
+                ctx.fillStyle = sectors[i].color;
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + arc);
+                ctx.lineTo(centerX, centerY);
+                ctx.fill();
+
+                // Garis Pembatas Putih
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                // Tulis Teks "YES" / "NO"
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 32px "Plus Jakarta Sans", sans-serif';
+                ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+                ctx.shadowBlur = 4;
+                ctx.fillText(sectors[i].label, radius - 30, 10);
+                ctx.restore();
+            }
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+            const spinActionBtn = document.getElementById('spinActionBtn');
+            if (spinActionBtn) spinActionBtn.disabled = true;
+
+            // Hitung putaran acak (minimal 5 putaran penuh + sudut acak)
+            const extraDegrees = Math.floor(Math.random() * 360);
+            const totalRotation = 360 * 5 + extraDegrees;
+            
+            currentRotation += totalRotation;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+            playFinishSound();
+            const spinSoundTimer = setInterval(playSpinSound, 180);
+
+            // Hitung Sektor Mana yang Berhenti di Atas (Jarum Penunjuk di -90 derajat)
+            setTimeout(() => {
+                clearInterval(spinSoundTimer);
+                isSpinning = false;
+                spinBtn.disabled = false;
+                if (spinActionBtn) spinActionBtn.disabled = false;
+                playWheelStopSound();
+
+                const actualDegrees = currentRotation % 360;
+                const winningDegree = (360 - (actualDegrees % 360) + 270) % 360;
+                const winningIndex = Math.floor(winningDegree / (360 / numSectors));
+                
+                const result = sectors[winningIndex].label;
+                showResult(result);
+            }, 4000); // Sesuai durasi CSS transition (4s)
+        }
+
+        function showResult(result) {
+            resultText.innerText = result + "!";
+            modalCard.className = "modal-card " + result.toLowerCase();
+            playPopupSound();
+
+            const activeChallenge = challenges[currentCardIndex];
+            
+            // Mengubah isi teks pop-up sesuai dengan kartu panduan dan hasil (YES/NO)
+            if (result === 'YES') {
+                playYesSound();
+                document.getElementById('resultSubtext').innerText = activeChallenge.yesText;
+                confetti({
+                    particleCount: 120,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#4a90e2', '#ffe082', '#ffffff']
+                });
+            } else {
+                playNoSound();
+                document.getElementById('resultSubtext').innerText = activeChallenge.noText;
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            playFinishSound();
+            modal.classList.remove('active');
+        }
+
+        drawWheel();
+
+        /* ===== PER-GAME SAVE / RESTORE / RESET (Yes or No) ===== */
+        const YESORNO_STORAGE_KEY = 'lovalove_yesorno_progress';
+        function saveYesOrNoProgress() {
+            localStorage.setItem(YESORNO_STORAGE_KEY, JSON.stringify({
+                currentCardIndex,
+                currentRotation
+            }));
+        }
+        function restoreYesOrNoProgress() {
+            try {
+                const raw = localStorage.getItem(YESORNO_STORAGE_KEY);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                if (!d) return;
+                if (typeof d.currentCardIndex === 'number' && challenges[d.currentCardIndex]) {
+                    currentCardIndex = d.currentCardIndex;
+                    const card = challenges[currentCardIndex];
+                    document.getElementById('cardTitle').innerText = card.title;
+                    document.getElementById('cardDesc').innerText = card.guideText;
+                }
+                if (typeof d.currentRotation === 'number') {
+                    currentRotation = d.currentRotation;
+                    canvas.style.transform = `rotate(${currentRotation}deg)`;
+                }
+            } catch (e) {}
+        }
+        function resetYesOrNoProgress() {
+            if (isSpinning) return;
+            if (!confirm('Reset progress Yes or No dari awal?')) return;
+            localStorage.removeItem(YESORNO_STORAGE_KEY);
+            currentCardIndex = 0;
+            currentRotation = 0;
+            canvas.style.transform = 'rotate(0deg)';
+            const card = challenges[0];
+            document.getElementById('cardTitle').innerText = card.title;
+            document.getElementById('cardDesc').innerText = card.guideText;
+            closeModal();
+        }
+        window.LovaGameStorage = { save: saveYesOrNoProgress, reset: resetYesOrNoProgress };
+        restoreYesOrNoProgress();
+    </script>
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "yesorno",
+    title: "Yes or No",
+    buttonContainerSelector: ".opening-actions",
+    onStart: () => {
+        document.getElementById("openingStartBtn")?.click();
+    },
+    getState: () => {
+        const topButtons = [
+            { id: "next_card", label: "Ganti Kartu", icon: "fa-shuffle", hostOnly: true },
+            { id: "reset", command: "reset", label: "Main Ulang", icon: "fa-rotate-right", hostOnly: true }
+        ];
+        const modal = document.getElementById("resultModal");
+        if (modal && modal.classList.contains("active")) {
+            return {
+                topButtons,
+                buttons: [{ id: "close_modal", label: "Tutup Hasil", icon: "fa-check", tone: "green" }]
+            };
+        }
+        return {
+            topButtons,
+            buttons: [
+                { id: "spin", label: "Putar Roda Spin", icon: "fa-rotate", tone: "pink" },
+                { id: "next_card", label: "Ganti Kartu Tantangan", icon: "fa-shuffle", tone: "gold" }
+            ]
+        };
+    },
+    onAction: (id) => {
+        if (id === "spin") { if (typeof spinWheel === "function") spinWheel(); }
+        else if (id === "next_card") { if (typeof nextChallengeCard === "function") nextChallengeCard(); }
+        else if (id === "close_modal") { if (typeof closeModal === "function") closeModal(); }
+    },
+    onSave: () => { window.LovaGameStorage?.save?.(); },
+    onReset: () => {
+        localStorage.removeItem("lovalove_yesorno_progress");
+        if (typeof closeModal === "function") closeModal();
+        if (typeof nextChallengeCard === "function") nextChallengeCard();
+    }
+});
+</script>
+</body>
+</html>

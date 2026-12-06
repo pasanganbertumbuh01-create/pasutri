@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONE WORD — Couple Learning Game</title>
+
+<style>
+:root{
+    --bg:#090a0f;
+    --panel:#13151e;
+    --panel2:#191b25;
+    --text:#f7f4f1;
+    --muted:#999ba6;
+    --accent:#d7a5b7;
+    --accent-dark:#b9859b;
+    --gold:#e3c887;
+    --border:rgba(255,255,255,.09);
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    background:
+        radial-gradient(circle at 15% 10%,rgba(215,165,183,.10),transparent 28%),
+        radial-gradient(circle at 85% 85%,rgba(227,200,135,.07),transparent 30%),
+        var(--bg);
+    color:var(--text);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    min-height:100vh;
+}
+
+button{
+    font:inherit;
+}
+
+.app{
+    width:min(920px,calc(100% - 28px));
+    margin:auto;
+    padding:24px 0 50px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:28px;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:11px;
+}
+
+.brand-icon{
+    width:40px;
+    height:40px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    display:grid;
+    place-items:center;
+    background:rgba(255,255,255,.035);
+    font-size:20px;
+}
+.lux-icon{
+    width:18px;
+    height:18px;
+    display:inline-block;
+    vertical-align:-4px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.brand-icon .lux-icon{
+    width:19px;
+    height:19px;
+    color:var(--gold);
+    vertical-align:0;
+}
+.feature strong,
+.step-content strong{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+.feature strong .lux-icon,
+.step-content strong .lux-icon{
+    color:var(--gold);
+    flex:0 0 auto;
+}
+
+.brand-name{
+    font-weight:750;
+    letter-spacing:.5px;
+}
+
+.brand-sub{
+    color:var(--muted);
+    font-size:10px;
+    margin-top:2px;
+    letter-spacing:.5px;
+}
+
+.round-info{
+    color:var(--muted);
+    font-size:12px;
+}
+
+.screen{
+    display:none;
+    animation:fade .4s ease;
+}
+
+.screen.active{
+    display:block;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:none;
+    }
+}
+
+/* ================= HOME ================= */
+
+.hero{
+    text-align:center;
+    padding:58px 15px 32px;
+}
+
+.eyebrow{
+    text-transform:uppercase;
+    letter-spacing:3px;
+    color:var(--accent);
+    font-size:10px;
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+.hero h1{
+    font-family:Georgia,serif;
+    font-size:clamp(52px,9vw,86px);
+    line-height:.92;
+    font-weight:500;
+    letter-spacing:-4px;
+}
+
+.hero h1 span{
+    color:var(--accent);
+}
+
+.hero p{
+    color:var(--muted);
+    max-width:570px;
+    margin:25px auto 30px;
+    line-height:1.7;
+    font-size:14px;
+}
+
+.hero-buttons{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.primary{
+    border:0;
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+    color:#171118;
+    padding:15px 28px;
+    border-radius:13px;
+    font-weight:800;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.primary:hover{
+    transform:translateY(-2px);
+}
+
+.secondary{
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.035);
+    color:var(--text);
+    padding:13px 22px;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+.feature-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+.feature{
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.025);
+    border-radius:17px;
+    padding:19px;
+}
+
+.feature strong{
+    display:block;
+    font-size:13px;
+    margin-bottom:7px;
+}
+
+.feature span{
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+}
+
+/* ================= SETUP ================= */
+
+.section-head{
+    margin-bottom:22px;
+}
+
+.section-head h2{
+    font-family:Georgia,serif;
+    font-size:36px;
+    font-weight:500;
+}
+
+.section-head p{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:7px;
+}
+
+.players{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px;
+}
+
+.field{
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:rgba(255,255,255,.025);
+    padding:18px;
+}
+
+.field label{
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:1.5px;
+    display:block;
+    margin-bottom:9px;
+}
+
+.field input{
+    width:100%;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:var(--text);
+    font-size:16px;
+}
+
+.options{
+    border:1px solid var(--border);
+    border-radius:18px;
+    margin-top:13px;
+    padding:18px 20px;
+}
+
+.option-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px 0;
+}
+
+.option-row + .option-row{
+    border-top:1px solid var(--border);
+}
+
+.option-row span{
+    color:var(--muted);
+    font-size:12px;
+}
+
+select{
+    background:var(--panel2);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:8px 12px;
+}
+
+.actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+/* ================= GAME ================= */
+
+.game-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.player{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid var(--border);
+    padding:8px 13px;
+    border-radius:30px;
+    font-size:12px;
+}
+
+.player-dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--accent);
+}
+
+.score{
+    color:var(--gold);
+    font-size:12px;
+}
+
+.progress{
+    height:4px;
+    border-radius:10px;
+    background:rgba(255,255,255,.07);
+    overflow:hidden;
+    margin-bottom:22px;
+}
+
+.progress-fill{
+    height:100%;
+    width:0;
+    background:linear-gradient(90deg,var(--accent),var(--gold));
+    transition:.5s;
+}
+
+/* ================= SPIN ================= */
+
+.spin-card{
+    border:1px solid var(--border);
+    background:
+        radial-gradient(circle at center top,rgba(215,165,183,.09),transparent 45%),
+        var(--panel);
+    border-radius:25px;
+    padding:30px 20px 35px;
+    text-align:center;
+}
+
+.spin-label{
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    margin-bottom:18px;
+}
+
+.wheel-wrap{
+    position:relative;
+    width:min(360px,82vw);
+    aspect-ratio:1;
+    margin:auto;
+}
+
+#wheel{
+    width:100%;
+    height:100%;
+    display:block;
+    transition:transform 5s cubic-bezier(.12,.72,.16,1);
+    filter:drop-shadow(0 15px 35px rgba(0,0,0,.35));
+}
+
+.wheel-pointer{
+    position:absolute;
+    top:-4px;
+    left:50%;
+    transform:translateX(-50%);
+    width:0;
+    height:0;
+    border-left:13px solid transparent;
+    border-right:13px solid transparent;
+    border-top:26px solid var(--gold);
+    z-index:3;
+}
+
+.wheel-center{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#12141c;
+    border:4px solid #252735;
+    display:grid;
+    place-items:center;
+    color:var(--gold);
+    z-index:2;
+}
+.wheel-center .lux-icon{
+    width:23px;
+    height:23px;
+}
+
+.spin-button{
+    margin-top:23px;
+    width:min(320px,100%);
+    padding:15px;
+    border:0;
+    border-radius:13px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+    color:#171118;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.spin-button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+.instruction{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:11px;
+}
+
+/* ================= SELECTED WORD ================= */
+
+.selected-word-box{
+    margin-top:15px;
+    padding:24px 20px;
+    border:1px solid rgba(227,200,135,.20);
+    border-radius:20px;
+    background:
+        radial-gradient(circle at center top,rgba(227,200,135,.06),transparent 60%),
+        rgba(255,255,255,.025);
+    text-align:center;
+    min-height:145px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.selected-label{
+    color:var(--gold);
+    font-size:9px;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    margin-bottom:9px;
+}
+
+.current-word{
+    font-family:Georgia,serif;
+    font-size:clamp(32px,6vw,48px);
+    font-weight:500;
+    letter-spacing:-1px;
+}
+
+.current-category{
+    color:var(--accent);
+    text-transform:uppercase;
+    letter-spacing:1.8px;
+    font-size:9px;
+    margin-top:8px;
+}
+
+.current-challenge{
+    color:var(--muted);
+    max-width:600px;
+    margin:10px auto 0;
+    font-size:12px;
+    line-height:1.6;
+}
+
+/* ================= RESULT REVEAL ================= */
+
+.reveal-word{
+    animation:wordReveal .7s ease;
+}
+
+@keyframes wordReveal{
+    0%{
+        opacity:0;
+        transform:scale(.8);
+    }
+    60%{
+        transform:scale(1.06);
+    }
+    100%{
+        opacity:1;
+        transform:scale(1);
+    }
+}
+
+/* ================= MODALS ================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:
+        radial-gradient(circle at center,rgba(215,165,183,.08),transparent 40%),
+        rgba(4,5,9,.97);
+    backdrop-filter:blur(18px);
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-content{
+    width:100%;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:30px;
+}
+
+.modal-top{
+    color:var(--accent);
+    text-transform:uppercase;
+    letter-spacing:4px;
+    font-size:11px;
+    font-weight:700;
+    margin-bottom:18px;
+}
+
+.modal-title{
+    font-family:Georgia,serif;
+    font-size:clamp(28px,6vw,46px);
+    font-weight:500;
+    margin-bottom:10px;
+}
+
+.modal-sub{
+    color:var(--muted);
+    font-size:13px;
+    max-width:520px;
+    line-height:1.7;
+}
+
+.profile-modal-content{min-height:auto;width:min(560px,100%);padding:34px 24px;background:var(--panel);border:1px solid var(--border);border-radius:24px}
+.profile-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.profile-choice{display:grid;gap:8px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-align:left}
+.profile-choice select{width:100%;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px}
+.learn-profile-preview{display:none;width:58px;height:58px;object-fit:cover;border-radius:50%;margin:0 auto;border:2px solid var(--accent)}
+.profile-modal-actions{display:flex;gap:10px}.profile-modal-actions button{flex:1}
+
+/* ================= TIMER ================= */
+
+.timer-ring{
+    width:min(290px,70vw);
+    aspect-ratio:1;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.10);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    margin:28px 0 20px;
+}
+
+.timer-ring::before{
+    content:"";
+    position:absolute;
+    inset:13px;
+    border-radius:50%;
+    border:1px solid rgba(215,165,183,.15);
+}
+
+.full-timer{
+    font-size:clamp(58px,12vw,105px);
+    font-weight:750;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-4px;
+    position:relative;
+    z-index:2;
+
+    /* Dikecilkan agar aman di dalam lingkaran */
+    width:80%;
+    text-align:center;
+}
+
+.timer-progress{
+    position:absolute;
+    inset:-1px;
+    border-radius:50%;
+    background:conic-gradient(
+        var(--accent) 0deg,
+        transparent 0deg
+    );
+
+    mask:radial-gradient(
+        farthest-side,
+        transparent calc(100% - 5px),
+        #000 0
+    );
+
+    -webkit-mask:radial-gradient(
+        farthest-side,
+        transparent calc(100% - 5px),
+        #000 0
+    );
+}
+
+.timer-status{
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* ================= PRESENT NOW MODAL ================= */
+
+.present-ready-icon{
+    width:82px;
+    height:82px;
+    border-radius:50%;
+    border:1px solid rgba(227,200,135,.3);
+    display:grid;
+    place-items:center;
+    font-size:30px;
+    color:var(--gold);
+    margin:25px 0;
+}
+
+.present-ready-actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+/* ================= HOW TO PLAY ================= */
+
+.howto-box{
+    width:min(650px,100%);
+    max-height:85vh;
+    overflow:auto;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:25px;
+    padding:30px;
+    text-align:left;
+}
+
+.howto-box h2{
+    font-family:Georgia,serif;
+    color:var(--gold);
+    font-weight:500;
+    text-align:center;
+.present-ready-icon .lux-icon{
+    width:30px;
+    height:30px;
+}
+}
+
+.howto-intro{
+    color:var(--muted);
+    text-align:center;
+    font-size:13px;
+    line-height:1.7;
+    margin:10px auto 25px;
+}
+
+.howto-step{
+    display:flex;
+    gap:15px;
+    padding:17px 0;
+    border-top:1px solid var(--border);
+}
+
+.step-number{
+    flex:0 0 35px;
+    width:35px;
+    height:35px;
+    border-radius:11px;
+    display:grid;
+    place-items:center;
+    background:rgba(215,165,183,.08);
+    border:1px solid rgba(215,165,183,.18);
+    color:var(--accent);
+    font-size:11px;
+    font-weight:700;
+}
+
+.step-content strong{
+    display:block;
+    margin-bottom:5px;
+    font-size:14px;
+}
+
+.step-content p{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.65;
+}
+
+.howto-tip{
+    margin-top:18px;
+    padding:17px;
+    border-radius:15px;
+    background:rgba(227,200,135,.045);
+    border:1px solid rgba(227,200,135,.14);
+}
+
+.howto-tip strong{
+    color:var(--gold);
+    font-size:12px;
+}
+
+.howto-tip p{
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+    margin-top:5px;
+}
+
+.close-howto{
+    width:100%;
+    margin-top:20px;
+}
+
+/* ================= RATING ================= */
+
+.rating-box{
+    width:min(500px,100%);
+    margin:0 auto;
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:40px 25px;
+    background:var(--panel);
+    text-align:center;
+}
+
+#rating.screen.active{
+    min-height:calc(100vh - 112px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 0 36px;
+}
+
+.rating-box h2{
+    font-family:Georgia,serif;
+    font-weight:500;
+    font-size:32px;
+}
+
+.rating-box .eyebrow{
+    text-align:center;
+}
+
+.rating-box p{
+    color:var(--muted);
+    font-size:12px;
+    margin:9px auto 25px;
+    line-height:1.6;
+}
+
+.stars{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:25px;
+}
+
+.star{
+    width:48px;
+    height:48px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.035);
+    border-radius:13px;
+    color:#4f5058;
+    cursor:pointer;
+    font-size:21px;
+}
+
+.star.active{
+    color:var(--gold);
+    background:rgba(227,200,135,.07);
+    border-color:rgba(227,200,135,.3);
+}
+
+/* ================= RESULT ================= */
+
+.result{
+    text-align:center;
+    padding:60px 10px;
+}
+
+.result-icon{
+    width:75px;
+    height:75px;
+    border:1px solid rgba(215,165,183,.25);
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    font-size:30px;
+    margin:auto auto 22px;
+}
+
+.result h2{
+    font-family:Georgia,serif;
+    font-weight:500;
+    font-size:42px;
+}
+
+.result p{
+    max-width:500px;
+    color:var(--muted);
+    margin:12px auto 25px;
+    line-height:1.7;
+    font-size:13px;
+}
+
+.final-score{
+    color:var(--gold);
+    font-size:65px;
+    font-weight:750;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    max-width:520px;
+    margin:25px auto;
+}
+
+.stat{
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:17px;
+    background:rgba(255,255,255,.025);
+}
+
+.stat strong{
+    display:block;
+    font-size:22px;
+}
+
+.stat span{
+    color:var(--muted);
+    font-size:10px;
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width:650px){
+
+    .app{
+        width:calc(100% - 20px);
+        padding-top:15px;
+    }
+
+    .hero{
+        padding:42px 5px 28px;
+    }
+
+    .hero h1{
+        font-size:54px;
+    }
+
+    .feature-grid,
+    .players{
+        grid-template-columns:1fr;
+    }
+
+    .hero-buttons{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .hero-buttons button{
+        width:100%;
+    }
+
+    .actions{
+        flex-direction:column;
+    }
+
+    .actions button{
+        width:100%;
+    }
+
+    .current-word{
+        font-size:35px;
+    }
+
+    .modal-content{
+        padding:20px;
+    }
+
+    .timer-ring{
+        width:min(260px,72vw);
+    }
+
+    .full-timer{
+        font-size:58px;
+    }
+
+    .present-ready-actions{
+        flex-direction:column;
+        width:min(320px,100%);
+    }
+
+    .present-ready-actions button{
+        width:100%;
+    }
+
+    .howto-box{
+        padding:24px 20px;
+    }
+
+    #rating.screen.active{
+        min-height:calc(100vh - 78px);
+        padding:18px 0 28px;
+    }
+}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="asset/lovalove-premium.css">
+<script src="asset/lovalove-fx.js" defer></script>
+</head>
+
+<body data-ll-game="belajar" data-ll-family="dark">
+<div class="ll-intro-gate" id="llIntroGate">
+    <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+    <div class="ll-unified-splash">
+        <div class="ll-splash-art">
+            <img src="asset/oneword.png" alt="One Word Couple Learning Game">
+        </div>
+        <h1>One Word.<br>One Insight.</h1>
+        <p class="opening-subtitle">Putar roda, dapatkan sebuah topik, cari tahu sesuatu yang baru, lalu ceritakan kepada orang yang paling ingin kamu ajak bertumbuh.</p>
+        <div class="ll-intro-actions">
+            <button class="btn-action" type="button" onclick="document.getElementById('llIntroGate').classList.add('hidden'); var s=document.getElementById('start'); if(s) s.click();">Mulai Permainan &rarr;</button>
+            <button class="secondary" type="button" onclick="var h=document.getElementById('howToPlay'); if(h) h.click();"><i class="fa-regular fa-circle-question"></i> Cara Main</button>
+        </div>
+    </div>
+</div>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <div class="topbar">
+
+        <div class="brand">
+
+            <div class="brand-icon" aria-hidden="true">
+                <svg class="lux-icon" viewBox="0 0 24 24">
+                    <path d="M12 20.2 4.8 13a4.7 4.7 0 0 1 6.7-6.6L12 7l.5-.6A4.7 4.7 0 0 1 19.2 13L12 20.2Z"></path>
+                </svg>
+            </div>
+
+            <div>
+                <div class="brand-name">ONE WORD</div>
+                <div class="brand-sub">COUPLE LEARNING GAME</div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= HOME ================= -->
+
+    <section class="screen active" id="home">
+
+        <div class="hero">
+
+            <div class="eyebrow">
+                Learn something new together
+            </div>
+
+            <h1>
+                One Word.<br>
+                <span>One Insight.</span>
+            </h1>
+
+            <p>
+                Putar roda, dapatkan sebuah topik, cari tahu sesuatu
+                yang baru, lalu ceritakan kepada orang yang paling
+                ingin kamu ajak bertumbuh.
+            </p>
+
+            <div class="hero-buttons">
+
+                <button class="primary" id="start">
+                    Mulai Permainan →
+                </button>
+
+                <button class="secondary" id="howToPlay">
+                    Cara Main
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="feature">
+                <strong>
+                    <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5"></circle>
+                        <path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"></path>
+                        <circle cx="12" cy="12" r="2"></circle>
+                    </svg>
+                    Spin
+                </strong>
+                <span>
+                    Biarkan roda menentukan topik yang harus kamu pelajari.
+                </span>
+            </div>
+
+            <div class="feature">
+                <strong>
+                    <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="6.2"></circle>
+                        <path d="m16 16 4.2 4.2"></path>
+                    </svg>
+                    Explore
+                </strong>
+                <span>
+                    Gunakan 60 detik untuk menemukan insight terbaikmu.
+                </span>
+            </div>
+
+            <div class="feature">
+                <strong>
+                    <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="8" y="3" width="8" height="12" rx="4"></rect>
+                        <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"></path>
+                    </svg>
+                    Share
+                </strong>
+                <span>
+                    Ceritakan apa yang kamu temukan kepada pasangan.
+                </span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= SETUP ================= -->
+
+    <section class="screen" id="setup">
+
+        <div class="section-head">
+
+            <h2>Siapa yang bermain?</h2>
+
+            <p>
+                Masukkan nama kalian dan tentukan jumlah ronde.
+            </p>
+
+        </div>
+
+        <div class="players">
+
+            <div class="field">
+                <label>PLAYER 01</label>
+                <input id="p1" placeholder="Nama kamu..." maxlength="20">
+            </div>
+
+            <div class="field">
+                <label>PLAYER 02</label>
+                <input id="p2" placeholder="Nama pasangan..." maxlength="20">
+            </div>
+
+        </div>
+
+        <div class="options">
+
+            <div class="option-row">
+                <span>Waktu mencari insight</span>
+                <strong>60 detik</strong>
+            </div>
+
+            <div class="option-row">
+                <span>Waktu presentasi</span>
+                <strong>60 detik</strong>
+            </div>
+
+            <div class="option-row">
+
+                <span>Jumlah ronde</span>
+
+                <select id="rounds">
+                    <option value="4">4 Ronde</option>
+                    <option value="6">6 Ronde</option>
+                    <option value="8">8 Ronde</option>
+                    <option value="10">10 Ronde</option>
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button class="secondary" id="back">
+                ← Kembali
+            </button>
+
+            <button class="primary" id="begin">
+                Mulai Game
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= GAME ================= -->
+
+    <section class="screen" id="game">
+
+        <div class="game-head">
+
+            <div class="round-info" id="roundInfo">
+                Persiapan
+            </div>
+
+            <div class="player">
+
+                <span class="player-dot"></span>
+
+                <span id="currentPlayer">
+                    Player 01
+                </span>
+
+            </div>
+
+            <div class="score">
+                Score:
+                <strong id="score">0</strong>
+            </div>
+
+        </div>
+
+        <div class="progress">
+
+            <div class="progress-fill" id="progress"></div>
+
+        </div>
+
+
+        <div class="spin-card">
+
+            <div class="spin-label">
+                Putar roda untuk mendapatkan topik
+            </div>
+
+            <div class="wheel-wrap">
+
+                <div class="wheel-pointer"></div>
+
+                <canvas id="wheel"></canvas>
+
+                <div class="wheel-center">
+                    <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 20.2 4.8 13a4.7 4.7 0 0 1 6.7-6.6L12 7l.5-.6A4.7 4.7 0 0 1 19.2 13L12 20.2Z"></path>
+                    </svg>
+                </div>
+
+            </div>
+
+            <button class="spin-button" id="spin">
+                <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5"></circle>
+                    <path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"></path>
+                    <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+                PUTAR RODA
+            </button>
+
+            <div class="instruction">
+                Biarkan roda memilih apa yang akan kamu pelajari.
+            </div>
+
+        </div>
+
+
+        <!-- HASIL SPIN SELALU TERLIHAT -->
+
+        <div class="selected-word-box">
+
+            <div class="selected-label">
+                ✦ Topik Terpilih ✦
+            </div>
+
+            <div class="current-word" id="word">
+                ?
+            </div>
+
+            <div class="current-category" id="category">
+                READY
+            </div>
+
+            <div class="current-challenge" id="challenge">
+                Putar roda untuk mendapatkan tantangan.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= RATING ================= -->
+
+    <section class="screen" id="rating">
+
+        <div class="rating-box">
+
+            <div class="eyebrow">
+                Give some appreciation
+            </div>
+
+            <h2 id="ratingTitle">
+                Bagaimana presentasinya?
+            </h2>
+
+            <p>
+                Nilai berdasarkan seberapa menarik, jelas,
+                dan bermanfaat insight yang dibagikan.
+            </p>
+
+            <div class="stars">
+
+                <button class="star" data-value="1">★</button>
+                <button class="star" data-value="2">★</button>
+                <button class="star" data-value="3">★</button>
+                <button class="star" data-value="4">★</button>
+                <button class="star" data-value="5">★</button>
+
+            </div>
+
+            <button class="primary" id="continue">
+                Lanjut ke Ronde Berikutnya →
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= RESULT ================= -->
+
+    <section class="screen" id="result">
+
+        <div class="result">
+
+            <div class="result-icon">
+                ♡
+            </div>
+
+            <div class="eyebrow">
+                Journey complete
+            </div>
+
+            <h2>Good job, you two.</h2>
+
+            <p>
+                Hari ini kalian tidak hanya bermain.
+                Kalian saling membawa pulang sesuatu yang baru.
+            </p>
+
+            <div class="final-score" id="finalScore">
+                0
+            </div>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <strong id="statRound">0</strong>
+                    <span>Ronde</span>
+                </div>
+
+                <div class="stat">
+                    <strong id="statAverage">0</strong>
+                    <span>Rata-rata</span>
+                </div>
+
+                <div class="stat">
+                    <strong id="statInsight">0</strong>
+                    <span>Insight</span>
+                </div>
+
+            </div>
+
+            <button class="primary" id="restart">
+                Main Lagi
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<div class="modal" id="profileSetup">
+    <div class="profile-modal-content">
+        <div class="modal-top">Pilih pemain</div>
+        <h2 class="modal-title">Siapa yang bermain?</h2>
+        <p class="modal-sub">Pilih nama dari data profil. Foto akan otomatis mengikuti pilihan.</p>
+        <div class="profile-setup-grid">
+            <label class="profile-choice">
+                <img id="profilePreview1" class="learn-profile-preview" alt="Foto Player 1">
+                Player 1
+                <select id="name1Select" aria-label="Pilih profil Player 1"></select>
+            </label>
+            <label class="profile-choice">
+                <img id="profilePreview2" class="learn-profile-preview" alt="Foto Player 2">
+                Player 2
+                <select id="name2Select" aria-label="Pilih profil Player 2"></select>
+            </label>
+        </div>
+        <div class="profile-modal-actions">
+            <button class="secondary" id="profileCancelBtn" type="button">Batal</button>
+            <button class="primary" id="profileStartBtn" type="button">Lanjutkan</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= HOW TO PLAY ================= -->
+
+<div class="modal" id="howtoModal">
+
+    <div class="howto-box">
+
+        <div class="eyebrow" style="text-align:center;">
+            How to play
+        </div>
+
+        <h2>
+            Belajar bareng,<br>tapi dengan cara yang seru.
+        </h2>
+
+        <p class="howto-intro">
+            One Word dibuat supaya kalian bisa saling belajar,
+            saling mendengarkan, dan menemukan hal-hal baru
+            bersama pasangan.
+        </p>
+
+
+        <div class="howto-step">
+
+            <div class="step-number">01</div>
+
+            <div class="step-content">
+
+                <strong>
+                    <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5"></circle>
+                        <path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"></path>
+                        <circle cx="12" cy="12" r="2"></circle>
+                    </svg>
+                    Putar Roda
+                </strong>
+
+                <p>
+                    Setiap ronde, salah satu pemain akan mendapatkan
+                    giliran. Putar roda dan biarkan permainan menentukan
+                    topik yang harus kamu pelajari.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="howto-step">
+
+            <div class="step-number">02</div>
+
+            <div class="step-content">
+
+                <strong>
+                    <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="6.2"></circle>
+                        <path d="m16 16 4.2 4.2"></path>
+                    </svg>
+                    Cari Insight — 60 Detik
+                </strong>
+
+                <p>
+                    Setelah mendapatkan kata, kamu punya waktu 60 detik
+                    untuk mencari informasi. Boleh menggunakan Google,
+                    artikel, video, buku, atau sumber lainnya.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="howto-step">
+
+            <div class="step-number">03</div>
+
+            <div class="step-content">
+
+                <strong>
+                    <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="6.5" y="5" width="3.5" height="14" rx="1"></rect>
+                        <rect x="14" y="5" width="3.5" height="14" rx="1"></rect>
+                    </svg>
+                    Ambil Napas
+                </strong>
+
+                <p>
+                    Setelah waktu riset habis, permainan tidak langsung
+                    memulai presentasi. Kamu akan mendapatkan jeda untuk
+                    menyiapkan diri terlebih dahulu.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="howto-step">
+
+            <div class="step-number">04</div>
+
+            <div class="step-content">
+
+                <strong>
+                    <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="8" y="3" width="8" height="12" rx="4"></rect>
+                        <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"></path>
+                    </svg>
+                    Presentasikan — 60 Detik
+                </strong>
+
+                <p>
+                    Jika sudah siap, tekan tombol
+                    <b>“Presentasikan Sekarang”</b>.
+                    Jelaskan kepada pasangan apa yang kamu temukan.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="howto-step">
+
+            <div class="step-number">05</div>
+
+            <div class="step-content">
+
+                <strong>❤️ Beri Apresiasi</strong>
+
+                <p>
+                    Setelah presentasi, pasangan memberikan rating
+                    1–5 berdasarkan seberapa menarik dan bermanfaat
+                    insight yang dibagikan.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="howto-step">
+
+            <div class="step-number">06</div>
+
+            <div class="step-content">
+
+                <strong>🔄 Bergantian</strong>
+
+                <p>
+                    Ronde berikutnya giliran pasangan. Topik baru,
+                    insight baru, dan kesempatan baru untuk belajar
+                    satu sama lain.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="howto-tip">
+
+            <strong>💡 Tips agar lebih seru</strong>
+
+            <p>
+                Jangan hanya mencari fakta. Cari sesuatu yang membuat
+                kamu berpikir, “Wah, ternyata begini!” karena tujuan
+                permainan ini bukan menjadi yang paling pintar,
+                tetapi membawa pulang sesuatu yang baru untuk
+                dibicarakan bersama.
+            </p>
+
+        </div>
+
+
+        <button class="primary close-howto" id="closeHowto">
+            Mengerti, Ayo Main →
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ================= TIMER MODAL ================= -->
+
+<div class="modal" id="timerModal">
+
+    <div class="modal-content">
+
+        <div class="modal-top" id="modalTop">
+            01 · RESEARCH
+        </div>
+
+        <div class="modal-title" id="modalTitle">
+            Tema yang harus dicari
+        </div>
+
+        <div class="modal-sub" id="modalSub">
+            Temukan insight dari tema ini.
+        </div>
+
+
+        <div class="timer-ring">
+
+            <div class="timer-progress" id="timerProgress"></div>
+
+            <div class="full-timer" id="fullTimer">
+                01:00
+            </div>
+
+        </div>
+
+
+        <div class="timer-status" id="timerStatus">
+            Waktu sedang berjalan...
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= COUNTDOWN ================= -->
+
+<div class="modal" id="countdownModal">
+
+    <div class="modal-content">
+
+        <div class="modal-top">
+            GET READY
+        </div>
+
+        <div class="modal-title" id="countTitle">
+            Siapkan dirimu...
+        </div>
+
+        <div class="countdown research" id="countdown">
+            3
+        </div>
+
+        <div class="modal-sub" id="countSub">
+            Timer akan segera dimulai.
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= PRESENT READY ================= -->
+
+<div class="modal" id="presentReadyModal">
+
+    <div class="modal-content">
+
+        <div class="modal-top">
+            RESEARCH COMPLETE
+        </div>
+
+        <div class="modal-title">
+            Sudah siap berbagi?
+        </div>
+
+        <div class="present-ready-icon">
+            <svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="3" width="8" height="12" rx="4"></rect>
+                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"></path>
+            </svg>
+        </div>
+
+        <div class="modal-sub">
+
+            <strong id="readyPlayer"></strong>,
+            sekarang waktunya membawa insight yang kamu temukan
+            kepada pasanganmu.
+
+            <br><br>
+
+        </div>
+
+        <div class="present-ready-actions">
+            <button class="primary" id="presentNow">
+                Presentasikan Sekarang →
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   DATA TEMA
+===================================================== */
+
+const themes = [
+
+["Relationship","KOMUNIKASI","Temukan satu cara sederhana agar pasangan bisa berkomunikasi lebih baik."],
+["Relationship","KEPERCAYAAN","Cari satu kebiasaan yang dapat membantu membangun rasa percaya."],
+["Relationship","KONFLIK","Cari satu cara sehat menghadapi konflik dalam hubungan."],
+["Relationship","APRESIASI","Temukan cara sederhana membuat pasangan merasa dihargai."],
+["Relationship","EMPATI","Cari tahu arti empati dan berikan satu contoh dalam hubungan."],
+["Relationship","BOUNDARIES","Cari satu contoh batasan sehat dalam hubungan."],
+["Relationship","QUALITY TIME","Temukan ide quality time yang murah tetapi bermakna."],
+["Relationship","LOVE LANGUAGE","Pelajari satu hal menarik tentang love language."],
+["Relationship","ROMANTIS","Cari satu ide romantis yang tidak membutuhkan banyak uang."],
+["Relationship","FORGIVENESS","Cari satu prinsip penting dalam memaafkan pasangan."],
+["Relationship","LISTENING","Cari satu cara menjadi pendengar yang lebih baik."],
+["Relationship","COMMITMENT","Cari tahu apa yang membuat sebuah komitmen bisa bertahan."],
+["Relationship","EXPECTATION","Cari satu cara mengelola ekspektasi dalam hubungan."],
+["Relationship","SUPPORT","Cari satu bentuk dukungan yang penting bagi pasangan."],
+
+["Finance","MENABUNG","Cari strategi menabung yang realistis untuk pasangan."],
+["Finance","INVESTASI","Cari satu konsep investasi yang penting diketahui pasangan."],
+["Finance","DANA DARURAT","Cari tahu mengapa dana darurat penting."],
+["Finance","BUDGET","Temukan satu cara membuat budgeting keluarga lebih mudah."],
+["Finance","UTANG","Cari satu prinsip sehat dalam mengelola utang."],
+["Finance","FINANCIAL GOAL","Cari contoh target keuangan yang bisa dibuat bersama."],
+["Finance","HEMAT","Cari satu cara berhemat tanpa membuat hidup terasa menyiksa."],
+["Finance","PENGHASILAN","Cari satu cara meningkatkan penghasilan."],
+["Finance","FINANCIAL LITERACY","Cari satu hal tentang keuangan yang seharusnya dipelajari sejak muda."],
+["Finance","PASSIVE INCOME","Cari tahu apa itu passive income dan contohnya."],
+["Finance","KEBUTUHAN","Cari perbedaan kebutuhan dan keinginan."],
+["Finance","FINANCIAL FREEDOM","Cari tahu apa arti financial freedom."],
+
+["Growth","DISIPLIN","Cari satu cara membangun disiplin tanpa mengandalkan motivasi."],
+["Growth","KONSISTENSI","Temukan alasan mengapa konsistensi penting."],
+["Growth","KEBIASAAN","Cari satu kebiasaan kecil dengan dampak besar."],
+["Growth","FOCUS","Cari satu teknik meningkatkan fokus."],
+["Growth","PROCRASTINATION","Cari satu cara melawan kebiasaan menunda."],
+["Growth","SELF AWARENESS","Cari satu cara mengenali diri sendiri lebih baik."],
+["Growth","CONFIDENCE","Cari satu kebiasaan yang bisa meningkatkan kepercayaan diri."],
+["Growth","MINDSET","Cari satu mindset yang dapat membantu seseorang berkembang."],
+["Growth","GOALS","Cari cara membuat target yang lebih realistis."],
+["Growth","RESILIENCE","Cari tahu apa itu resilience dan mengapa penting."],
+["Growth","SELF CONTROL","Cari satu cara melatih pengendalian diri."],
+["Growth","LEARNING","Cari satu metode belajar yang menarik."],
+["Growth","FAILURE","Cari satu pelajaran yang bisa diperoleh dari kegagalan."],
+
+["Career","SKILL","Cari satu skill yang penting untuk masa depan."],
+["Career","NETWORKING","Pelajari satu cara membangun networking yang sehat."],
+["Career","LEADERSHIP","Cari satu karakter pemimpin yang baik."],
+["Career","CREATIVITY","Cari satu cara melatih kreativitas sehari-hari."],
+["Career","ENTREPRENEUR","Cari satu pelajaran dari seorang entrepreneur."],
+["Career","REMOTE WORK","Cari kelebihan dan tantangan bekerja dari rumah."],
+["Career","PUBLIC SPEAKING","Cari satu tips berbicara di depan orang."],
+["Career","PERSONAL BRAND","Cari tahu apa itu personal branding."],
+["Career","NEGOTIATION","Cari satu tips melakukan negosiasi."],
+["Career","CAREER GOAL","Cari cara membuat tujuan karier."],
+["Career","WORK LIFE BALANCE","Cari satu cara menjaga keseimbangan hidup dan pekerjaan."],
+
+["Life","KEBAHAGIAAN","Cari satu insight tentang apa yang membuat manusia bahagia."],
+["Life","KESUKSESAN","Cari definisi sukses dari seseorang yang kamu kagumi."],
+["Life","WAKTU","Cari satu fakta menarik tentang bagaimana manusia menggunakan waktu."],
+["Life","IMPIAN","Cari satu langkah konkret untuk mewujudkan impian."],
+["Life","KEGAGALAN","Cari satu pelajaran dari sebuah kegagalan."],
+["Life","KEBERANIAN","Cari satu contoh tindakan berani dalam kehidupan."],
+["Life","GRATITUDE","Cari satu manfaat bersyukur."],
+["Life","KESEDERHANAAN","Cari satu alasan mengapa hidup sederhana bisa bermakna."],
+["Life","PRIORITAS","Cari cara menentukan prioritas dalam kehidupan."],
+["Life","PURPOSE","Cari tahu apa arti purpose dalam kehidupan."],
+["Life","KEBEBASAN","Cari tahu apa arti kebebasan menurutmu."],
+["Life","KEPUASAN","Cari satu hal yang membuat manusia merasa cukup."],
+
+["Family","KELUARGA","Cari satu kebiasaan yang membuat keluarga semakin dekat."],
+["Family","PARENTING","Cari satu prinsip parenting yang penting."],
+["Family","RUMAH","Cari satu cara membuat rumah terasa lebih nyaman."],
+["Family","TRADISI","Cari satu tradisi keluarga yang menarik."],
+["Family","KAKAK ADIK","Cari satu cara menjaga hubungan saudara."],
+["Family","GENERASI","Cari satu perbedaan menarik antar generasi."],
+["Family","PERNIKAHAN","Cari satu hal penting yang perlu dipelajari sebelum menikah."],
+["Family","RUMAH TANGGA","Cari satu kebiasaan yang membuat rumah tangga lebih harmonis."],
+
+["Wellness","TIDUR","Cari satu fakta menarik tentang pentingnya tidur."],
+["Wellness","OLAHRAGA","Cari olahraga yang bisa dilakukan pasangan bersama."],
+["Wellness","MAKANAN","Cari satu kebiasaan makan yang lebih sehat."],
+["Wellness","MENTAL HEALTH","Cari kebiasaan sederhana menjaga kesehatan mental."],
+["Wellness","AIR","Cari tahu mengapa tubuh membutuhkan cukup air."],
+["Wellness","JALAN KAKI","Cari manfaat berjalan kaki."],
+["Wellness","STRESS","Cari satu cara sederhana mengelola stres."],
+["Wellness","ISTIRAHAT","Cari tahu mengapa istirahat bukan berarti malas."],
+
+["Technology","AI","Cari satu manfaat AI untuk kehidupan pasangan."],
+["Technology","MEDIA SOSIAL","Cari satu dampak positif dan negatif media sosial."],
+["Technology","PRIVASI","Cari satu cara menjaga privasi digital."],
+["Technology","DIGITAL DETOX","Cari tahu apa itu digital detox."],
+["Technology","INTERNET","Cari satu fakta menarik tentang internet."],
+["Technology","SMARTPHONE","Cari satu cara menggunakan smartphone dengan lebih bijak."],
+["Technology","CYBER SECURITY","Cari satu cara menjaga keamanan akun digital."],
+["Technology","ALGORITMA","Cari tahu bagaimana algoritma media sosial bekerja."],
+
+["Values","SABAR","Cari satu pelajaran tentang sabar."],
+["Values","SYUKUR","Cari satu cara menjadikan syukur sebagai kebiasaan."],
+["Values","SEDEKAH","Cari satu manfaat sedekah."],
+["Values","AMANAH","Cari contoh amanah dalam kehidupan rumah tangga."],
+["Values","TAWAKAL","Cari tahu perbedaan tawakal dan pasrah."],
+["Values","IKHLAS","Cari satu pemahaman menarik tentang ikhlas."],
+["Values","JUJUR","Cari alasan mengapa kejujuran penting dalam hubungan."],
+["Values","TANGGUNG JAWAB","Cari contoh tanggung jawab dalam rumah tangga."],
+["Values","ADAB","Cari satu adab yang penting dalam kehidupan sehari-hari."],
+["Values","BERSYUKUR","Cari satu cara melatih rasa syukur."],
+
+["Curiosity","LAUT","Cari satu fakta tentang laut yang membuatmu terkejut."],
+["Curiosity","LUAR ANGKASA","Cari satu fakta luar angkasa yang menarik."],
+["Curiosity","OTAK","Cari satu fakta unik tentang otak."],
+["Curiosity","BAHASA","Cari satu fakta unik tentang bahasa manusia."],
+["Curiosity","SEJARAH","Cari satu fakta sejarah yang menarik."],
+["Curiosity","BUDAYA","Cari satu kebiasaan unik dari budaya lain."],
+["Curiosity","PSIKOLOGI","Cari satu fakta psikologi yang bisa diterapkan."],
+["Curiosity","MISTERI","Cari satu misteri dunia yang menarik."],
+["Curiosity","HEWAN","Cari satu fakta unik tentang hewan."],
+["Curiosity","MUSIK","Cari satu fakta menarik tentang musik."],
+["Curiosity","FILM","Cari satu fakta menarik dari dunia film."],
+["Curiosity","MAKANAN DUNIA","Cari satu makanan unik dari negara lain."],
+["Curiosity","BAHASA ASING","Pelajari satu kata menarik dari bahasa asing."],
+
+["Future","5 TAHUN","Cari satu hal yang sebaiknya kalian persiapkan untuk 5 tahun ke depan."],
+["Future","RUMAH IMPIAN","Cari satu hal penting sebelum membeli rumah."],
+["Future","PENDIDIKAN","Cari satu skill yang ingin kalian kuasai bersama."],
+["Future","TRAVEL","Cari destinasi yang cocok untuk perjalanan pasangan."],
+["Future","MASA TUA","Cari satu hal yang perlu dipersiapkan sejak muda."],
+["Future","KELUARGA","Cari satu hal yang ingin kalian bangun bersama."],
+["Future","MIMPI BESAR","Cari satu langkah kecil menuju mimpi besar."],
+["Future","LEGACY","Cari tahu apa arti legacy dan contoh sederhananya."],
+["Future","TEKNOLOGI MASA DEPAN","Cari satu teknologi yang mungkin mengubah kehidupan."],
+["Future","DREAM HOME","Cari satu hal yang harus ada di rumah impian kalian."],
+["Future","DREAM LIFE","Cari satu gambaran kehidupan ideal dan cara mencapainya."]
+];
+
+
+/* =====================================================
+   STATE
+===================================================== */
+
+let players = ["Player 01","Player 02"];
+
+let currentPlayer = 0;
+let currentRound = 1;
+let maxRounds = 4;
+
+let score = 0;
+let ratings = [];
+
+let usedThemes = [];
+
+let currentTheme = null;
+
+let spinning = false;
+let selectedRating = 0;
+
+let timerInterval = null;
+function publishBelajarState() {}
+
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const screens = document.querySelectorAll(".screen");
+
+const home = document.getElementById("home");
+const setup = document.getElementById("setup");
+const game = document.getElementById("game");
+const rating = document.getElementById("rating");
+const result = document.getElementById("result");
+
+const wheel = document.getElementById("wheel");
+
+const spinBtn = document.getElementById("spin");
+
+const timerModal = document.getElementById("timerModal");
+const countdownModal = document.getElementById("countdownModal");
+const presentReadyModal =
+    document.getElementById("presentReadyModal");
+
+const fullTimer =
+    document.getElementById("fullTimer");
+
+const timerProgress =
+    document.getElementById("timerProgress");
+
+let audioContext = null;
+function playTone(frequency, duration, type = "sine", volume = .05) {
+    try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        audioContext = audioContext || new AudioCtor();
+        if (audioContext.state === "suspended") audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const now = audioContext.currentTime;
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + duration);
+    } catch (error) {}
+}
+function playSpinSound() { playTone(620, .06, "square", .025); }
+function playWheelStopSound() { playTone(740, .14, "sine", .06); setTimeout(() => playTone(988, .2, "sine", .045), 70); }
+function playTimerStartSound() { playTone(392, .12, "triangle", .05); setTimeout(() => playTone(587, .18, "triangle", .035), 75); }
+function playTimerEndSound() { [523, 659, 784].forEach((tone, index) => setTimeout(() => playTone(tone, .18, "sine", .05), index * 90)); }
+function playSubmitSound() { playTone(660, .1, "triangle", .05); setTimeout(() => playTone(880, .16, "triangle", .035), 65); }
+function playRatingSound() { playTone(740, .12, "sine", .05); }
+function playTurnSound() { playTone(520, .12, "sine", .04); setTimeout(() => playTone(780, .16, "sine", .03), 75); }
+
+
+/* =====================================================
+   SCREEN
+===================================================== */
+
+function showScreen(target){
+
+    screens.forEach(screen =>
+        screen.classList.remove("active")
+    );
+
+    target.classList.add("active");
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+}
+
+
+/* =====================================================
+   HOW TO PLAY
+===================================================== */
+
+document.getElementById("howToPlay")
+.addEventListener("click",()=>{
+
+    document.getElementById("howtoModal")
+        .classList.add("show");
+
+});
+
+document.getElementById("closeHowto")
+.addEventListener("click",()=>{
+
+    document.getElementById("howtoModal")
+        .classList.remove("show");
+
+    showScreen(setup);
+
+});
+
+
+/* =====================================================
+   HOME
+===================================================== */
+
+document.getElementById("start")
+.addEventListener("click",()=>{
+    document.getElementById("profileSetup")
+        .classList.add("show");
+
+});
+
+document.getElementById("profileStartBtn")
+.addEventListener("click",()=>{
+
+    const player1 =
+        window.LovaProfile?.getPlayer(document.getElementById("name1Select").value) ||
+        {name:"Player 01",photo:""};
+
+    const player2 =
+        window.LovaProfile?.getPlayer(document.getElementById("name2Select").value) ||
+        {name:"Player 02",photo:""};
+
+    document.getElementById("p1").value = player1.name;
+    document.getElementById("p2").value = player2.name;
+
+    const fieldImages = document.querySelectorAll(".field img");
+    [player1,player2].forEach((player,index)=>{
+        if(fieldImages[index] && player.photo){
+            fieldImages[index].src = player.photo;
+            fieldImages[index].alt = "Foto " + player.name;
+        }
+    });
+
+    document.getElementById("profileSetup")
+        .classList.remove("show");
+
+    showScreen(setup);
+
+});
+
+document.getElementById("profileCancelBtn")
+.addEventListener("click",()=>{
+
+    document.getElementById("profileSetup")
+        .classList.remove("show");
+
+});
+
+
+document.getElementById("back")
+.addEventListener("click",()=>{
+
+    showScreen(home);
+
+});
+
+
+/* =====================================================
+   BEGIN
+===================================================== */
+
+document.getElementById("begin")
+.addEventListener("click",()=>{
+
+    players[0] =
+        document.getElementById("p1")
+        .value.trim() || "Player 01";
+
+    players[1] =
+        document.getElementById("p2")
+        .value.trim() || "Player 02";
+
+    maxRounds =
+        parseInt(
+            document.getElementById("rounds").value
+        );
+
+    currentPlayer = 0;
+    currentRound = 1;
+    score = 0;
+    ratings = [];
+    usedThemes = [];
+
+    startRound();
+    publishBelajarState();
+
+});
+
+
+/* =====================================================
+   DRAW WHEEL
+===================================================== */
+
+function drawWheel(){
+
+    const ctx = wheel.getContext("2d");
+
+    const size = 720;
+
+    wheel.width = size;
+    wheel.height = size;
+
+    const cx = size/2;
+    const cy = size/2;
+    const radius = 330;
+
+    const segment =
+        (Math.PI*2)/themes.length;
+
+    ctx.clearRect(0,0,size,size);
+
+    themes.forEach((theme,index)=>{
+
+        const start =
+            -Math.PI/2 +
+            index*segment;
+
+        const end =
+            start+segment;
+
+        ctx.beginPath();
+
+        ctx.moveTo(cx,cy);
+
+        ctx.arc(
+            cx,
+            cy,
+            radius,
+            start,
+            end
+        );
+
+        ctx.closePath();
+
+        ctx.fillStyle =
+            index%2===0
+            ? "#242633"
+            : "#1a1c26";
+
+        ctx.fill();
+
+        ctx.strokeStyle =
+            "rgba(255,255,255,.07)";
+
+        ctx.lineWidth=2;
+
+        ctx.stroke();
+
+    });
+
+}
+
+drawWheel();
+
+
+/* =====================================================
+   GET THEME
+===================================================== */
+
+function getTheme(){
+
+    let available =
+        themes.filter(
+            theme =>
+            !usedThemes.includes(theme[1])
+        );
+
+    if(available.length===0){
+
+        usedThemes=[];
+
+        available=[...themes];
+
+    }
+
+    const theme =
+        available[
+            Math.floor(
+                Math.random()*available.length
+            )
+        ];
+
+    usedThemes.push(theme[1]);
+
+    return theme;
+
+}
+
+
+/* =====================================================
+   START ROUND
+===================================================== */
+
+function startRound(){
+
+    clearInterval(timerInterval);
+
+    currentTheme=null;
+
+    document.getElementById("currentPlayer")
+        .textContent =
+        players[currentPlayer];
+
+    document.getElementById("score")
+        .textContent =
+        score;
+
+    document.getElementById("roundInfo")
+        .textContent =
+        `Ronde ${currentRound} / ${maxRounds}`;
+
+    document.getElementById("progress")
+        .style.width =
+        `${((currentRound-1)/maxRounds)*100}%`;
+
+    document.getElementById("category")
+        .textContent =
+        "READY";
+
+    document.getElementById("word")
+        .textContent =
+        "?";
+
+    document.getElementById("challenge")
+        .textContent =
+        "Putar roda untuk mendapatkan tantangan.";
+
+    spinBtn.disabled=false;
+    spinning=false;
+
+    showScreen(game);
+    publishBelajarState();
+
+}
+
+
+/* =====================================================
+   SPIN
+===================================================== */
+
+spinBtn.addEventListener("click",()=>{
+
+    if(spinning) return;
+    spinning=true;
+
+    spinBtn.disabled=true;
+
+    currentTheme=getTheme();
+    playTimerStartSound();
+    const spinSoundTimer=setInterval(playSpinSound,180);
+
+    const selectedIndex =
+        themes.indexOf(currentTheme);
+
+    const segmentDeg =
+        360/themes.length;
+
+    const target =
+        360*6 +
+        (
+            360 -
+            selectedIndex*segmentDeg -
+            segmentDeg/2
+        );
+
+    wheel.style.transform =
+        `rotate(${target}deg)`;
+
+    setTimeout(()=>{
+
+        clearInterval(spinSoundTimer);
+        playWheelStopSound();
+
+        revealTheme();
+
+    },5200);
+
+});
+
+
+/* =====================================================
+   REVEAL
+===================================================== */
+
+function revealTheme(){
+
+    const word =
+        document.getElementById("word");
+
+    word.classList.remove("reveal-word");
+
+    void word.offsetWidth;
+
+    word.classList.add("reveal-word");
+
+    document.getElementById("category")
+        .textContent =
+        currentTheme[0];
+
+    word.textContent =
+        currentTheme[1];
+
+    document.getElementById("challenge")
+        .textContent =
+        currentTheme[2];
+
+    /*
+        Setelah hasil terlihat,
+        mulai countdown riset.
+    */
+
+    setTimeout(()=>{
+
+        startResearch();
+        publishBelajarState();
+
+    },1200);
+
+}
+
+
+/* =====================================================
+   COUNTDOWN
+===================================================== */
+
+function runCountdown(callback){
+
+    let number=3;
+
+    countdownModal.classList.add("show");
+    playTimerStartSound();
+
+    document.getElementById("countdown")
+        .textContent=number;
+
+    const interval=setInterval(()=>{
+
+        number--;
+
+        if(number<=0){
+
+            clearInterval(interval);
+            playTimerEndSound();
+
+            countdownModal.classList.remove("show");
+
+            callback();
+
+            return;
+
+        }
+
+        document.getElementById("countdown")
+            .textContent=number;
+
+    },1000);
+
+}
+
+
+/* =====================================================
+   RESEARCH
+===================================================== */
+
+function startResearch(){
+
+
+    document.getElementById("modalTop")
+        .textContent =
+        "01 · RESEARCH";
+
+    document.getElementById("modalTitle")
+        .textContent =
+        currentTheme[1];
+
+    document.getElementById("modalSub")
+        .textContent =
+        currentTheme[2];
+
+    document.getElementById("timerStatus")
+        .textContent =
+        "Cari referensi terbaikmu. Kamu punya 60 detik.";
+
+    document.getElementById("countTitle")
+        .textContent =
+        "Siapkan dirimu untuk mencari.";
+
+    document.getElementById("countSub")
+        .textContent =
+        "Artikel, Google, video, atau sumber lainnya boleh digunakan.";
+
+    runCountdown(()=>{
+
+        startTimer(60,"research");
+
+    });
+
+}
+
+
+/* =====================================================
+   TIMER
+===================================================== */
+
+function startTimer(seconds,type){
+
+    clearInterval(timerInterval);
+
+    if (type === "research") {
+        document.getElementById("modalTop").textContent="01 · RESEARCH";
+        document.getElementById("modalTitle").textContent=currentTheme?.[1] || document.getElementById("word").textContent || "Tema yang harus dicari";
+        document.getElementById("modalSub").textContent=currentTheme?.[2] || "Temukan insight dari tema ini.";
+        document.getElementById("timerStatus").textContent="Cari referensi terbaikmu. Kamu punya 60 detik.";
+    } else {
+        document.getElementById("modalTop").textContent="02 · PRESENTATION";
+        document.getElementById("modalTitle").textContent="Sekarang ceritakan.";
+        document.getElementById("modalSub").textContent=`${players[currentPlayer]}, jelaskan insight yang kamu temukan kepada pasanganmu.`;
+        document.getElementById("timerStatus").textContent="Buat pasanganmu ikut tertarik dengan apa yang kamu temukan.";
+    }
+
+    timerModal.classList.add("show");
+    playTimerStartSound();
+
+    let remaining=seconds;
+
+    updateTimer(
+        remaining,
+        seconds,
+        type
+    );
+    timerInterval=setInterval(()=>{
+
+        remaining--;
+
+        if (remaining <= 3 && remaining > 0) playTone(880, .08, "square", .03);
+
+        updateTimer(
+            remaining,
+            seconds,
+            type
+        );
+
+        if(remaining<=0){
+
+            clearInterval(timerInterval);
+            playTimerEndSound();
+
+            timerModal.classList.remove("show");
+
+            if(type==="research"){
+
+                researchFinished();
+
+            }else{
+
+                presentationFinished();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+
+/* =====================================================
+   UPDATE TIMER
+===================================================== */
+
+function updateTimer(
+    remaining,
+    total,
+    type
+){
+
+    const mins =
+        Math.floor(remaining/60)
+        .toString()
+        .padStart(2,"0");
+
+    const secs =
+        (remaining%60)
+        .toString()
+        .padStart(2,"0");
+
+    fullTimer.textContent =
+        `${mins}:${secs}`;
+
+    const progress =
+        (remaining/total)*360;
+
+    if(type==="presentation"){
+
+        fullTimer.style.color =
+            "var(--gold)";
+
+        timerProgress.style.background =
+            `conic-gradient(
+                var(--gold) ${progress}deg,
+                transparent ${progress}deg
+            )`;
+
+    }else{
+
+        fullTimer.style.color =
+            "var(--accent)";
+
+        timerProgress.style.background =
+            `conic-gradient(
+                var(--accent) ${progress}deg,
+                transparent ${progress}deg
+            )`;
+
+    }
+
+}
+
+
+/* =====================================================
+   RESEARCH FINISHED
+===================================================== */
+
+function researchFinished(){
+
+
+    /*
+        PENTING:
+        Tidak langsung masuk presentasi.
+        Berikan jeda melalui modal.
+    */
+
+    document.getElementById("readyPlayer")
+        .textContent =
+        players[currentPlayer];
+
+    presentReadyModal.classList.add("show");
+
+}
+
+
+/* =====================================================
+   PRESENT NOW
+===================================================== */
+
+document.getElementById("presentNow")
+.addEventListener("click",()=>{
+
+    playSubmitSound();
+
+    presentReadyModal.classList.remove("show");
+
+    document.getElementById("modalTop")
+        .textContent =
+        "02 · PRESENTATION";
+
+    document.getElementById("modalTitle")
+        .textContent =
+        "Sekarang ceritakan.";
+
+    document.getElementById("modalSub")
+        .textContent =
+        `${players[currentPlayer]}, jelaskan insight yang kamu temukan kepada pasanganmu.`;
+
+    document.getElementById("timerStatus")
+        .textContent =
+        "Buat pasanganmu ikut tertarik dengan apa yang kamu temukan.";
+
+    document.getElementById("countTitle")
+        .textContent =
+        "Siap untuk berbagi?";
+
+    document.getElementById("countSub")
+        .textContent =
+        "Tarik napas. Presentasimu dimulai setelah countdown.";
+
+    runCountdown(()=>{
+
+        startTimer(
+            60,
+            "presentation"
+        );
+
+    });
+});
+
+
+/* =====================================================
+   PRESENTATION FINISHED
+===================================================== */
+
+function presentationFinished(){
+
+
+    document.getElementById("ratingTitle")
+        .textContent =
+        `Bagaimana presentasi ${players[currentPlayer]}?`;
+
+    selectedRating=0;
+
+    document.querySelectorAll(".star")
+        .forEach(star =>
+            star.classList.remove("active")
+        );
+
+    showScreen(rating);
+
+}
+
+
+/* =====================================================
+   RATING
+===================================================== */
+
+document.querySelectorAll(".star")
+.forEach(star=>{
+
+    star.addEventListener("click",()=>{
+
+        playRatingSound();
+
+        selectedRating =
+            parseInt(
+                star.dataset.value
+            );
+
+        document.querySelectorAll(".star")
+        .forEach(item=>{
+
+            const value =
+                parseInt(item.dataset.value);
+
+            item.classList.toggle(
+                "active",
+                value<=selectedRating
+            );
+
+        });
+
+    });
+
+});
+
+
+/* =====================================================
+   NEXT ROUND
+===================================================== */
+
+document.getElementById("continue")
+.addEventListener("click",()=>{
+
+    if(selectedRating===0){
+
+        selectedRating=3;
+
+    }
+
+    ratings.push(selectedRating);
+    playSubmitSound();
+
+    score+=selectedRating;
+
+    if(currentRound>=maxRounds){
+
+        finishGame();
+
+        return;
+
+    }
+
+    currentRound++;
+
+    currentPlayer =
+        currentPlayer===0 ? 1 : 0;
+    playTurnSound();
+
+    /*
+        Reset posisi roda supaya
+        spin berikutnya tetap terlihat.
+    */
+
+    wheel.style.transition="none";
+    wheel.style.transform="rotate(0deg)";
+
+    setTimeout(()=>{
+
+        wheel.style.transition =
+            "transform 5s cubic-bezier(.12,.72,.16,1)";
+
+    },50);
+
+    startRound();
+
+});
+
+
+/* =====================================================
+   FINISH
+===================================================== */
+
+function finishGame(){
+
+    clearInterval(timerInterval);
+    playTimerEndSound();
+
+    const average =
+        ratings.length
+        ? (
+            ratings.reduce(
+                (a,b)=>a+b,
+                0
+            )/ratings.length
+          ).toFixed(1)
+        : "0";
+
+    document.getElementById("finalScore")
+        .textContent =
+        `${score}/${maxRounds*5}`;
+
+    document.getElementById("statRound")
+        .textContent =
+        maxRounds;
+
+    document.getElementById("statAverage")
+        .textContent =
+        average;
+
+    document.getElementById("statInsight")
+        .textContent =
+        maxRounds;
+
+    document.getElementById("progress")
+        .style.width="100%";
+
+    document.getElementById("roundInfo")
+        .textContent="Selesai";
+
+    showScreen(result);
+    publishBelajarState();
+
+}
+
+
+/* =====================================================
+   RESTART
+===================================================== */
+
+document.getElementById("restart")
+.addEventListener("click",()=>{
+
+    currentPlayer=0;
+    currentRound=1;
+    score=0;
+    ratings=[];
+    usedThemes=[];
+
+    wheel.style.transition="none";
+    wheel.style.transform="rotate(0deg)";
+
+    setTimeout(()=>{
+
+        wheel.style.transition =
+            "transform 5s cubic-bezier(.12,.72,.16,1)";
+
+    },50);
+
+    startRound();
+
+});
+
+/* ===== PER-GAME SAVE / RESTORE / RESET (One Word) ===== */
+const BELAJAR_STORAGE_KEY = "lovalove_belajar_progress";
+function saveBelajarProgress() {
+    localStorage.setItem(BELAJAR_STORAGE_KEY, JSON.stringify({
+        players, currentPlayer, currentRound, maxRounds, score, ratings, usedThemes, currentTheme
+    }));
+}
+function restoreBelajarProgress() {
+    try {
+        const raw = localStorage.getItem(BELAJAR_STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (!d) return;
+        if (Array.isArray(d.players)) players = d.players;
+        if (typeof d.currentPlayer === "number") currentPlayer = d.currentPlayer;
+        if (typeof d.currentRound === "number") currentRound = d.currentRound;
+        if (typeof d.maxRounds === "number") maxRounds = d.maxRounds;
+        if (typeof d.score === "number") score = d.score;
+        if (Array.isArray(d.ratings)) ratings = d.ratings;
+        if (Array.isArray(d.usedThemes)) usedThemes = d.usedThemes;
+        currentTheme = d.currentTheme || null;
+        startRound();
+        if (currentTheme) {
+            document.getElementById("category").textContent = currentTheme[0];
+            document.getElementById("word").textContent = currentTheme[1];
+            document.getElementById("challenge").textContent = currentTheme[2];
+        }
+    } catch (e) {}
+}
+function resetBelajarProgress() {
+    if (!confirm("Reset progress One Word dari awal?")) return;
+    localStorage.removeItem(BELAJAR_STORAGE_KEY);
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    currentPlayer = 0; currentRound = 1; score = 0; ratings = []; usedThemes = []; currentTheme = null;
+    wheel.style.transition = "none";
+    wheel.style.transform = "rotate(0deg)";
+    setTimeout(() => { wheel.style.transition = "transform 5s cubic-bezier(.12,.72,.16,1)"; }, 50);
+    startRound();
+}
+window.LovaGameStorage = { save: saveBelajarProgress, reset: resetBelajarProgress };
+restoreBelajarProgress();
+
+</script>
+
+<script src="asset/custom-profile.js"></script>
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "belajar",
+    title: "One Word Couple",
+    buttonContainerSelector: ".ll-intro-actions",
+    onStart: () => {
+        document.getElementById("llIntroGate")?.classList.add("hidden");
+        document.getElementById("start")?.click();
+        setTimeout(() => document.getElementById("profileStartBtn")?.click(), 80);
+    },
+    getState: () => {
+        const topButtons = [{ id: "reset", command: "reset", label: "Main Ulang", icon: "fa-rotate-right", hostOnly: true }];
+        const isVis = (id) => {
+            const el = document.getElementById(id);
+            return el && el.offsetParent !== null && !el.disabled;
+        };
+        if (isVis("presentNow")) return { topButtons, buttons: [{ id: "present", label: "Tampilkan Sekarang", icon: "fa-sparkles", tone: "gold" }] };
+        if (isVis("continue")) return { topButtons, buttons: [{ id: "continue", label: "Lanjutkan", icon: "fa-arrow-right", tone: "green" }] };
+        if (isVis("spin")) return { topButtons, buttons: [{ id: "spin", label: "Putar Roda", icon: "fa-rotate", tone: "pink" }] };
+        if (isVis("begin")) return { topButtons, buttons: [{ id: "begin", label: "Mulai Ronde", icon: "fa-play", tone: "pink", hostOnly: true }] };
+        if (isVis("restart")) return { topButtons, buttons: [{ id: "restart", label: "Main Lagi", icon: "fa-rotate-right", tone: "gold", hostOnly: true }] };
+        return { topButtons, buttons: [{ id: "spin", label: "Putar / Lanjut", icon: "fa-play", tone: "pink" }] };
+    },
+    onAction: (id) => {
+        if (id === "spin") document.getElementById("spin")?.click();
+        else if (id === "continue") document.getElementById("continue")?.click();
+        else if (id === "present") document.getElementById("presentNow")?.click();
+        else if (id === "begin") document.getElementById("begin")?.click();
+        else if (id === "restart") document.getElementById("restart")?.click();
+    },
+    onSave: () => { window.LovaGameStorage?.save?.(); },
+    onReset: () => { document.getElementById("restart")?.click(); }
+});
+</script>
+</body>
+</html>

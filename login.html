@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk | LovaLove Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --pink: #f3a6b8; --gold: #ffe082; --panel: rgba(25, 10, 31, .92); }
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 20px; overflow-x: hidden; overflow-y: auto; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; background: radial-gradient(circle at 50% 20%, rgba(224,122,147,.22), transparent 32%), linear-gradient(145deg, #08030b, #21102a 52%, #08030b); }
+        .login-card { width: min(430px, 100%); padding: 34px 28px; border: 1px solid rgba(243,166,184,.25); border-radius: 26px; background: var(--panel); box-shadow: 0 28px 80px rgba(0,0,0,.5); }
+        .brand { margin-bottom: 26px; text-align: center; }
+        .brand-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 20px; color: var(--gold); background: rgba(255,255,255,.06); font-size: 26px; }
+        .eyebrow { margin-bottom: 9px; color: var(--pink); font-size: .65rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+        h1 { margin: 0; font-family: Cinzel, serif; font-size: 1.8rem; color: var(--gold); }
+        .intro { margin: 10px 0 0; color: rgba(255,255,255,.7); font-size: .82rem; line-height: 1.6; text-align: center; }
+        form { display: grid; gap: 13px; }
+        label { display: grid; gap: 7px; color: #e9cbd4; font-size: .73rem; font-weight: 700; }
+        input { width: 100%; padding: 13px 14px; border: 1px solid rgba(243,166,184,.22); border-radius: 12px; outline: none; color: #fff; background: rgba(7,3,12,.72); font: inherit; }
+        input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(243,166,184,.1); }
+        button { width: 100%; padding: 13px 16px; border: 0; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #ed7895, #a93458); font: 700 .82rem 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
+        button:disabled { cursor: wait; opacity: .6; }
+        .google-button { margin-top: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); color: #fff; }
+        .google-button:hover { background: rgba(255,255,255,.12); }
+        .switch { margin: 18px 0 0; color: rgba(255,255,255,.62); font-size: .74rem; text-align: center; }
+        .switch button { width: auto; padding: 0; color: var(--gold); background: transparent; font-size: inherit; }
+        .status { min-height: 20px; margin: 4px 0 0; color: #ffb4c5; font-size: .73rem; line-height: 1.45; text-align: center; }
+        .forgot-password { padding: 0; color: var(--gold); background: transparent; font-size: .74rem; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <main class="login-card">
+        <div class="brand">
+            <div class="brand-icon">&#9829;</div>
+            <div class="eyebrow">LovaLove Games</div>
+            <h1 id="pageTitle">Selamat Datang</h1>
+            <p class="intro" id="pageIntro">Masuk untuk menyimpan profil dan bermain bersama pasangan.</p>
+        </div>
+        <form id="authForm">
+            <label>Kode lisensi<input id="licenseInput" type="text" autocomplete="off" placeholder="Wajib saat daftar akun"></label>
+            <label>Email<input id="emailInput" type="email" autocomplete="email" required placeholder="nama@email.com"></label>
+            <label>Password<input id="passwordInput" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter"></label>
+            <button id="submitButton" type="submit">Masuk</button>
+            <button id="googleButton" class="google-button" type="button">Masuk dengan Google</button>
+            <button id="forgotPasswordButton" class="forgot-password" type="button">Lupa sandi?</button>
+            <p class="status" id="authStatus" role="status" aria-live="polite"></p>
+        </form>
+        <p class="switch"><span id="switchText">Belum punya akun?</span> <button id="switchMode" type="button">Buat akun</button></p>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBmZQyouE1AtMVZZEJTD3tYPcBmDEOeaZc",
+            authDomain: "lovalove-f6a9a.firebaseapp.com",
+            databaseURL: "https://lovalove-f6a9a-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "lovalove-f6a9a",
+            storageBucket: "lovalove-f6a9a.firebasestorage.app",
+            messagingSenderId: "421900810930",
+            appId: "1:421900810930:web:0ce874fd2d60f8865767ab",
+            measurementId: "G-6L8E1WE0CE"
+        };
+
+        const auth = getAuth(initializeApp(firebaseConfig));
+        const form = document.getElementById('authForm');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const licenseInput = document.getElementById('licenseInput');
+        const submitButton = document.getElementById('submitButton');
+        const googleButton = document.getElementById('googleButton');
+        const forgotPasswordButton = document.getElementById('forgotPasswordButton');
+        const authStatus = document.getElementById('authStatus');
+        const switchMode = document.getElementById('switchMode');
+        const switchText = document.getElementById('switchText');
+        const pageTitle = document.getElementById('pageTitle');
+        const pageIntro = document.getElementById('pageIntro');
+        let isRegisterMode = false;
+
+        function updateLicenseField() {
+            licenseInput.required = isRegisterMode;
+            licenseInput.placeholder = isRegisterMode ? 'Masukkan kode lisensi' : 'Kosongkan jika sudah pernah terdaftar';
+        }
+
+        updateLicenseField();
+
+        onAuthStateChanged(auth, user => {
+            if (user && !user.isAnonymous && sessionStorage.getItem('lovalove_license_verified') === '1') window.location.replace('Index.html');
+            if (user?.isAnonymous) signOut(auth);
+        });
+
+        async function verifyLicense(user, code) {
+            const databaseUrl = 'https://lovalove-f6a9a-default-rtdb.asia-southeast1.firebasedatabase.app';
+            const token = await user.getIdToken();
+            let normalized = code.trim().toUpperCase();
+            const savedResponse = await fetch(`${databaseUrl}/users/${user.uid}/licenseCode.json?auth=${token}`);
+            const savedCode = savedResponse.ok ? await savedResponse.json() : null;
+            if (!normalized) normalized = typeof savedCode === 'string' ? savedCode : '';
+            if (!normalized) throw new Error('Masukkan kode lisensi saat membuat akun.');
+            if (savedCode && savedCode !== normalized) throw new Error('Akun ini sudah terdaftar dengan kode lisensi lain.');
+            const response = await fetch(`${databaseUrl}/licenseCodes/${encodeURIComponent(normalized)}.json?auth=${token}`);
+            if (!response.ok) throw new Error('Kode lisensi tidak dapat diverifikasi.');
+            const license = await response.json();
+            if (!license?.active) throw new Error('Kode lisensi tidak aktif atau tidak ditemukan.');
+            const slots = license.slots || {};
+            const slot = slots.slot1 === user.uid ? 'slot1' : slots.slot2 === user.uid ? 'slot2' : !slots.slot1 ? 'slot1' : !slots.slot2 ? 'slot2' : null;
+            if (!slot) throw new Error('Kode lisensi sudah digunakan oleh 2 akun.');
+            if (slots[slot] !== user.uid) {
+                const slotWrite = await fetch(`${databaseUrl}/licenseCodes/${encodeURIComponent(normalized)}/slots/${slot}.json?auth=${token}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(user.uid) });
+                if (!slotWrite.ok) throw new Error('Kode lisensi baru saja digunakan akun lain. Coba gunakan kode lain.');
+            }
+            const userWrite = await fetch(`${databaseUrl}/users/${user.uid}/licenseCode.json?auth=${token}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(normalized) });
+            if (!userWrite.ok) throw new Error('Kode valid, tetapi akses lisensi belum dapat disimpan.');
+            sessionStorage.setItem('lovalove_license_verified', '1');
+        }
+
+        function showError(error) {
+            const messages = {
+                'auth/invalid-credential': 'Email atau password salah.',
+                'auth/email-already-in-use': 'Email sudah digunakan.',
+                'auth/weak-password': 'Password minimal 6 karakter.',
+                'auth/invalid-email': 'Format email belum benar.',
+                'auth/unauthorized-domain': 'Alamat website ini belum diizinkan di Firebase Authentication. Tambahkan domainnya di Authorized domains.',
+                'auth/popup-closed-by-user': 'Popup Google ditutup sebelum login selesai.',
+                'auth/cancelled-popup-request': 'Permintaan login Google dibatalkan. Coba lagi.',
+                'auth/account-exists-with-different-credential': 'Email ini sudah terdaftar dengan metode login lain.',
+                'auth/operation-not-allowed': 'Aktifkan Email/Password di Firebase Authentication.'
+            };
+            if (error.code === 'auth/popup-blocked') {
+                authStatus.textContent = 'Popup Google diblokir browser. Izinkan popup lalu coba lagi.';
+                return;
+            }
+            if (error.code === 'auth/operation-not-allowed') {
+                authStatus.textContent = 'Aktifkan metode login yang dipilih di Firebase Authentication.';
+                return;
+            }
+            authStatus.textContent = messages[error.code] || 'Autentikasi gagal. Coba lagi.';
+        }
+
+        switchMode.addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            pageTitle.textContent = isRegisterMode ? 'Buat Akun' : 'Selamat Datang';
+            pageIntro.textContent = isRegisterMode ? 'Buat akun untuk menyimpan profil dan progres game.' : 'Masuk untuk menyimpan profil dan bermain bersama pasangan.';
+            submitButton.textContent = isRegisterMode ? 'Daftar' : 'Masuk';
+            switchText.textContent = isRegisterMode ? 'Sudah punya akun?' : 'Belum punya akun?';
+            switchMode.textContent = isRegisterMode ? 'Masuk' : 'Buat akun';
+            googleButton.textContent = isRegisterMode ? 'Daftar dengan Google' : 'Masuk dengan Google';
+            updateLicenseField();
+            forgotPasswordButton.classList.toggle('hidden', isRegisterMode);
+            authStatus.textContent = '';
+        });
+
+        forgotPasswordButton.addEventListener('click', async () => {
+            const email = emailInput.value.trim();
+            if (!email) {
+                authStatus.textContent = 'Masukkan email terlebih dahulu.';
+                emailInput.focus();
+                return;
+            }
+            forgotPasswordButton.disabled = true;
+            authStatus.textContent = '';
+            try {
+                await sendPasswordResetEmail(auth, email);
+                authStatus.textContent = 'Tautan reset sandi sudah dikirim ke email kamu.';
+            } catch (error) {
+                authStatus.textContent = error.code === 'auth/invalid-email'
+                    ? 'Format email belum benar.'
+                    : 'Email tidak ditemukan atau tautan reset gagal dikirim.';
+            } finally {
+                forgotPasswordButton.disabled = false;
+            }
+        });
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            submitButton.disabled = true;
+            authStatus.textContent = '';
+            try {
+                const userCredential = isRegisterMode
+                    ? await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)
+                    : { user: (await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value)).user };
+                await verifyLicense(userCredential.user, licenseInput.value);
+                window.location.replace('Index.html');
+            } catch (error) {
+                authStatus.textContent = error.message || '';
+                if (error.code) showError(error);
+                submitButton.disabled = false;
+            }
+        });
+
+        googleButton.addEventListener('click', async () => {
+            googleButton.disabled = true;
+            authStatus.textContent = '';
+            try {
+                const result = await signInWithPopup(auth, new GoogleAuthProvider());
+                await verifyLicense(result.user, licenseInput.value);
+                window.location.replace('Index.html');
+            } catch (error) {
+                authStatus.textContent = error.message || '';
+                if (error.code) showError(error);
+                googleButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

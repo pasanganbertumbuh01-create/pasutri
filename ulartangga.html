@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ular Tangga Love — Couple Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+    --bg:#12070b; --bg2:#220d15; --surface:#fffaf8; --surface2:#fff3f2;
+    --ink:#321c24; --muted:#8d7279; --wine:#8d2947; --rose:#d94770;
+    --rose2:#f48aa6; --gold:#c99a58; --cream:#fff7ec;
+    --green:#5d8b70; --snake:#668a73;
+    --shadow:0 24px 70px rgba(0,0,0,.34);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+    min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%,rgba(217,71,112,.22),transparent 30%),
+      radial-gradient(circle at 88% 85%,rgba(201,154,88,.12),transparent 28%),
+      linear-gradient(135deg,var(--bg),var(--bg2));
+    padding:22px;overflow-x:hidden;
+}
+button{font:inherit}
+.app{
+    width:min(1420px,100%);margin:auto;background:rgba(255,250,248,.97);
+    border:1px solid rgba(255,255,255,.4);border-radius:32px;box-shadow:var(--shadow);
+    overflow:hidden;
+}
+.topbar{
+    min-height:78px;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid #f0dfe1;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+    width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--rose),var(--wine));color:white;
+    box-shadow:0 9px 22px rgba(217,71,112,.25)
+}
+.brand h1{font:700 27px/1 'Cormorant Garamond',serif;letter-spacing:.3px}
+.brand p{font-size:10px;color:var(--muted);letter-spacing:1.8px;text-transform:uppercase;margin-top:3px}
+.top-actions{display:flex;gap:8px}
+.icon-btn{
+    width:40px;height:40px;border:1px solid #ecdadd;background:#fff;border-radius:12px;color:var(--wine);cursor:pointer
+}
+.game-grid{
+    display:grid;grid-template-columns:250px minmax(500px,1fr);gap:18px;padding:18px;
+}
+.panel{
+    background:linear-gradient(180deg,#fff7f6,#fff0f1);border:1px solid #f0d4d9;border-radius:23px;padding:18px;
+}
+.panel-title{font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:#a17b84;font-weight:800}
+.players{display:grid;gap:10px;margin-top:14px}
+.player{
+    padding:12px;border-radius:17px;border:1px solid #ecd8db;background:#fff;display:flex;align-items:center;gap:11px;
+    transition:.25s
+}
+.player.active{border-color:var(--rose);box-shadow:0 8px 24px rgba(217,71,112,.16);transform:translateY(-2px)}
+.avatar{
+    width:45px;height:45px;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:linear-gradient(145deg,#ffb6c9,#b92c55);color:#fff;font-size:17px;
+    border:3px solid #fff;box-shadow:0 5px 12px rgba(0,0,0,.14)
+}
+.player:nth-child(2) .avatar{background:linear-gradient(145deg,#57515b,#211c23)}
+.player h3{font-size:12px}.player small{display:block;color:#9b858b;font-size:10px;margin-top:3px}
+.player-points{margin-left:auto;text-align:right;flex:none}.player-points span{display:block;color:#a18b91;font-size:7px;text-transform:uppercase;letter-spacing:.7px}.player-points strong{font-size:16px;color:var(--wine)}
+.turn-chip{font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--rose);display:none}
+.player.active .turn-chip{display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.stat{background:#fff;border:1px solid #ecd8db;border-radius:15px;padding:11px;text-align:center}
+.stat span{display:block;color:#a18b91;font-size:8px;text-transform:uppercase;letter-spacing:1px}.stat strong{font-size:17px;color:var(--wine)}
+.side-divider{height:1px;background:#ecd8db;margin:18px 0}
+.legend{display:grid;gap:8px}.legend-item{display:flex;align-items:center;gap:8px;font-size:10px;color:#735d64}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.love{background:#d94770}.dot.talk{background:#a77ac6}.dot.challenge{background:#c99a58}.dot.grow{background:#5d8b70}
+.board-area{min-width:0;display:flex;flex-direction:column;align-items:center}
+.board-head{width:min(720px,100%);display:flex;justify-content:space-between;align-items:end;margin:4px 4px 10px}
+.board-head h2{font:700 31px/1 'Cormorant Garamond',serif}.board-head p{font-size:10px;color:var(--muted);margin-top:5px}
+.turn-player-card{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid #eed9dd;border-radius:999px;background:#fff;color:var(--wine);font-size:9px;font-weight:800;white-space:nowrap}
+.turn-player-avatar{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffb6c9,#b92c55);color:#fff;font-size:11px;background-position:center;background-size:cover}
+.turn-player-position{color:var(--muted);font-size:8px;font-weight:600}
+.turn-banner{
+    padding:9px 13px;border-radius:999px;background:#fff;border:1px solid #eed9dd;color:var(--wine);
+    font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase
+}
+.board-shell{
+    width:min(720px,100%);position:relative;aspect-ratio:1/1;padding:8px;border-radius:25px;
+    background:linear-gradient(145deg,#d9b071,#8d2947);box-shadow:0 18px 45px rgba(69,21,34,.25)
+}
+.board{
+    width:100%;height:100%;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);
+    border-radius:18px;overflow:hidden;background:#fff;position:relative;border:3px solid #fff;
+}
+.cell{
+    position:relative;border:1px solid rgba(142,55,75,.11);padding:4px;display:flex;align-items:flex-start;justify-content:flex-start;
+    font-size:9px;font-weight:800;color:#8b5262;cursor:pointer;transition:.16s
+}
+.cell.light{background:#fffaf7}.cell.dark{background:#f9e4e3}
+.cell.special-love{background:linear-gradient(145deg,#ffe1ea,#ffd4e0)}
+.cell.special-talk{background:linear-gradient(145deg,#eee3f8,#e5d6f3)}
+.cell.special-challenge{background:linear-gradient(145deg,#fff0d5,#ffe5bd)}
+.cell.special-grow{background:linear-gradient(145deg,#e4f2e8,#d8ebdf)}
+.cell.special-love:after,.cell.special-talk:after,.cell.special-challenge:after,.cell.special-grow:after{
+    position:absolute;right:4px;bottom:3px;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;
+    box-shadow:0 4px 9px rgba(0,0,0,.16);z-index:2
+}
+.cell.special-love:after{content:'♥';background:#d94770}
+.cell.special-talk:after{content:'◌';background:#9270b8;font-size:14px}
+.cell.special-challenge:after{content:'✦';background:#c99a58}
+.cell.special-grow:after{content:'✿';background:#5d8b70}
+.cell.selectable{outline:3px solid var(--rose);outline-offset:-3px;cursor:pointer;z-index:20;animation:pulse 1s infinite}
+.cell.selected{box-shadow:inset 0 0 0 3px #7e2440}
+.cell small{display:none}
+.pions{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:2px;pointer-events:none;z-index:30}
+.pion{
+    width:17px;height:24px;border-radius:50% 50% 35% 35%;border:2px solid white;box-shadow:0 4px 8px rgba(0,0,0,.3);
+    position:relative
+}
+.pion:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#fff8;top:3px;left:3px}
+.pion.p1{background:linear-gradient(#ff7397,#c52e57)}.pion.p2{background:linear-gradient(#67616d,#27232b)}
+.entity-layer{position:absolute;inset:8px;pointer-events:none;z-index:15;overflow:visible}
+.entity{position:absolute;transform:translate(-50%,-50%);font-size:18px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}
+.ladder{color:#a66a2f}.snake{color:#4f8065}
+.move-controls{
+    width:min(720px,100%);margin-top:12px;background:#fff;border:1px solid #eddcdf;border-radius:20px;padding:12px;
+    display:flex;align-items:center;gap:10px
+}
+.left-turn-controls{margin-top:16px;padding-top:16px;border-top:1px solid #ecd8db}
+.left-turn-controls .board-head{display:none}
+.left-turn-controls .board-head{width:100%;margin:0 0 10px;gap:8px;align-items:stretch}
+.left-turn-controls .turn-player-card,.left-turn-controls .turn-banner{width:100%;justify-content:center;text-align:center;white-space:normal}
+.left-turn-controls .move-controls{width:100%;margin-top:0;padding:9px;display:grid}
+.move-controls .primary{flex:1;min-width:0}
+.primary{
+    border:0;color:white;background:linear-gradient(135deg,var(--rose),var(--wine));border-radius:13px;padding:12px 17px;
+    font-size:10px;font-weight:800;letter-spacing:.5px;cursor:pointer;box-shadow:0 9px 20px rgba(217,71,112,.25)
+}
+.primary:disabled{background:#cfc6c8;box-shadow:none;cursor:not-allowed}
+.secondary{
+    border:1px solid #ead7da;background:#fff;color:var(--wine);border-radius:12px;padding:10px 13px;font-size:9px;font-weight:800;cursor:pointer
+}
+.right-title{display:flex;align-items:center;justify-content:space-between}.counter{font-size:9px;color:var(--muted)}
+.challenge-card{
+    margin-top:14px;min-height:225px;border-radius:20px;background:
+    radial-gradient(circle at 20% 20%,rgba(255,255,255,.75),transparent 25%),linear-gradient(145deg,#fff,#fff3f3);
+    border:1px dashed #d993a4;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center
+}
+.card-icon{
+    width:48px;height:48px;border-radius:16px;background:#ffe4eb;color:var(--rose);display:grid;place-items:center;font-size:19px;margin-bottom:12px
+}
+.challenge-card h3{font:700 21px/1.1 'Cormorant Garamond',serif;color:var(--wine);margin-bottom:8px}
+.challenge-card p{font-size:10px;line-height:1.65;color:#705d63}
+.type-badge{font-size:8px;letter-spacing:1.3px;text-transform:uppercase;font-weight:800;color:#b05c76;margin-bottom:7px}
+.right-actions{margin-top:12px;display:grid;gap:8px}
+.progress{
+    margin-top:12px;padding:12px;background:#fff;border:1px solid #ecd8db;border-radius:15px
+}
+.progress-top{display:flex;justify-content:space-between;font-size:9px;font-weight:800}.progress-bar{height:6px;background:#f0e1e3;border-radius:99px;margin-top:8px;overflow:hidden}.progress-bar i{display:block;height:100%;width:1%;background:linear-gradient(90deg,var(--rose),var(--gold));border-radius:99px}
+.tip{font-size:9px;color:#907c82;line-height:1.6;margin-top:12px;text-align:center}
+.path-guide{margin-top:18px;padding-top:16px;border-top:1px solid #ecd8db}
+.path-symbol{
+    width:24px;height:24px;border-radius:8px;display:inline-grid;place-items:center;
+    flex:none;font-size:10px;border:1px solid #ead7da;background:#fff;
+}
+.ladder-symbol{color:#a66a2f;background:#fff7ed;border-color:#efd8bb}
+.snake-symbol{color:#4f8065;background:#eef7f0;border-color:#d3e5d8}
+
+
+.overlay{
+    position:fixed;inset:0;background:rgba(17,5,9,.78);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;
+    z-index:100;opacity:0;pointer-events:none;transition:.25s;padding:20px
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.modal{
+    width:min(480px,100%);background:#fffaf8;border:1px solid #f0d5da;border-radius:28px;box-shadow:0 35px 90px rgba(0,0,0,.45);padding:24px;text-align:center;
+    transform:translateY(15px) scale(.98);transition:.3s
+}
+.overlay.show .modal{transform:none}.overlay{cursor:default}.modal,.reveal-card{cursor:default}
+.modal-kicker{font-size:9px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:#a56c7b}
+.modal h2{font:700 39px/1 'Cormorant Garamond',serif;color:var(--wine);margin:6px 0 5px}
+.modal-sub{font-size:10px;color:var(--muted);line-height:1.5}
+.dice-stage{
+    margin:20px auto 16px;width:190px;height:190px;border-radius:40px;display:grid;place-items:center;
+    background:radial-gradient(circle at 30% 25%,#fff,#ffe7ec 50%,#f4ccd5);
+    border:1px solid #efc8d0;box-shadow:inset 0 0 35px #fff,0 20px 45px rgba(141,41,71,.18)
+}
+.dice{
+    width:118px;height:118px;border-radius:24px;background:#fff;display:grid;place-items:center;
+    color:var(--wine);font-size:0;box-shadow:0 16px 28px rgba(65,25,36,.18),inset 0 0 0 2px #f3e3e4;
+    position:relative
+}
+.die-face{width:82px;height:82px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:7px;padding:5px}
+.pip{width:15px;height:15px;background:var(--wine);border-radius:50%;align-self:center;justify-self:center;opacity:0}
+.pip.on{opacity:1}
+.dice.rolling{animation:shake .12s infinite}
+.result-text{font-size:11px;color:#6d565d}.result-text strong{font-size:17px;color:var(--wine)}
+.modal-actions{display:flex;gap:8px;justify-content:center;margin-top:17px}.modal-actions button{min-width:135px}
+
+.event-modal .event-icon{width:58px;height:58px;border-radius:19px;margin:0 auto 8px;display:grid;place-items:center;background:#ffe5ec;color:var(--rose);font-size:22px}
+.event-modal h2{font-size:33px}.event-modal{min-height:300px}.event-copy{font-size:11px;line-height:1.7;color:#6e5b61;margin:8px auto;max-width:360px}
+.reward{font-size:10px;font-weight:800;color:#a86d3e;margin-top:8px}
+
+.start-modal .hero-heart{font-size:45px;color:var(--rose);margin-bottom:5px}.start-modal h2{font-size:42px}
+.input-grid{display:grid;gap:9px;margin:17px 0;text-align:left}.input-grid label{font-size:9px;text-transform:uppercase;letter-spacing:1px;font-weight:800;color:#8e727a}.input-grid input{
+    width:100%;padding:12px 13px;border:1px solid #ead6d9;border-radius:12px;outline:none;font:inherit;font-size:11px;background:#fff
+}.input-grid input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(217,71,112,.09)}
+.input-grid select{
+    width:100%;padding:12px 13px;border:1px solid #ead6d9;border-radius:12px;outline:none;font:inherit;font-size:11px;background:#fff;color:var(--ink);cursor:pointer
+}
+.profile-preview{display:none;width:48px;height:48px;object-fit:cover;border-radius:50%;margin:0 auto 8px;border:2px solid var(--rose);box-shadow:0 6px 14px rgba(141,41,71,.18)}
+
+.toast{
+    position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#251016;color:#fff;padding:11px 16px;border-radius:999px;
+    font-size:9px;box-shadow:0 15px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:200
+}.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 3px #fff,0 0 18px rgba(217,71,112,.5)}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(6deg) translate(3px,-2px)}75%{transform:rotate(-6deg) translate(-3px,2px)}}
+
+/* ===== PREMIUM COVER SCREEN ===== */
+.cover-screen{
+    position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;background:
+      radial-gradient(circle at 50% 38%,rgba(217,71,112,.20),transparent 26%),
+      radial-gradient(circle at 15% 85%,rgba(201,154,88,.11),transparent 26%),
+      linear-gradient(135deg,#0b0407 0%,#1c080f 52%,#090305 100%);
+    color:#fff;transition:opacity .75s ease,visibility .75s ease,transform .75s ease;
+}
+.cover-screen.hide{opacity:0;visibility:hidden;transform:scale(1.035);pointer-events:none}
+.cover-screen + .app + #coverRulesOverlay{z-index:600}
+.cover-screen + .app + #coverRulesOverlay .modal{max-height:calc(100vh - 40px);overflow-y:auto}
+.guide-section{margin-top:18px;padding-top:16px;border-top:1px solid #ecd8db}
+.cover-glow{position:absolute;border-radius:50%;filter:blur(1px);pointer-events:none}
+.glow-one{width:420px;height:420px;border:1px solid rgba(217,71,112,.12);box-shadow:0 0 100px rgba(217,71,112,.08)}
+.glow-two{width:650px;height:650px;border:1px solid rgba(201,154,88,.08)}
+.cover-content{position:relative;z-index:2;width:min(650px,92vw);text-align:center;padding:30px}
+.cover-symbol{
+    width:66px;height:66px;border:1px solid rgba(255,255,255,.2);border-radius:22px;
+    margin:0 auto 20px;display:grid;place-items:center;color:#f48aa6;
+    background:rgba(255,255,255,.055);box-shadow:0 0 40px rgba(217,71,112,.14);
+    animation:coverFloat 3.2s ease-in-out infinite;
+}
+.cover-kicker{font-size:9px;letter-spacing:4px;font-weight:800;color:#d8a6b4}
+.cover-content h1{
+    margin-top:11px;font:600 clamp(66px,10vw,112px)/.72 'Cormorant Garamond',serif;
+    letter-spacing:-3px;text-transform:none;
+}
+.cover-content h1 span{font-style:italic;color:#f29ab2}
+.cover-line{width:55px;height:1px;background:linear-gradient(90deg,transparent,#c99a58,transparent);margin:25px auto 15px}
+.cover-subtitle{font:600 18px 'Cormorant Garamond',serif;color:#f8e9e6}
+.cover-quote{font-size:11px;line-height:1.8;color:#c6aeb5;margin:15px auto 27px}
+.cover-actions{width:min(460px,100%);margin:0 auto;display:flex;align-items:center;gap:9px}
+.cover-primary,.cover-secondary{
+    flex:1;min-width:0;border-radius:15px;padding:14px 12px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:12px;transition:.25s;
+}
+.cover-primary{
+    border:1px solid rgba(255,255,255,.12);color:#fff;
+    background:linear-gradient(135deg,#df5478,#842741);box-shadow:0 14px 32px rgba(217,71,112,.23);
+    font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;
+}
+.cover-primary i{font-size:10px;transition:.25s}
+.cover-primary:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(217,71,112,.32)}
+.cover-primary:hover i{transform:translateX(4px)}
+.cover-secondary{
+    border:1px solid rgba(255,255,255,.16);color:#e8d8dc;background:rgba(255,255,255,.045);
+    font-size:10px;font-weight:700;
+}
+.cover-secondary:hover{background:rgba(255,255,255,.09);transform:translateY(-2px)}
+.cover-note{margin-top:25px;font-size:8px;color:#8f737c;letter-spacing:1px}
+.cover-note i{color:#d94770;margin-right:5px}
+#gameApp{opacity:1;transition:opacity .55s ease}
+#gameApp.covered{opacity:0;pointer-events:none}
+@keyframes coverFloat{50%{transform:translateY(-7px);box-shadow:0 0 55px rgba(217,71,112,.22)}}
+
+@media(max-width:1050px){.game-grid{grid-template-columns:220px minmax(430px,1fr);}.right-panel{grid-column:1/-1}.right-actions{grid-template-columns:1fr 1fr}.challenge-card{min-height:170px}}
+
+@media(min-width:1051px) and (max-height:900px){
+    body{padding:8px}
+    .app{height:calc(100dvh - 16px);overflow:hidden}
+    .topbar{min-height:64px;padding:11px 18px}
+    .game-grid{
+        height:calc(100% - 64px);
+        min-height:0;
+        grid-template-columns:270px minmax(0,1fr);
+        gap:12px;
+        padding:12px;
+        overflow:hidden
+    }
+    .panel{min-height:0;padding:13px;overflow-x:hidden;overflow-y:auto}
+    .board-area{min-height:0;overflow:hidden}
+    .board-head{width:min(100%,calc(100dvh - 100px));margin:0 4px 7px}
+    .board-head h2{font-size:25px}
+    .board-shell{width:min(100%,calc(100dvh - 100px));padding:6px;border-radius:20px}
+    .move-controls{width:min(100%,calc(100dvh - 100px));margin-top:8px;padding:9px}
+    .primary{padding:10px 13px}
+    .players{gap:7px}
+    .player{padding:9px;gap:8px}
+    .avatar{width:40px;height:40px}
+    .player h3{font-size:11px}
+    .player-points strong{font-size:14px}
+    .left-turn-controls{margin-top:12px;padding-top:12px}
+    .cell{font-size:8px;padding:3px}
+    .entity{font-size:15px}
+    .pion{width:14px;height:20px}
+}
+
+@media(max-width:760px){
+    body{padding:0}.app{border-radius:0;min-height:100vh}.topbar{padding:14px 16px}.brand h1{font-size:24px}
+    .game-grid{display:flex;flex-direction:column;padding:10px}.board-area{order:1}.left-panel{order:2}.right-panel{order:3}
+    .board-head{margin-top:4px}.board-head h2{font-size:27px}.turn-banner{font-size:8px}
+    .board-shell{padding:5px;border-radius:18px}.board{border-radius:14px}.cell{font-size:7px;padding:3px}.cell.special-love:after,.cell.special-talk:after,.cell.special-challenge:after,.cell.special-grow:after{width:18px;height:18px;font-size:10px;right:3px;bottom:3px}.cell.special-talk:after{font-size:12px}.entity-layer{inset:5px}.entity{font-size:13px}
+    .pion{width:13px;height:19px}.move-controls{padding:10px}.primary{padding:11px 12px}
+    .panel{padding:15px}.players{grid-template-columns:1fr 1fr}.player{padding:9px}.avatar{width:38px;height:38px}.player h3{font-size:10px}.turn-chip{display:none!important}
+    .stats{grid-template-columns:repeat(3,1fr)}.right-actions{grid-template-columns:1fr}
+}
+
+/* ===== V7 PREMIUM CHALLENGE REVEAL ===== */
+.reveal-overlay{z-index:300;background:rgba(8,8,12,.80);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.reveal-card{position:relative;width:min(440px,92vw);min-height:660px;padding:28px 24px 22px;border:1px solid rgba(255,255,255,.14);border-radius:30px;background:linear-gradient(145deg,rgba(30,24,29,.98),rgba(10,9,13,.99));box-shadow:0 35px 110px rgba(0,0,0,.65),inset 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:revealIn .42s cubic-bezier(.2,.8,.2,1)}
+.reveal-card:before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 25%,rgba(255,255,255,.045) 48%,transparent 65%);transform:translateX(-100%);animation:cardSheen 1.8s .35s ease-out forwards;pointer-events:none}
+.reveal-topline{position:absolute;top:24px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;color:rgba(255,255,255,.58);font-size:9px;font-weight:800;letter-spacing:.17em}
+.reveal-topline i{margin-right:7px}.reveal-number{width:30px;height:30px;border:1px solid rgba(255,255,255,.12);border-radius:50%;display:grid;place-items:center;font-size:9px;color:rgba(255,255,255,.42)}
+.deck-card-wrap{width:245px;height:360px;perspective:1200px;margin-top:28px;filter:drop-shadow(0 24px 25px rgba(0,0,0,.45))}
+.deck-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.78,.2,1)}
+.deck-card.is-open{transform:rotateY(180deg)}
+.deck-card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;overflow:hidden}
+.deck-back{background:linear-gradient(145deg,#211d25,#0e0e13);border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 8px rgba(255,255,255,.025),inset 0 0 45px rgba(255,255,255,.035)}
+.deck-back:before{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.08);border-radius:17px}
+.deck-back-mark{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.045);font-size:22px;color:#fff;box-shadow:0 0 40px rgba(255,255,255,.08)}
+.deck-back-title{margin-top:20px;text-align:center;font-family:Georgia,serif;font-size:29px;line-height:.95;letter-spacing:.08em;color:#fff}
+.deck-back-sub{margin-top:16px;font-size:8px;letter-spacing:.25em;color:rgba(255,255,255,.45)}.deck-back-line{width:45px;height:1px;background:rgba(255,255,255,.25);margin:18px 0 12px}.deck-back-small{font-size:9px;color:rgba(255,255,255,.36);letter-spacing:.04em}
+.deck-front{transform:rotateY(180deg);background:linear-gradient(150deg,#f8f6f1,#e8e1d8);color:#17151a;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(255,255,255,.5)}
+.deck-front:after{content:"";position:absolute;inset:12px;border:1px solid rgba(0,0,0,.1);border-radius:16px}
+.deck-front-kicker{font-size:9px;letter-spacing:.22em;font-weight:900;color:#77716a;z-index:1}.deck-front-icon{margin:22px 0 14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#19171c;color:#fff;font-size:19px;z-index:1;box-shadow:0 12px 28px rgba(0,0,0,.16)}.deck-front-title{font-family:Georgia,serif;font-size:27px;line-height:1.02;z-index:1;max-width:195px}.deck-front-challenge{margin-top:15px;font-size:10px;line-height:1.65;color:#5f5954;max-width:195px;z-index:1;font-weight:500}.reveal-overlay.is-revealed .deck-front-challenge{font-size:10.5px;color:#3f3935}.reveal-overlay:not(.is-revealed) .deck-front-challenge{visibility:hidden}
+.reveal-copy{text-align:center;margin:23px 0 16px;transition:all .35s ease}.reveal-copy h2{margin:0;font-family:Georgia,serif;font-size:25px;line-height:1.05;color:#fff}.reveal-copy p{margin:9px auto 0;max-width:320px;color:rgba(255,255,255,.48);font-size:11px;line-height:1.55}
+.reveal-btn{min-width:205px;height:48px;border-radius:15px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:.2s;cursor:pointer}.reveal-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}.reveal-btn:active{transform:translateY(0) scale(.98)}
+.reveal-hint{margin-top:12px;color:rgba(255,255,255,.25);font-size:8px;letter-spacing:.04em}.reveal-hint i{margin-right:5px}.reveal-overlay.is-revealed .reveal-copy h2{font-size:22px}.reveal-overlay.is-revealed .reveal-copy p{color:rgba(255,255,255,.58)}.reveal-overlay.is-revealed .reveal-btn{background:#fff;color:#151319;border-color:#fff}
+.orbit-one,.orbit-two{position:absolute;border:1px solid rgba(255,255,255,.06);border-radius:50%;pointer-events:none}.orbit-one{width:390px;height:390px;animation:orbitSpin 20s linear infinite}.orbit-two{width:500px;height:500px;opacity:.5;animation:orbitSpin 28s linear infinite reverse}
+@keyframes revealIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}@keyframes cardSheen{to{transform:translateX(100%)}}@keyframes orbitSpin{to{transform:rotate(360deg)}}
+@media(max-width:520px){.reveal-card{min-height:620px;padding-left:18px;padding-right:18px}.deck-card-wrap{width:215px;height:316px}.deck-front-title{font-size:25px}.deck-front-challenge{font-size:9.5px;max-width:175px}.reveal-copy h2{font-size:22px}}
+
+
+/* ===== V8 TURN VISIBILITY ===== */
+.turn-banner{
+    position:relative;min-width:150px;text-align:center;
+    background:linear-gradient(135deg,#8d2947,#d94770)!important;
+    color:#fff!important;border-color:transparent!important;
+    box-shadow:0 9px 22px rgba(141,41,71,.25);
+    animation:turnGlow 1.8s ease-in-out infinite
+}
+.turn-banner:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:7px;vertical-align:1px;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+.player.active{
+    border-color:var(--rose)!important;
+    background:linear-gradient(135deg,#fff,#fff0f3)!important;
+    box-shadow:0 10px 28px rgba(217,71,112,.20),inset 0 0 0 1px rgba(217,71,112,.08)!important;
+}
+.player.active .turn-chip{
+    display:block;
+    background:var(--rose);color:#fff;padding:4px 7px;border-radius:999px;
+}
+.turn-handoff{
+    text-align:center;font-size:9px;color:#9b707b;margin-top:8px;letter-spacing:.2px
+}
+@keyframes turnGlow{50%{box-shadow:0 12px 28px rgba(217,71,112,.38)}}
+
+
+.turn-modal{max-width:420px}.turn-modal .hero-heart{font-size:42px;color:var(--rose);margin-bottom:4px}
+.turn-modal h2{font-size:40px}.turn-modal .primary{min-width:210px}
+
+</style>
+<link rel="stylesheet" href="asset/lovalove-premium.css">
+<script src="asset/lovalove-fx.js" defer></script>
+</head>
+<body data-ll-game="ulartangga" data-ll-family="editorial">
+<!-- PREMIUM GAME COVER -->
+<div class="cover-screen" id="coverScreen">
+    <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+    <div class="cover-glow glow-one"></div>
+    <div class="cover-glow glow-two"></div>
+    <div class="cover-content ll-unified-splash">
+        <div class="ll-splash-art">
+            <img src="asset/ulartangga.png" alt="Ular Tangga Love Couple Game">
+        </div>
+        <div class="cover-symbol"><i class="fa-solid fa-heart"></i></div>
+        <div class="cover-kicker">A COUPLE GAME FOR TWO</div>
+        <h1>Ular Tangga<br><span>Love</span></h1>
+        <div class="cover-line"></div>
+        <p class="cover-subtitle">Game Ular Tangga untuk Dua Hati</p>
+        <p class="cover-quote">“Bukan tentang siapa yang menang lebih dulu.<br>Ini tentang setiap langkah yang kalian lewati bersama.”</p>
+        <div class="cover-actions">
+            <button class="cover-primary" id="coverStartBtn">
+                <span>MAIN SEKARANG</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button class="cover-secondary" id="coverRulesBtn">
+                <i class="fa-regular fa-circle-question"></i>
+                <span>Cara Bermain</span>
+            </button>
+        </div>
+        <div class="cover-note"><i class="fa-solid fa-heart"></i> Made for two people, one story.</div>
+    </div>
+</div>
+
+<div class="app" id="gameApp">
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-mark"><i class="fa-solid fa-heart"></i></div>
+        <div><h1>Ular Tangga Love</h1><p>Couple Snakes & Ladders</p></div>
+    </div>
+    <div class="ll-ut-top-meta">
+        <div class="progress ll-ut-top-progress">
+            <div class="progress-top"><span>Journey Progress</span><span id="progressText">1%</span></div>
+            <div class="progress-bar"><i id="progressBar"></i></div>
+        </div>
+        <div class="stats ll-ut-top-stats">
+            <div class="stat"><span>Challenges</span><strong id="doneCount">0</strong></div>
+            <div class="stat"><span>Turn</span><strong id="turnNumber">1</strong></div>
+        </div>
+    </div>
+    <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" title="Sound"><i class="fa-solid fa-volume-high"></i></button>
+        <button class="icon-btn" id="saveBtn" title="Simpan"><i class="fa-solid fa-floppy-disk"></i></button>
+        <button class="icon-btn" id="helpBtn" title="Cara bermain"><i class="fa-regular fa-circle-question"></i></button>
+        <button class="icon-btn" id="resetBtn" title="Reset"><i class="fa-solid fa-rotate-left"></i></button>
+    </div>
+</header>
+
+<main class="game-grid">
+    <aside class="panel">
+        <div class="players">
+            <div class="player active" id="p1Card">
+                <div class="ll-ut-player-top">
+                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                    <div><h3 id="p1Name">Kamu</h3><small>Posisi <b id="posP1">1</b></small></div>
+                    <div class="player-points"><span>Points</span><strong id="lpP1">0</strong></div>
+                    <span class="turn-chip">Turn</span>
+                </div>
+                <button class="primary ll-ut-step-btn" id="stepBtnP1" type="button" onclick="if(state.turn===0) manualStep()" disabled><i class="fa-solid fa-forward-step"></i>&nbsp; MAJU 1</button>
+            </div>
+
+            <div class="ll-deal-card ll-deal-mini ll-ut-saved-card" id="utSavedCard" data-card-theme="love" role="button" tabindex="0" title="Klik untuk membuka kartu tersimpan">
+                <div class="ll-deal-inner">
+                    <span class="ll-deal-corner tl"><i class="fa-solid fa-heart"></i></span>
+                    <span class="ll-deal-corner br"><i class="fa-solid fa-heart"></i></span>
+                    <div class="ll-deal-circle">
+                        <span class="ll-deal-circle-icon" id="utSavedIcon"><i class="fa-solid fa-heart"></i></span>
+                        <span class="ll-deal-circle-title" id="utSavedTitle">ULAR TANGGA</span>
+                    </div>
+                    <p class="ll-ut-saved-text" id="utSavedText">Belum ada tantangan tersimpan</p>
+                    <span class="ll-ut-saved-badge" id="utSavedBadge">KLIK UNTUK SELESAIKAN</span>
+                </div>
+            </div>
+
+            <button class="primary ll-ut-mid-roll" id="rollBtn" type="button"><i class="fa-solid fa-dice"></i>&nbsp; LEMPAR DADU</button>
+
+            <div class="player" id="p2Card">
+                <div class="ll-ut-player-top">
+                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                    <div><h3 id="p2Name">Pasangan</h3><small>Posisi <b id="posP2">1</b></small></div>
+                    <div class="player-points"><span>Points</span><strong id="lpP2">0</strong></div>
+                    <span class="turn-chip">Turn</span>
+                </div>
+                <button class="primary ll-ut-step-btn" id="stepBtnP2" type="button" onclick="if(state.turn===1) manualStep()" disabled><i class="fa-solid fa-forward-step"></i>&nbsp; MAJU 1</button>
+            </div>
+        </div>
+
+        <div class="left-turn-controls ll-ut-hidden-controls">
+            <div class="board-head">
+                <div class="turn-player-card">
+                    <span class="turn-player-avatar" id="turnPlayerAvatar"><i class="fa-solid fa-user"></i></span>
+                    <span id="turnPlayerName">Kamu</span>
+                    <span class="turn-player-position">Posisi <b id="turnPlayerPosition">1</b></span>
+                </div>
+                <div class="turn-banner" id="turnBanner">Kamu · Your Turn</div>
+            </div>
+            <div class="move-controls">
+                <button class="primary" id="stepBtn" disabled aria-hidden="true" tabindex="-1"><i class="fa-solid fa-forward-step"></i>&nbsp; MAJU 1</button>
+            </div>
+        </div>
+
+    </aside>
+
+    <section class="board-area">
+        <div class="board-shell">
+            <div class="board" id="board"></div>
+            <div class="entity-layer" id="entityLayer"></div>
+        </div>
+    </section>
+
+</main>
+</div>
+
+
+<!-- COVER HOW TO PLAY -->
+<div class="overlay" id="coverRulesOverlay">
+    <div class="modal" style="text-align:left">
+        <div class="modal-kicker" style="text-align:center">How it works</div>
+        <h2 style="text-align:center">Cara Bermain</h2>
+        <div class="event-copy ll-ut-rules-layout">
+            <div class="ll-ut-steps">
+                <div class="ll-ut-step"><b>01 · Mulai</b><p>Pilih profil kalian sebelum masuk ke papan permainan.</p></div>
+                <div class="ll-ut-step"><b>02 · Lempar Dadu</b><p>Saat giliranmu, tekan <b>LEMPAR DADU</b> di tengah antara kartu pemain.</p></div>
+                <div class="ll-ut-step"><b>03 · Gerakkan Pion Manual</b><p>Tekan <b>MAJU 1</b> di kartu pemainmu satu kali untuk setiap langkah.</p></div>
+                <div class="ll-ut-step"><b>04 · Temukan Momen</b><p>Ikuti momen Love, Talk, Challenge, dan Grow di petak spesial untuk kumpulkan Love Points.</p></div>
+                <div class="ll-ut-step"><b>05 · Ular &amp; Tangga</b><p>Jika mendarat di ular atau tangga, tekan tombol pada popup untuk turun atau naik.</p></div>
+                <div class="ll-ut-step"><b>06 · Selesaikan Perjalanan</b><p>Pemain pertama yang mencapai petak <b>100</b> menyelesaikan perjalanan bersama.</p></div>
+            </div>
+            <div class="guide-section">
+                <div class="panel-title">Tile Guide</div>
+                <div class="legend">
+                    <div class="legend-item"><i class="dot love"></i> Love — +10 points</div>
+                    <div class="legend-item"><i class="dot talk"></i> Talk — pertanyaan</div>
+                    <div class="legend-item"><i class="dot challenge"></i> Challenge — aksi</div>
+                    <div class="legend-item"><i class="dot grow"></i> Grow — refleksi</div>
+                </div>
+                <div class="path-guide">
+                    <div class="panel-title">Journey Path</div>
+                    <div class="legend">
+                        <div class="legend-item"><span class="path-symbol ladder-symbol"><i class="fa-solid fa-stairs"></i></span> Tangga — naik</div>
+                        <div class="legend-item"><span class="path-symbol snake-symbol"><i class="fa-solid fa-staff-snake"></i></span> Ular — turun</div>
+                    </div>
+                </div>
+                <p class="tip"><b>32 Couple Moments</b> tersebar dekat di sepanjang 100 petak. Setelah dadu keluar, <b>pemain sendiri yang menggerakkan pion</b>.</p>
+            </div>
+        </div>
+        <button class="primary" id="closeCoverRulesBtn" style="width:100%">SIAP BERMAIN</button>
+    </div>
+</div>
+
+<!-- START -->
+<div class="overlay" id="startOverlay">
+    <div class="modal start-modal">
+        <div class="hero-heart"><i class="fa-solid fa-heart"></i></div>
+        <div class="modal-kicker">A game for two</div>
+        <h2>Our Journey</h2>
+        <div class="modal-sub">Bukan tentang siapa yang menang lebih dulu.<br>Ini tentang cerita yang kalian buat di setiap langkah.</div>
+        <div class="input-grid">
+            <div>
+                <img id="profilePreview1" class="profile-preview" alt="Foto Player 1">
+                <label>Pilih profil pemain 1</label>
+                <select id="name1Select" aria-label="Pilih profil pemain 1"></select>
+            </div>
+            <div>
+                <img id="profilePreview2" class="profile-preview" alt="Foto Player 2">
+                <label>Pilih profil pemain 2</label>
+                <select id="name2Select" aria-label="Pilih profil pemain 2"></select>
+            </div>
+        </div>
+        <button class="primary" id="startBtn" style="width:100%"><i class="fa-solid fa-heart"></i>&nbsp; MULAI PERJALANAN</button>
+    </div>
+</div>
+
+<!-- DICE -->
+<div class="overlay" id="diceOverlay">
+    <div class="modal">
+        <div class="modal-kicker" id="dicePlayerLabel">YOUR TURN</div>
+        <h2>Roll the Dice</h2>
+        <div class="modal-sub">Hasil dadu menentukan berapa langkah yang boleh kamu jalankan.</div>
+        <div class="dice-stage">
+            <div class="dice" id="dice">
+                <div class="die-face" id="dieFace"></div>
+            </div>
+        </div>
+        <div class="result-text" id="diceResult">Mengocok keberuntungan...</div>
+        <div class="modal-actions">
+            <button class="secondary" id="cancelDiceBtn">Tutup</button>
+            <button class="primary" id="acceptDiceBtn" disabled>GUNAKAN HASIL</button>
+        </div>
+    </div>
+</div>
+
+<!-- PREMIUM CHALLENGE REVEAL -->
+<div class="overlay reveal-overlay" id="challengeRevealOverlay">
+  <div class="reveal-card">
+    <div class="reveal-topline">
+      <span><i class="fa-solid fa-sparkles"></i> CHALLENGE FOUND</span>
+      <span class="reveal-number" id="revealNumber">01</span>
+    </div>
+    <div class="reveal-orbit orbit-one"></div>
+    <div class="reveal-orbit orbit-two"></div>
+    <div class="deck-card-wrap">
+      <div class="deck-card" id="deckCard">
+        <div class="deck-card-face deck-back">
+          <div class="deck-back-mark"><i class="fa-solid fa-heart"></i></div>
+          <div class="deck-back-title">OUR<br>JOURNEY</div>
+          <div class="deck-back-sub">COUPLE CHALLENGE</div>
+          <div class="deck-back-line"></div>
+          <div class="deck-back-small">A little moment for two.</div>
+        </div>
+        <div class="deck-card-face deck-front">
+          <div class="deck-front-kicker" id="revealFrontType">YOUR CHALLENGE</div>
+          <div class="deck-front-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div class="deck-front-title" id="revealFrontTitle">A Moment<br>for Two</div>
+          <div class="deck-front-sub" id="revealFrontText">Kartu ini menyimpan satu momen khusus untuk kalian.</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal-copy" id="revealCopy">
+      <h2>A little challenge<br>is waiting for you.</h2>
+      <p>Ambil kartunya. Lihat apa yang sudah disiapkan untuk kalian.</p>
+    </div>
+    <div class="ll-ut-reveal-actions">
+      <button class="btn reveal-btn" id="revealBtn"><i class="fa-solid fa-hand-pointer"></i> BUKA KARTU</button>
+      <button class="secondary ll-later-btn ll-ut-reveal-later" id="revealLaterBtn" type="button" style="display:none"><i class="fa-regular fa-clock"></i> Nanti</button>
+    </div>
+    <div class="reveal-hint"><i class="fa-solid fa-lock"></i> Kartu hanya terbuka saat kamu memilihnya.</div>
+  </div>
+</div>
+
+<!-- EVENT -->
+<div class="overlay" id="eventOverlay">
+    <div class="modal event-modal">
+        <div class="event-icon" id="eventIcon"><i class="fa-solid fa-heart"></i></div>
+        <div class="modal-kicker" id="eventType">LOVE MOMENT</div>
+        <h2 id="eventTitle">A Little Moment</h2>
+        <div class="event-copy" id="eventText"></div>
+        <div class="reward" id="eventReward"></div>
+        <div class="modal-actions ll-ut-event-actions">
+            <button class="primary" id="eventDoneBtn">SELESAI & LANJUT</button>
+            <button class="secondary ll-later-btn" id="eventLaterBtn" type="button"><i class="fa-regular fa-clock"></i>&nbsp; Nanti</button>
+        </div>
+    </div>
+</div>
+
+<!-- WIN -->
+<div class="overlay" id="winOverlay">
+    <div class="modal">
+        <div class="hero-heart"><i class="fa-solid fa-heart"></i></div>
+        <div class="modal-kicker">You made it</div>
+        <h2 id="winTitle">Journey Complete</h2>
+        <div class="modal-sub" id="winText"></div>
+        <div class="stats" style="margin-top:18px">
+            <div class="stat"><span>Love Points</span><strong id="winPoints">0</strong></div>
+            <div class="stat"><span>Challenges</span><strong id="winChallenges">0</strong></div>
+        </div>
+        <div class="modal-actions">
+            <button class="secondary" id="closeWinBtn">Tutup</button>
+            <button class="primary" id="playAgainBtn">MAIN LAGI</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="overlay" id="turnOverlay">
+  <div class="modal turn-modal">
+    <div class="hero-heart"><i class="fa-solid fa-heart"></i></div>
+    <div class="modal-kicker">TURN COMPLETE</div>
+    <h2 id="nextTurnTitle">Giliran Pasangan</h2>
+    <div class="modal-sub" id="nextTurnText">Sekarang waktunya kamu melanjutkan perjalanan.</div>
+    <div class="modal-actions">
+      <button class="primary" id="nextTurnBtn">MULAI GILIRAN <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TOTAL=100, KEY='ourJourneyCoupleV2';
+const ladders={4:25,13:46,33:65,50:70,62:81,74:95,7:26,18:45,38:66,41:61,69:90,77:96};
+const snakes={27:5,43:18,54:31,66:45,89:53,98:77,24:6,48:15,65:46,57:40,82:58,93:74};
+
+const deck=[
+ {type:'LOVE',icon:'fa-heart',title:'Say Something Sweet',text:'Sebutkan 3 hal kecil dari pasanganmu yang paling kamu syukuri hari ini.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'One More Reason',text:'Katakan satu alasan sederhana kenapa kamu masih memilih pasanganmu sampai hari ini.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'Look Back',text:'Sebutkan satu momen sederhana bersama pasangan yang masih sering membuatmu tersenyum.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'Three Words',text:'Deskripsikan pasanganmu hanya dengan tiga kata. Lalu jelaskan alasannya.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'Thank You',text:'Ucapkan terima kasih untuk satu hal yang mungkin selama ini jarang kamu ungkapkan.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'My Favorite You',text:'Sebutkan satu sisi dari pasanganmu yang paling kamu suka, bahkan kalau menurutnya itu biasa saja.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'Tiny Memory',text:'Ceritakan satu kenangan kecil yang mungkin terlihat sepele, tapi ternyata sangat berarti buatmu.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'Choose Us',text:'Sebutkan satu alasan mengapa perjalanan bersama terasa lebih indah daripada berjalan sendiri.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'Admire You',text:'Sebutkan satu sifat pasangan yang kamu kagumi dan ingin kamu pelajari.',pts:10},
+ {type:'LOVE',icon:'fa-heart',title:'Right Here',text:'Tatap pasanganmu beberapa detik, lalu katakan satu kalimat yang ingin dia ingat malam ini.',pts:15},
+
+ {type:'TALK',icon:'fa-comments',title:'A Little Deeper',text:'Apa satu hal yang ingin kamu bangun bersama pasangan dalam satu tahun ke depan?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'Be Honest',text:'Apa satu kebiasaan kecil pasangan yang sebenarnya membuatmu merasa disayang?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'What Do You Need?',text:'Apa bentuk perhatian yang paling ingin kamu terima ketika sedang lelah?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'Safe Place',text:'Apa yang membuatmu merasa paling aman ketika sedang bersama pasangan?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'The Little Things',text:'Hal kecil apa dari pasangan yang diam-diam paling kamu rindukan ketika berjauhan?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'Listen First',text:'Apa satu hal yang ingin lebih sering kamu ceritakan kepada pasangan tanpa takut dihakimi?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'When I Am Tired',text:'Ketika kamu sedang sangat lelah, apa yang paling kamu harapkan pasangan lakukan?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'Our Best Habit',text:'Menurutmu, kebiasaan apa yang paling membantu hubungan kalian tetap hangat?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'One Question',text:'Kalau boleh bertanya satu hal tentang masa depan kita, apa yang ingin kamu tanyakan?',pts:15},
+ {type:'TALK',icon:'fa-comments',title:'Say It Clearly',text:'Ada sesuatu yang akhir-akhir ini ingin kamu sampaikan kepada pasangan tetapi belum sempat? Ceritakan.',pts:20},
+
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Gombalan Dadakan',text:'Buat satu gombalan baru untuk pasangan. Tidak boleh mengambil dari internet.',pts:15},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Voice Note',text:'Kirim voice note singkat berisi ucapan sayang paling tulus yang bisa kamu buat sekarang.',pts:20},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Memory Test',text:'Ceritakan kembali momen pertama yang membuatmu sadar bahwa pasangan ini spesial.',pts:20},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Make Them Smile',text:'Kirim satu pesan random yang kemungkinan besar akan membuat pasanganmu tersenyum.',pts:15},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Tiny Dare',text:'Tirukan gaya bicara pasangan selama 15 detik. Jangan terlalu serius!',pts:15},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Compliment Battle',text:'Bergantian memberi pujian. Siapa yang kehabisan pujian duluan, kalah.',pts:20},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Emoji Without Emoji',text:'Jelaskan perasaanmu kepada pasangan hanya dengan ekspresi wajah dan gerakan tangan.',pts:15},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Mini Date',text:'Rencanakan mini date sederhana yang bisa kalian lakukan dalam waktu dekat dengan budget kecil.',pts:20},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Recreate a Moment',text:'Pilih satu pose atau gaya dari kenangan kalian lalu tirukan bersama sekarang.',pts:20},
+ {type:'CHALLENGE',icon:'fa-wand-magic-sparkles',title:'Surprise Sentence',text:'Buat satu kalimat kejutan untuk pasangan dimulai dengan: “Kalau aku boleh mengulang satu hari bersama kamu...”',pts:20},
+
+ {type:'GROW',icon:'fa-seedling',title:'Grow Together',text:'Sebutkan satu hal yang ingin kalian perbaiki bersama tanpa saling menyalahkan.',pts:20},
+ {type:'GROW',icon:'fa-seedling',title:'Future Us',text:'Sebutkan satu impian kecil yang ingin kalian wujudkan berdua.',pts:15},
+ {type:'GROW',icon:'fa-seedling',title:'Our Promise',text:'Buat satu janji sederhana yang realistis untuk menjaga hubungan kalian.',pts:20},
+ {type:'GROW',icon:'fa-seedling',title:'Team Us',text:'Kalau hubungan kalian adalah sebuah tim, apa satu hal yang ingin kalian lakukan lebih baik?',pts:20},
+ {type:'GROW',icon:'fa-seedling',title:'Better Together',text:'Sebutkan satu kebiasaan yang bisa kalian mulai minggu ini agar hubungan terasa lebih sehat.',pts:20},
+ {type:'GROW',icon:'fa-seedling',title:'Dream Map',text:'Pilih satu impian bersama dan sebutkan langkah paling kecil yang bisa dilakukan untuk memulainya.',pts:20},
+ {type:'GROW',icon:'fa-seedling',title:'Hard Days',text:'Apa cara terbaik yang bisa kalian sepakati untuk saling menjaga ketika salah satu sedang berada di hari yang buruk?',pts:20},
+ {type:'GROW',icon:'fa-seedling',title:'Keep Choosing',text:'Sebutkan satu tindakan kecil yang bisa menunjukkan bahwa kalian terus memilih satu sama lain.',pts:20},
+ {type:'GROW',icon:'fa-seedling',title:'Our Rule',text:'Buat satu aturan kecil yang menurut kalian bisa membuat hubungan lebih aman dan nyaman.',pts:20},
+ {type:'GROW',icon:'fa-seedling',title:'One Step Forward',text:'Apa satu langkah kecil yang ingin kalian lakukan bersama setelah permainan ini selesai?',pts:20}
+];
+
+let state={
+ name1:'Kamu',name2:'Pasangan',photo1:'',photo2:'',pos:[1,1],points:[0,0],turn:0,turnCount:1,
+ dice:null,stepsLeft:0,waitingCard:false,pendingCard:null,savedCard:null,doneChallenges:0,deck:[...Array(deck.length).keys()],usedCards:[],sound:true,started:false
+};
+
+const $=id=>document.getElementById(id);
+const overlays=['startOverlay','diceOverlay','eventOverlay','winOverlay'];
+function show(id){$(id).classList.add('show');playPopupSound()}
+function hide(id){$(id).classList.remove('show')}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
+
+function cellCoords(n){
+    const r=Math.floor((n-1)/10), c0=(n-1)%10;
+    const c=r%2===0?c0:9-c0;
+    return {row:9-r,col:c};
+}
+function tileType(n){
+    const special={
+  3:'love',6:'talk',9:'challenge',12:'grow',
+  15:'love',18:'challenge',21:'talk',24:'grow',
+  28:'love',31:'talk',34:'challenge',37:'grow',
+  40:'love',43:'challenge',46:'talk',49:'grow',
+  53:'love',56:'talk',60:'challenge',63:'grow',
+  68:'love',71:'talk',76:'challenge',80:'grow',
+  84:'love',87:'challenge',92:'talk',95:'grow'
+};
+    return special[n]||'';
+}
+function buildBoard(){
+    $('board').innerHTML='';
+    for(let row=0;row<10;row++){
+        for(let col=0;col<10;col++){
+            const visualRow=9-row;
+            let n;
+            const actualRow=visualRow;
+            n=actualRow%2===0 ? actualRow*10+col+1 : actualRow*10+(10-col);
+            const cell=document.createElement('div');
+            cell.className='cell '+((row+col)%2===0?'light':'dark');
+            const tt=tileType(n); if(tt) cell.classList.add('special-'+tt);
+            cell.id='cell-'+n;
+            cell.innerHTML='<span>'+n+'</span>';
+            if(tt){
+                const labels={love:'♥',talk:'◌',challenge:'✦',grow:'✿'};
+                const sm=document.createElement('small');sm.textContent=labels[tt];cell.appendChild(sm);
+            }
+            const p=document.createElement('div');p.className='pions';p.id='pions-'+n;cell.appendChild(p);
+            $('board').appendChild(cell);
+        }
+    }
+    drawEntities();render();
+}
+function drawEntities(){
+    $('entityLayer').innerHTML='';
+    const add=(n,cls,icon)=>{
+        const c=cellCoords(n), e=document.createElement('div');
+        e.className='entity '+cls;e.innerHTML='<i class="fa-solid '+icon+'"></i>';
+        e.style.left=((c.col+.5)*10)+'%';e.style.top=((c.row+.5)*10)+'%';$('entityLayer').appendChild(e);
+    };
+    Object.keys(ladders).forEach(n=>add(+n,'ladder','fa-stairs'));
+    Object.keys(snakes).forEach(n=>add(+n,'snake','fa-staff-snake'));
+}
+function render(){
+    $('p1Name').textContent=state.name1;$('p2Name').textContent=state.name2;
+    const avatars=[[$('p1Card').querySelector('.avatar'),state.photo1],[$('p2Card').querySelector('.avatar'),state.photo2]];
+    avatars.forEach(([avatar,photo])=>{
+        if(!avatar||!photo)return;
+        avatar.style.backgroundImage=`url("${photo}")`;
+        avatar.style.backgroundSize='cover';
+        avatar.style.backgroundPosition='center';
+        avatar.innerHTML='';
+    });
+    $('posP1').textContent=state.pos[0];$('posP2').textContent=state.pos[1];
+    $('lpP1').textContent=state.points[0];$('lpP2').textContent=state.points[1];
+    $('doneCount').textContent=state.doneChallenges;$('turnNumber').textContent=state.turnCount;
+    $('p1Card').classList.toggle('active',state.turn===0);$('p2Card').classList.toggle('active',state.turn===1);
+    const name=state.turn===0?state.name1:state.name2;
+    $('turnBanner').textContent='Giliran '+name;
+    const pos=state.pos[state.turn];
+    $('progressText').textContent=pos+'%';$('progressBar').style.width=pos+'%';
+    const activePhoto=state.turn===0?state.photo1:state.photo2;
+    const activeName=state.turn===0?state.name1:state.name2;
+    $('turnPlayerName').textContent=activeName;
+    $('turnPlayerPosition').textContent=state.pos[state.turn];
+    const turnAvatar=$('turnPlayerAvatar');
+    if(activePhoto){turnAvatar.style.backgroundImage=`url("${activePhoto}")`;turnAvatar.innerHTML='';}
+    $('stepBtn').disabled=!(state.stepsLeft>0);
+    if($('stepBtnP1')) $('stepBtnP1').disabled=!(state.stepsLeft>0&&state.turn===0);
+    if($('stepBtnP2')) $('stepBtnP2').disabled=!(state.stepsLeft>0&&state.turn===1);
+    $('rollBtn').disabled=state.stepsLeft>0||state.waitingCard||!!state.savedCard||state.pos[state.turn]===100;
+    document.querySelectorAll('.pion').forEach(x=>x.remove());
+    state.pos.forEach((pos,i)=>{
+        const pc=$('pions-'+pos);if(!pc)return;
+        const p=document.createElement('div');p.className='pion p'+(i+1);pc.appendChild(p);
+    });
+    renderSavedCard();
+    if(state.started) localStorage.setItem(KEY,JSON.stringify(state));
+}
+function getCardTheme(type){
+    const t=String(type||'').toUpperCase();
+    if(t.includes('CHALLENGE')) return 'challenge';
+    if(t.includes('TALK')) return 'talk';
+    if(t.includes('GROW')) return 'grow';
+    return 'love';
+}
+function renderSavedCard(){
+    const cardEl=$('utSavedCard');
+    if(!cardEl)return;
+    const saved=state.savedCard;
+    if(!saved){
+        cardEl.classList.remove('has-saved-card');
+        cardEl.setAttribute('data-card-theme','love');
+        $('utSavedIcon').innerHTML='<i class="fa-solid fa-heart"></i>';
+        $('utSavedTitle').textContent='ULAR TANGGA';
+        $('utSavedText').textContent='Belum ada tantangan tersimpan';
+        return;
+    }
+    cardEl.classList.add('has-saved-card');
+    cardEl.setAttribute('data-card-theme',saved.theme||getCardTheme(saved.type));
+    $('utSavedIcon').innerHTML='<i class="fa-solid '+(saved.icon||'fa-wand-magic-sparkles')+'"></i>';
+    $('utSavedTitle').textContent=saved.title||saved.type||'TANTANGAN';
+    $('utSavedText').textContent=saved.text||'Klik untuk membuka tantangan';
+}
+function openSavedCard(){
+    if(!state.savedCard)return;
+    const s=state.savedCard;
+    pendingEvent={...s,isReview:true};
+    $('eventType').textContent=s.type||'COUPLE CHALLENGE';
+    $('eventTitle').textContent=s.title||'Tantangan Tersimpan';
+    $('eventText').textContent=s.text||'';
+    $('eventReward').textContent=s.reward||('+'+(s.pts||15)+' Love Points');
+    $('eventIcon').innerHTML='<i class="fa-solid '+(s.icon||'fa-heart')+'"></i>';
+    $('eventDoneBtn').textContent='SELESAI TANTANGAN';
+    if($('eventLaterBtn')) $('eventLaterBtn').style.display='inline-flex';
+    show('eventOverlay');
+}
+function pipFace(num){
+    const map={
+      1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]
+    };
+    $('dieFace').innerHTML='';
+    for(let i=0;i<9;i++){const p=document.createElement('i');p.className='pip '+(map[num].includes(i)?'on':'');$('dieFace').appendChild(p)}
+}
+
+const challengeRevealOverlay=$('challengeRevealOverlay');
+const deckCard=$('deckCard');
+const revealBtn=$('revealBtn');
+const revealCopy=$('revealCopy');
+const revealNumber=$('revealNumber');
+const revealFrontType=$('revealFrontType');
+const revealFrontTitle=$('revealFrontTitle');
+const revealFrontText=$('revealFrontText');
+let revealPendingCard=null;
+
+function openChallengeReveal(card){
+  revealPendingCard=card;
+  revealNumber.textContent=String(state.doneChallenges+1).padStart(2,'0');
+  revealFrontType.textContent=card.type+' · COUPLE MOMENT';
+  revealFrontTitle.textContent=card.title;
+  revealFrontText.textContent=card.text;
+  deckCard.classList.remove('is-open');
+  challengeRevealOverlay.classList.remove('is-revealed');
+  revealBtn.innerHTML='<i class="fa-solid fa-lock-open"></i> BUKA KARTU';
+  if($('revealLaterBtn')) $('revealLaterBtn').style.display='none';
+  revealCopy.innerHTML='<h2>Satu tantangan<br>menunggumu.</h2><p>Belum ada isi yang terlihat. Buka kartu untuk menemukan tantangan kalian.</p>';
+  $('revealBtn').disabled=false;
+  show('challengeRevealOverlay');
+}
+
+function revealChallengeCard(){
+  if(!revealPendingCard)return;
+  if(!challengeRevealOverlay.classList.contains('is-revealed')){
+    deckCard.classList.add('is-open');
+    challengeRevealOverlay.classList.add('is-revealed');
+    revealCopy.innerHTML='<h2>Tantangan terbuka.</h2><p>Baca bersama, lakukan tantangannya, lalu tandai selesai atau simpan untuk nanti.</p>';
+    revealBtn.innerHTML='<i class="fa-solid fa-check"></i> SELESAI TANTANGAN';
+    if($('revealLaterBtn')) $('revealLaterBtn').style.display='inline-flex';
+    return;
+  }
+  completeChallengeFromCard();
+}
+
+function saveChallengeForLater(){
+  const c=revealPendingCard;
+  if(!c)return;
+  state.savedCard={
+    kind:'card',
+    type:(c.type||'CHALLENGE')+' · COUPLE MOMENT',
+    title:c.title||'Couple Challenge',
+    text:c.text||'',
+    reward:'+'+(c.pts||15)+' Love Points',
+    pts:c.pts||15,
+    icon:c.icon||'fa-wand-magic-sparkles',
+    theme:getCardTheme(c.type||'CHALLENGE'),
+    playerIndex:state.turn
+  };
+  state.pendingCard=null;
+  state.waitingCard=true;
+  revealPendingCard=null;
+  hide('challengeRevealOverlay');
+  render();
+  toast('Kartu disimpan — klik kartu tantangan di bawah pemain untuk menyelesaikannya dulu.');
+}
+
+function completeChallengeFromCard(){
+  const c=revealPendingCard,i=state.turn;
+  if(!c)return;
+  state.points[i]+=c.pts;
+  state.doneChallenges++;
+  state.pendingCard=null;
+  state.waitingCard=false;
+  revealPendingCard=null;
+  hide('challengeRevealOverlay');
+  render();
+  toast('Challenge selesai · +'+c.pts+' Love Points');
+  setTimeout(()=>finishTurn(),260);
+}
+
+revealBtn.addEventListener('click',revealChallengeCard);
+if($('revealLaterBtn')) $('revealLaterBtn').addEventListener('click',saveChallengeForLater);
+
+let audioContext=null;
+function playTone(frequency,duration,type='sine',volume=.045){
+    if(!state.sound)return;
+    const AudioCtor=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtor)return;
+    audioContext=audioContext||new AudioCtor();
+    if(audioContext.state==='suspended')audioContext.resume();
+    const oscillator=audioContext.createOscillator();
+    const gain=audioContext.createGain();
+    oscillator.type=type;
+    oscillator.frequency.setValueAtTime(frequency,audioContext.currentTime);
+    gain.gain.setValueAtTime(volume,audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+    oscillator.connect(gain);gain.connect(audioContext.destination);
+    oscillator.start();oscillator.stop(audioContext.currentTime+duration);
+}
+function playDiceTick(){playTone(620, .055, 'square', .025)}
+function playDiceResult(){playTone(880, .16, 'sine', .055);setTimeout(()=>playTone(1175,.2,'sine',.04),70)}
+function playStepSound(){playTone(240,.1,'triangle',.06);setTimeout(()=>playTone(360,.1,'triangle',.04),45)}
+function playPopupSound(){playTone(520,.12,'sine',.035);setTimeout(()=>playTone(760,.16,'sine',.025),55)}
+function playStartSound(){playTone(392,.12,'triangle',.045);setTimeout(()=>playTone(587,.22,'triangle',.035),80)}
+function playLandingSound(kind){
+    const tones={love:660,talk:520,grow:430,ladder:740,snake:180};
+    playTone(tones[kind]||560,.18,kind==='snake'?'sawtooth':'sine',.045);
+}
+function playChallengeSound(){playTone(260,.12,'square',.035);setTimeout(()=>playTone(520,.18,'sine',.04),100)}
+function playTurnSound(){playTone(520,.12,'sine',.04);setTimeout(()=>playTone(780,.16,'sine',.03),75)}
+function playInvalidSound(){playTone(150,.12,'square',.035)}
+function playSaveSound(){playTone(660,.1,'sine',.035);setTimeout(()=>playTone(880,.14,'sine',.03),65)}
+function playResetSound(){playTone(330,.12,'triangle',.04);setTimeout(()=>playTone(220,.16,'triangle',.03),70)}
+function playWinSound(){[523,659,784,1047].forEach((tone,index)=>setTimeout(()=>playTone(tone,.22,'sine',.05),index*100))}
+
+function rollDice(){
+    if($('rollBtn').disabled)return;
+    $('dicePlayerLabel').textContent=(state.turn===0?state.name1:state.name2).toUpperCase()+' · YOUR TURN';
+    $('diceResult').innerHTML='Mengocok keberuntungan...';
+    $('acceptDiceBtn').disabled=true;
+    $('dice').classList.add('rolling');show('diceOverlay');
+    let count=0;
+    const timer=setInterval(()=>{
+        pipFace(1+Math.floor(Math.random()*6));count++;
+        playDiceTick();
+        if(count>=12){
+            clearInterval(timer);state.dice=1+Math.floor(Math.random()*6);
+            pipFace(state.dice);$('dice').classList.remove('rolling');
+            playDiceResult();
+            $('diceResult').innerHTML='Kamu mendapat <strong>'+state.dice+'</strong> langkah.';
+            $('acceptDiceBtn').disabled=false;
+        }
+    },85);
+}
+function acceptDice(){
+    state.stepsLeft=state.dice;hide('diceOverlay');render();
+    toast('Dadu: '+state.dice+' · sekarang gerakkan pion manual.');
+}
+function manualStep(){
+    if(state.stepsLeft<=0){playInvalidSound();return;}
+    const i=state.turn, current=state.pos[i];
+    if(current+1>TOTAL){
+        playInvalidSound();
+        state.stepsLeft=0;toast('Butuh angka yang pas untuk mencapai 100.');finishTurn();return;
+    }
+    state.pos[i]=current+1;state.stepsLeft--;
+    playStepSound();
+    render();
+    if(state.stepsLeft===0) landingEvent();
+}
+function landingEvent(){
+    const pos=state.pos[state.turn];
+    if(pos===100){win();return}
+    if(ladders[pos]){
+        playLandingSound('ladder');
+        openEvent('ladder','LOVE LADDER','Naik bersama ✦','Kamu mendarat di bawah tangga. Tekan tombol di bawah untuk memindahkan pionmu dari '+pos+' ke '+ladders[pos]+'.','Naik ke '+ladders[pos],15);
+        return;
+    }
+    if(snakes[pos]){
+        playLandingSound('snake');
+        openEvent('snake','OOPS... SNAKE','A Little Detour','Ada sedikit drama di perjalanan. Tekan tombol untuk memindahkan pionmu dari '+pos+' ke '+snakes[pos]+'.','Turun ke '+snakes[pos],-5);
+        return;
+    }
+    const type=tileType(pos);
+    if(type){
+        if(type==='challenge'){
+            playChallengeSound();
+            if(state.deck.length){
+                const index=Math.floor(Math.random()*state.deck.length);
+                const cardIndex=state.deck.splice(index,1)[0];
+                const card=deck[cardIndex];
+                state.pendingCard=card;
+                state.waitingCard=true;
+                render();
+                openChallengeReveal(card);
+            }else{
+                openEvent('tile','COUPLE CHALLENGE','Deck Complete','Semua kartu challenge sudah kalian buka. Jadikan sisa perjalanan sebagai ruang untuk menikmati cerita kalian.','Journey continues',0);
+            }
+            return;
+        }
+        const labels={love:['LOVE MOMENT','A Little Love'],talk:['TALK TO ME','Let’s Talk'],grow:['GROW TOGETHER','Grow Together']};
+        const l=labels[type];
+        const pts=type==='love'?10:type==='talk'?15:20;
+        playLandingSound(type);
+        openEvent('tile',l[0],l[1],getRandomCardText(type),'+'+pts+' Love Points',pts);
+        return;
+    }
+    finishTurn();
+}
+function getRandomCardText(type){
+    const normalized=type.toUpperCase();
+    const pool=deck.filter(x=>x.type===normalized);
+    const item=pool[Math.floor(Math.random()*pool.length)];
+    return item?item.text:'Nikmati satu momen kecil bersama pasanganmu.';
+}
+let pendingEvent=null;
+function openEvent(kind,type,title,text,reward,pts){
+    const icon=kind==='ladder'?'fa-stairs':kind==='snake'?'fa-staff-snake':type.includes('TALK')?'fa-comments':type.includes('CHALLENGE')?'fa-wand-magic-sparkles':type.includes('GROW')?'fa-seedling':'fa-heart';
+    pendingEvent={kind,type,title,text,reward,pts,icon,theme:getCardTheme(type),playerIndex:state.turn,isReview:false};
+    $('eventType').textContent=type;$('eventTitle').textContent=title;$('eventText').textContent=text;$('eventReward').textContent=reward;
+    $('eventIcon').innerHTML='<i class="fa-solid '+icon+'"></i>';
+    $('eventDoneBtn').textContent='SELESAI & LANJUT';
+    if($('eventLaterBtn')){
+        $('eventLaterBtn').style.display=(kind==='ladder'||kind==='snake')?'none':'inline-flex';
+    }
+    show('eventOverlay');
+}
+function eventLater(){
+    const e=pendingEvent;
+    if(!e)return;
+    if(e.isReview){
+        pendingEvent=null;
+        hide('eventOverlay');
+        return;
+    }
+    state.savedCard={
+        kind:e.kind,
+        type:e.type,
+        title:e.title,
+        text:e.text,
+        reward:e.reward,
+        pts:e.pts,
+        icon:e.icon||'fa-heart',
+        theme:e.theme||getCardTheme(e.type),
+        playerIndex:state.turn
+    };
+    state.waitingCard=true;
+    pendingEvent=null;
+    hide('eventOverlay');
+    render();
+    toast('Kartu disimpan — klik kartu tantangan di bawah pemain untuk menyelesaikannya dulu.');
+}
+function eventDone(){
+    const e=pendingEvent;
+    if(!e)return;
+    if(e.isReview){
+        const targetIdx=typeof e.playerIndex==='number'?e.playerIndex:state.turn;
+        state.points[targetIdx]+=e.pts||0;
+        state.doneChallenges++;
+        state.savedCard=null;
+        state.waitingCard=false;
+        pendingEvent=null;
+        hide('eventOverlay');
+        render();
+        toast('Challenge selesai · +'+(e.pts||0)+' Love Points');
+        if(state.pos[targetIdx]===100){win();return}
+        finishTurn();
+        return;
+    }
+    const i=state.turn,pos=state.pos[i];
+    if(e.kind==='ladder'){state.pos[i]=ladders[pos];state.points[i]+=e.pts}
+    else if(e.kind==='snake'){state.pos[i]=snakes[pos];state.points[i]=Math.max(0,state.points[i]+e.pts)}
+    else{
+        state.points[i]+=e.pts;
+        if(e.kind==='card') state.doneChallenges++;
+    }
+    if(e.kind==='card') state.pendingCard=null;
+    state.waitingCard=false;
+    pendingEvent=null;hide('eventOverlay');render();
+    if(state.pos[i]===100){win();return}
+    finishTurn();
+}
+function finishTurn(){
+    state.stepsLeft=0;state.dice=null;state.waitingCard=false;state.pendingCard=null;
+    state.turn=state.turn===0?1:0;state.turnCount++;
+    render();
+    const nextName=state.turn===0?state.name1:state.name2;
+    $('nextTurnTitle').textContent='Giliran '+nextName;
+    $('nextTurnText').textContent=nextName+', sekarang waktunya kamu melanjutkan perjalanan. Lempar dadu saat sudah siap.';
+    playTurnSound();
+    show('turnOverlay');
+}
+function win(){
+    const i=state.turn;
+    $('winTitle').textContent=(i===0?state.name1:state.name2)+' reached 100';
+    $('winText').textContent='Perjalanan selesai. Tapi yang paling indah bukan siapa yang sampai lebih dulu—melainkan setiap langkah yang kalian lewati bersama.';
+    $('winPoints').textContent=state.points[i];$('winChallenges').textContent=state.doneChallenges;
+    playWinSound();
+    show('winOverlay');confetti({particleCount:180,spread:90,origin:{y:.58}});
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));playSaveSound();toast('Progress tersimpan.')}
+function reset(){
+    if(!confirm('Reset seluruh perjalanan?'))return;
+    playResetSound();
+    localStorage.removeItem(KEY);
+    state={name1:$('p1Name').textContent,name2:$('p2Name').textContent,photo1:state.photo1,photo2:state.photo2,pos:[1,1],points:[0,0],turn:0,turnCount:1,dice:null,stepsLeft:0,waitingCard:false,pendingCard:null,savedCard:null,doneChallenges:0,deck:[...Array(deck.length).keys()],usedCards:[],sound:true,started:true};
+    hide('winOverlay');buildBoard();render();toast('Perjalanan dimulai kembali.');
+}
+function restore(){
+    try{
+        const s=JSON.parse(localStorage.getItem(KEY));
+        if(s&&s.started){
+            state={...state,...s};
+            if(!state.pendingCard&&!state.savedCard) state.waitingCard=false;
+            return true;
+        }
+    }catch(e){}
+    return false;
+}
+
+
+// ===== COVER SCREEN NAVIGATION =====
+$('gameApp').classList.add('covered');
+
+$('coverStartBtn').onclick=()=>{
+    playStartSound();
+    hide('coverRulesOverlay');
+    $('gameApp').classList.remove('covered');
+    $('coverScreen').classList.add('hide');
+    if (state.started && (state.turnCount > 1 || state.pos[0] > 1 || state.pos[1] > 1)) {
+        render();
+    } else {
+        setTimeout(()=>show('startOverlay'),420);
+    }
+};
+
+$('coverRulesBtn').onclick=()=>show('coverRulesOverlay');
+$('closeCoverRulesBtn').onclick=()=>hide('coverRulesOverlay');
+
+$('startBtn').onclick=()=>{
+    playStartSound();
+    const player1=window.LovaProfile?.getPlayer($('name1Select').value)||{name:$('name1Select').selectedOptions[0]?.textContent||'Player 1',photo:''};
+    const player2=window.LovaProfile?.getPlayer($('name2Select').value)||{name:$('name2Select').selectedOptions[0]?.textContent||'Player 2',photo:''};
+    state.name1=player1.name;state.name2=player2.name;state.photo1=player1.photo;state.photo2=player2.photo;state.started=true;hide('startOverlay');buildBoard();render();toast('Selamat datang di Ular Tangga Love ❤️')
+};
+$('rollBtn').onclick=rollDice;$('acceptDiceBtn').onclick=acceptDice;$('cancelDiceBtn').onclick=()=>hide('diceOverlay');
+$('stepBtn').onclick=manualStep;
+$('eventDoneBtn').onclick=eventDone;
+if($('eventLaterBtn')) $('eventLaterBtn').onclick=eventLater;
+if($('utSavedCard')){
+    $('utSavedCard').onclick=openSavedCard;
+    $('utSavedCard').onkeydown=(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSavedCard();}};
+}
+$('nextTurnBtn').onclick=()=>hide('turnOverlay');
+$('saveBtn').onclick=save;$('resetBtn').onclick=reset;
+$('helpBtn').onclick=()=>show('coverRulesOverlay');
+$('closeWinBtn').onclick=()=>hide('winOverlay');$('playAgainBtn').onclick=reset;
+$('soundBtn').onclick=()=>{state.sound=!state.sound;$('soundBtn').innerHTML='<i class="fa-solid fa-volume-'+(state.sound?'high':'xmark')+'"></i>';toast(state.sound?'Sound ON':'Sound OFF')};
+
+window.addEventListener('keydown',e=>{if(e.key===' '&&!$('stepBtn').disabled){e.preventDefault();manualStep()}});
+window.addEventListener('click',e=>{
+    /* Popups no longer disappear when the user clicks outside.
+       They close only through their explicit action buttons. */
+});
+
+const had=restore();
+buildBoard();
+if(had){render();}
+</script>
+<script src="asset/custom-profile.js"></script>
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "ulartangga",
+    title: "Ular Tangga Love",
+    buttonContainerSelector: ".cover-actions",
+    onStart: ({ p1, p2 }) => {
+        if (p1?.name) state.name1 = p1.name;
+        if (p2?.name) state.name2 = p2.name;
+        state.started = true;
+        const cover = document.getElementById("cover");
+        if (cover) { cover.classList.add("hidden"); cover.style.display = "none"; }
+        document.getElementById("setupOverlay")?.classList.remove("show");
+        render();
+    },
+    getState: () => {
+        const activeSlot = state.turn === 0 ? "p1" : "p2";
+        const isShown = (id) => {
+            const el = document.getElementById(id);
+            return el && el.classList.contains("show");
+        };
+        const topButtons = [{ id: "reset", command: "reset", label: "Main Ulang", icon: "fa-rotate-right", hostOnly: true }];
+
+        if (isShown("diceOverlay")) {
+            const disabled = document.getElementById("acceptDiceBtn")?.disabled;
+            return {
+                topButtons,
+                buttons: [{ id: "accept_dice", label: disabled ? "Mengocok Dadu..." : "Lanjutkan Langkah", icon: "fa-dice", tone: "gold", activeSlot, disabled }]
+            };
+        }
+        if (isShown("challengeRevealOverlay")) {
+            const laterVis = document.getElementById("revealLaterBtn")?.style.display !== "none";
+            const btns = [{ id: "reveal", label: document.getElementById("revealBtn")?.textContent?.trim() || "Buka Kartu", icon: "fa-hand-pointer", tone: "pink", activeSlot }];
+            if (laterVis) btns.push({ id: "reveal_later", label: "Nanti", icon: "fa-clock", tone: "soft", activeSlot });
+            return { topButtons, buttons: btns };
+        }
+        if (isShown("eventOverlay")) {
+            const laterVis = document.getElementById("eventLaterBtn") && getComputedStyle(document.getElementById("eventLaterBtn")).display !== "none";
+            const btns = [{ id: "event_done", label: "Selesai & Lanjut", icon: "fa-check", tone: "green", activeSlot }];
+            if (laterVis) btns.push({ id: "event_later", label: "Nanti", icon: "fa-clock", tone: "soft", activeSlot });
+            return { topButtons, buttons: btns };
+        }
+        if (isShown("turnOverlay")) {
+            return { topButtons, buttons: [{ id: "next_turn", label: "Mulai Giliran", icon: "fa-play", tone: "pink" }] };
+        }
+        if (state.stepsLeft > 0) {
+            return { topButtons, buttons: [{ id: "step", label: `Maju 1 Langkah (Sisa ${state.stepsLeft})`, icon: "fa-shoe-prints", tone: "blue", activeSlot }] };
+        }
+        if (state.waitingCard) {
+            return { topButtons, buttons: [{ id: "open_saved", label: "Buka Kartu Tantangan", icon: "fa-heart", tone: "gold", activeSlot }] };
+        }
+        return {
+            topButtons,
+            buttons: [{ id: "roll", label: "Lempar Dadu", icon: "fa-dice", tone: "pink", activeSlot, disabled: document.getElementById("rollBtn")?.disabled }]
+        };
+    },
+    onAction: (id) => {
+        if (id === "roll") document.getElementById("rollBtn")?.click();
+        else if (id === "accept_dice") document.getElementById("acceptDiceBtn")?.click();
+        else if (id === "step") manualStep();
+        else if (id === "open_saved") document.getElementById("utSavedCard")?.click();
+        else if (id === "reveal") document.getElementById("revealBtn")?.click();
+        else if (id === "reveal_later") document.getElementById("revealLaterBtn")?.click();
+        else if (id === "event_done") document.getElementById("eventDoneBtn")?.click();
+        else if (id === "event_later") document.getElementById("eventLaterBtn")?.click();
+        else if (id === "next_turn") document.getElementById("nextTurnBtn")?.click();
+    },
+    onSave: () => { if (typeof save === "function") save(); },
+    onReset: () => { if (typeof reset === "function") reset(); }
+});
+</script>
+</body>
+</html>

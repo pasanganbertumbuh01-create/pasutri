@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasangan | LovaLove Games</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="asset/lovalove-premium.css">
+    <script src="asset/lovalove-fx.js" defer></script>
+</head>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(155deg,#fff5f9 0%,#ffe6f1 52%,#ffd8ea 100%);">
+    <div class="ll-profile-guide-card ll-couple-card" style="animation:none;">
+        <div class="ll-pg-kicker">HUBUNGAN PASANGAN</div>
+        <h2>Hubungkan Dua Akun</h2>
+        <p class="ll-pg-sub">Akun yang sudah terhubung tidak bisa disambungkan dengan pasangan lain, jadi jaga terus pasanganmu ya 💕</p>
+
+        <div class="ll-couple-box">
+            <div class="ll-couple-status-row">
+                <div>
+                    <p class="ll-couple-status-label">Status</p>
+                    <h3 id="coupleStatusTitle" class="ll-couple-status-title">Belum terhubung</h3>
+                </div>
+                <span id="coupleStatusBadge" class="ll-couple-badge">Menunggu</span>
+            </div>
+
+            <div id="connectedSummary" class="ll-couple-summary hidden">
+                <p class="ll-couple-summary-kicker">Status: Terhubung</p>
+                <p id="connectedNames" class="ll-couple-summary-names"></p>
+                <div class="ll-couple-summary-emails">
+                    <p style="font-weight:700;margin:0 0 2px;">Akun yang terhubung</p>
+                    <p id="connectedEmails" style="white-space:pre-line;margin:0;"></p>
+                </div>
+            </div>
+
+            <div id="coupleActions" class="ll-couple-actions">
+                <button id="createCoupleBtn" type="button" class="ll-couple-btn-primary">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Buat Kode Pasangan
+                </button>
+                <button id="joinCoupleBtn" type="button" class="ll-couple-btn-secondary">
+                    <i class="fa-solid fa-key"></i> Masukkan Kode
+                </button>
+            </div>
+
+            <div id="coupleJoinArea" class="ll-couple-join hidden">
+                <label for="coupleCodeInput">Kode dari pasangan</label>
+                <div class="ll-couple-join-row">
+                    <input id="coupleCodeInput" maxlength="8" placeholder="LOVE4821" class="ll-couple-input">
+                    <button id="joinCoupleConfirmBtn" type="button" class="ll-couple-btn-primary">Gabung</button>
+                </div>
+            </div>
+
+            <div id="coupleCode" class="ll-couple-code-box hidden"></div>
+            <button id="copyCoupleCodeBtn" type="button" class="ll-couple-btn-secondary ll-couple-copy-btn hidden">
+                <i class="fa-regular fa-copy"></i> Salin Kode Pasangan
+            </button>
+            <p id="coupleStatus" class="ll-couple-status-note" role="status" aria-live="polite">Memuat status koneksi...</p>
+        </div>
+
+        <a href="index.html#profileModal" class="ll-pg-close" style="text-decoration:none;">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Profil
+        </a>
+    </div>
+
+    <script type="module" src="asset/firebase-profile.js"></script>
+    <script type="module" src="asset/firebase-couple.js?v=20260909-2"></script>
+    <script>
+        window.addEventListener('lovalove:couple-ready', function (event) {
+            const couple = event.detail || {};
+            const player1 = couple.profiles?.player1;
+            const player2 = couple.profiles?.player2;
+            const connected = Boolean(player1 && player2);
+            document.getElementById('coupleStatusTitle').textContent = connected ? 'Pasangan terhubung' : 'Menunggu pasangan';
+            const badgeEl = document.getElementById('coupleStatusBadge');
+            badgeEl.textContent = connected ? 'Terhubung' : 'Menunggu';
+            badgeEl.classList.toggle('is-connected', connected);
+            if (connected) {
+                document.getElementById('connectedSummary').classList.remove('hidden');
+                document.getElementById('connectedNames').textContent = `${player1.name} dan ${player2.name}`;
+                document.getElementById('connectedEmails').textContent = `${player1.name}: ${player1.email || 'Email tidak tersedia'}\n${player2.name}: ${player2.email || 'Email tidak tersedia'}`;
+                document.getElementById('coupleActions').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Memory Puzzle 💎</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b030b;
+            --rose-gold: linear-gradient(135deg, #f3a6b8 0%, #e07a93 50%, #b84d67 100%);
+            --gold-accent: linear-gradient(135deg, #ffe082 0%, #d4af37 100%);
+            --glass-card: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(243, 166, 184, 0.25);
+            --text-gold: #f7d1ba;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at center, #1f071e 0%, #0b030b 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glow Background Element */
+        .glow-bg {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: rgba(224, 122, 147, 0.15);
+            filter: blur(140px);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 1;
+        }
+
+        .header .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 30px;
+            background: rgba(243, 166, 184, 0.1);
+            border: 1px solid var(--glass-border);
+            color: #f3a6b8;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.4rem;
+            background: var(--gold-accent);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+        }
+
+        /* Frame Puzzle Mewah Ukuran Lebih Besar */
+        .puzzle-wrapper {
+            position: relative;
+            z-index: 1;
+            width: min(100%, calc(78vh + 24px), calc(100vw - 40px), 784px);
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.01));
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(224, 122, 147, 0.15);
+            backdrop-filter: blur(20px);
+        }
+
+        .puzzle-container {
+            width: 100%;
+            aspect-ratio: 1;
+            height: auto;
+            border-radius: 16px;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr); /* Diatur ulang sesuai foto */
+            grid-template-rows: repeat(7, 1fr);
+            gap: 2px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* Kepingan Puzzle 7x7 */
+        .puzzle-piece {
+            width: 100%;
+            height: 100%;
+            background-image: url('FOTO/foto2.jpg'); /* GANTI FILE FOTO DI SINI */
+            background-size: 500px 500px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            user-select: none;
+            filter: brightness(0.85);
+        }
+
+        .puzzle-piece:hover {
+            filter: brightness(1.15);
+            transform: scale(0.97);
+        }
+
+        .puzzle-piece.selected {
+            outline: 3px solid #ffe082;
+            outline-offset: -3px;
+            filter: brightness(1.2);
+            box-shadow: inset 0 0 15px rgba(255, 224, 130, 0.8);
+            z-index: 10;
+        }
+
+        /* POP-UP MODAL MEWAH */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 3, 11, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: linear-gradient(145deg, rgba(35, 10, 32, 0.9), rgba(15, 3, 14, 0.95));
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 40px 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(243, 166, 184, 0.2);
+            transform: scale(0.8) translateY(30px);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            background: rgba(243, 166, 184, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: #ffe082;
+            box-shadow: 0 0 20px rgba(255, 224, 130, 0.2);
+        }
+
+        .modal-card h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            background: var(--gold-accent);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .modal-card p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 300;
+            margin-bottom: 25px;
+        }
+
+        .btn-mewah {
+            background: var(--rose-gold);
+            color: #ffffff;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(224, 122, 147, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-mewah:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(224, 122, 147, 0.6);
+        }
+
+        .bottom-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .mini-action {
+            background: linear-gradient(135deg, #f3a6b8 0%, #b84d67 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(224, 122, 147, 0.28);
+        }
+
+        .message-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 3, 11, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .message-card {
+            width: min(420px, 92vw);
+            background: rgba(255,255,255,0.97);
+            border-radius: 20px;
+            padding: 24px 22px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+            text-align: center;
+            border: 2px solid rgba(224, 122, 147, 0.3);
+            color: #333;
+        }
+
+        .message-card h3 {
+            color: #8b1e3a;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .message-card p {
+            color: #4d4d4d;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .message-card button {
+            background: linear-gradient(135deg, #f3a6b8 0%, #b84d67 100%);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Photo Selector */
+        .photo-selector {
+            display: none;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            z-index: 1;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .photo-selector.active {
+            display: flex;
+        }
+
+        .photo-option {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            border: 2px solid rgba(243, 166, 184, 0.3);
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .photo-option:hover {
+            transform: scale(1.05);
+            border-color: var(--text-gold);
+            box-shadow: 0 6px 16px rgba(243, 166, 184, 0.4);
+        }
+
+        .photo-option.selected {
+            border-color: #ffe082;
+            border-width: 3px;
+            box-shadow: 0 0 20px rgba(255, 224, 130, 0.6), inset 0 0 10px rgba(255, 224, 130, 0.3);
+        }
+
+        .btn-change-photo {
+            background: var(--rose-gold);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(224, 122, 147, 0.3);
+            transition: all 0.3s ease;
+            margin-bottom: 0;
+            z-index: 1;
+        }
+
+        .btn-change-photo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(224, 122, 147, 0.5);
+        }
+
+        /* Penyesuaian Responsif untuk Layar Kecil */
+        @media (max-width: 550px) {
+            .puzzle-container {
+                width: 100%;
+            }
+            .photo-selector {
+                gap: 10px;
+            }
+            .photo-option {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+        /* ================================
+           PREMIUM OPENING SCREEN
+           ================================ */
+        body.opening-active {
+            overflow: hidden !important;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .opening-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            padding: 24px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 35%, rgba(224,122,147,.24), transparent 34%),
+                radial-gradient(circle at 50% 75%, rgba(212,175,55,.08), transparent 30%),
+                #0b030b;
+            color: #fff;
+            text-align: center;
+            transition: opacity .5s ease, visibility .5s ease;
+        }
+
+        .opening-screen::before,
+        .opening-screen::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .opening-screen::before {
+            width: 420px;
+            height: 420px;
+            background: rgba(224,122,147,.08);
+            filter: blur(90px);
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .opening-screen::after {
+            width: 260px;
+            height: 260px;
+            border: 1px solid rgba(243,166,184,.08);
+            box-shadow:
+                0 0 0 35px rgba(243,166,184,.025),
+                0 0 0 70px rgba(243,166,184,.015);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .opening-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .opening-content {
+            position: relative;
+            z-index: 2;
+            width: min(620px, calc(100vw - 40px));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .opening-icon {
+            width: 78px;
+            height: 78px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 22px;
+            border-radius: 24px;
+            border: 1px solid rgba(243,166,184,.28);
+            background: rgba(255,255,255,.045);
+            color: #ffe082;
+            font-size: 28px;
+            box-shadow:
+                0 0 35px rgba(224,122,147,.18),
+                inset 0 0 25px rgba(255,255,255,.025);
+        }
+
+        .opening-kicker {
+            margin: 0 auto 12px;
+            color: #eab7c3;
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .opening-content h1 {
+            width: 100%;
+            margin: 0 auto 14px;
+            padding: 0;
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            line-height: .98;
+            letter-spacing: 2px;
+            background: var(--gold-accent);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(212,175,55,.12);
+        }
+
+        .opening-subtitle {
+            width: min(520px, 100%);
+            margin: 0 auto 30px;
+            color: rgba(255,255,255,.72);
+            font-size: .95rem;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        .opening-actions {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .opening-actions button {
+            width: min(300px, 100%);
+            margin: 0 auto;
+        }
+
+        .opening-primary {
+            background: var(--rose-gold);
+            color: #fff;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 30px;
+            font-size: .84rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 12px 28px rgba(224,122,147,.35);
+            transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+        }
+
+        .opening-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 16px 34px rgba(224,122,147,.48);
+        }
+
+        .opening-secondary {
+            background: rgba(255,255,255,.055);
+            color: #f7dce2;
+            border: 1px solid rgba(255,255,255,.18);
+            padding: 13px 24px;
+            border-radius: 30px;
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform .25s ease, background .25s ease, border-color .25s ease;
+        }
+
+        .opening-secondary:hover {
+            transform: translateY(-2px);
+            background: rgba(255,255,255,.09);
+            border-color: rgba(243,166,184,.38);
+        }
+
+        .opening-rules {
+            position: fixed;
+            inset: 0;
+            z-index: 3100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(11,3,11,.82);
+            backdrop-filter: blur(14px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity .3s ease, visibility .3s ease;
+        }
+
+        .opening-rules.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .opening-rules-card {
+            width: min(430px, 92vw);
+            max-height: min(620px, calc(100vh - 40px));
+            overflow-y: auto;
+            padding: 30px 26px;
+            border: 1px solid rgba(243,166,184,.24);
+            border-radius: 26px;
+            background: linear-gradient(145deg, rgba(35,10,32,.96), rgba(15,3,14,.98));
+            box-shadow: 0 25px 60px rgba(0,0,0,.75);
+            text-align: left;
+            transform: translateY(15px) scale(.97);
+            transition: transform .3s ease;
+        }
+
+        .opening-rules.active .opening-rules-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .opening-rules-card h2 {
+            margin-bottom: 18px;
+            font-family: 'Cinzel', serif;
+            color: #ffe082;
+            text-align: center;
+        }
+
+        .opening-rule {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            color: rgba(255,255,255,.82);
+            font-size: .84rem;
+            line-height: 1.6;
+        }
+
+        .opening-rule i {
+            flex: 0 0 20px;
+            margin-top: 3px;
+            color: #f3a6b8;
+        }
+
+        .opening-close {
+            width: 100%;
+            margin-top: 8px;
+            background: var(--rose-gold);
+            color: #fff;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .photo-setup {
+            position: fixed;
+            inset: 0;
+            z-index: 3200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(11, 3, 11, .88);
+            backdrop-filter: blur(15px);
+        }
+
+        .photo-setup.active { display: flex; }
+
+        .photo-setup-card {
+            width: min(620px, 100%);
+            padding: 30px 24px;
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(35, 10, 32, .97), rgba(15, 3, 14, .98));
+            box-shadow: 0 25px 60px rgba(0, 0, 0, .9), 0 0 40px rgba(243, 166, 184, .2);
+            text-align: center;
+        }
+
+        .photo-setup-card h2 {
+            font-family: 'Cinzel', serif;
+            color: #ffe082;
+            margin: 8px 0 10px;
+        }
+
+        .photo-setup-card p {
+            color: rgba(255, 255, 255, .78);
+            font-size: .84rem;
+            line-height: 1.55;
+        }
+
+        .photo-setup-status {
+            min-height: 18px;
+            margin-top: 10px;
+            color: #ff9eb5;
+            font-size: .72rem;
+        }
+
+        .photo-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 22px 0;
+        }
+
+        .photo-upload {
+            display: grid;
+            gap: 8px;
+            justify-items: center;
+            color: #f3a6b8;
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .photo-upload-preview {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border: 2px dashed rgba(243, 166, 184, .45);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .photo-upload input { width: 100%; font-size: .65rem; color: #f8dfe7; }
+        .photo-setup-actions { display: flex; gap: 10px; }
+        .photo-setup-actions button { flex: 1; }
+
+        @media (max-width: 520px) {
+            .photo-setup-card { padding: 24px 16px; }
+            .photo-upload-grid { gap: 7px; }
+            .photo-upload input { font-size: .56rem; }
+        }
+
+        @media (max-width: 550px) {
+            .opening-screen { padding: 20px 16px; }
+            .opening-content { width: min(100%, 420px); }
+            .opening-icon {
+                width: 64px;
+                height: 64px;
+                margin-bottom: 17px;
+                border-radius: 20px;
+                font-size: 23px;
+            }
+            .opening-kicker {
+                font-size: .58rem;
+                letter-spacing: 2.5px;
+            }
+            .opening-content h1 {
+                font-size: clamp(2.15rem, 13vw, 3.7rem);
+                letter-spacing: 1px;
+                margin-bottom: 12px;
+            }
+            .opening-subtitle {
+                font-size: .84rem;
+                line-height: 1.55;
+                margin-bottom: 23px;
+            }
+            .opening-actions button {
+                padding: 13px 18px;
+            }
+        }
+
+
+        .game-content-start-hidden {
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        body.game-started .game-content-start-hidden {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity .45s ease, visibility .45s ease;
+        }
+
+        body.game-started .opening-screen {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+    </style>
+    <link rel="stylesheet" href="asset/lovalove-premium.css">
+    <script src="asset/lovalove-fx.js" defer></script>
+</head>
+<body class="opening-active" data-ll-game="puzzle" data-ll-family="dark">
+
+    <!-- ================================
+         PREMIUM OPENING SCREEN
+         ================================ -->
+    <div class="opening-screen" id="openingScreen">
+        <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+        <div class="opening-content ll-unified-splash">
+            <div class="ll-splash-art">
+                <img src="asset/puzzle.png" alt="Memory Puzzle Couple Game">
+            </div>
+            <div class="opening-icon">
+                <i class="fa-solid fa-gem"></i>
+            </div>
+
+            <div class="opening-kicker">COUPLE MEMORY GAME</div>
+
+            <h1>MEMORY KITA</h1>
+
+            <p class="opening-subtitle">
+                Satu foto, banyak kepingan, dan satu kenangan yang harus kalian susun kembali bersama.
+            </p>
+
+            <div class="opening-actions">
+                <button class="opening-primary" id="openingPlayBtn" type="button">
+                    <i class="fa-solid fa-play"></i> MULAI GAMES
+                </button>
+
+                <button class="opening-secondary" id="openingRulesBtn" type="button">
+                    <i class="fa-regular fa-circle-question"></i> CARA MAIN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="opening-rules" id="openingRules">
+        <div class="opening-rules-card">
+            <h2>Cara Main</h2>
+
+            <div class="opening-rule">
+                <i class="fa-solid fa-puzzle-piece"></i>
+                <div>Pilih satu kepingan puzzle, lalu pilih kepingan lainnya untuk menukar posisi.</div>
+            </div>
+
+            <div class="opening-rule">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <div>Susun semua kepingan sampai foto kembali menjadi satu gambar yang utuh.</div>
+            </div>
+
+            <div class="opening-rule">
+                <i class="fa-solid fa-images"></i>
+                <div>Kalian bisa mengganti foto dan memilih tingkat kesulitan 5×5, 7×7, atau 9×9.</div>
+            </div>
+
+            <div class="opening-rule">
+                <i class="fa-solid fa-heart"></i>
+                <div>Tujuannya bukan sekadar menang, tapi menikmati proses menyusun kembali kenangan kalian.</div>
+            </div>
+
+            <button class="opening-close" id="openingRulesClose" type="button">
+                MENGERTI
+            </button>
+        </div>
+    </div>
+
+    <div class="photo-setup" id="photoSetup">
+        <div class="photo-setup-card">
+            <div class="opening-kicker">KENANGAN KALIAN</div>
+            <h2>Pilih 3 foto sendiri</h2>
+            <p>Masukkan tiga foto untuk pilihan puzzle. Semua foto wajib dipilih sebelum permainan dimulai.</p>
+            <div class="photo-setup-status" id="photoSetupStatus" role="status" aria-live="polite"></div>
+            <div class="photo-upload-grid">
+                <label class="photo-upload ll-photo-card" title="Klik untuk memilih Foto 1">
+                    <div class="ll-photo-stage">
+                        <img class="photo-upload-preview" id="photoPreview1" alt="Preview foto 1">
+                        <span class="ll-photo-add-badge" aria-hidden="true"><i class="fa-solid fa-camera"></i><i class="fa-solid fa-plus ll-plus-dot"></i></span>
+                    </div>
+                    <span class="ll-photo-label">Foto 1</span>
+                    <input type="file" id="customPhoto1" accept="image/*">
+                </label>
+                <label class="photo-upload ll-photo-card" title="Klik untuk memilih Foto 2">
+                    <div class="ll-photo-stage">
+                        <img class="photo-upload-preview" id="photoPreview2" alt="Preview foto 2">
+                        <span class="ll-photo-add-badge" aria-hidden="true"><i class="fa-solid fa-camera"></i><i class="fa-solid fa-plus ll-plus-dot"></i></span>
+                    </div>
+                    <span class="ll-photo-label">Foto 2</span>
+                    <input type="file" id="customPhoto2" accept="image/*">
+                </label>
+                <label class="photo-upload ll-photo-card" title="Klik untuk memilih Foto 3">
+                    <div class="ll-photo-stage">
+                        <img class="photo-upload-preview" id="photoPreview3" alt="Preview foto 3">
+                        <span class="ll-photo-add-badge" aria-hidden="true"><i class="fa-solid fa-camera"></i><i class="fa-solid fa-plus ll-plus-dot"></i></span>
+                    </div>
+                    <span class="ll-photo-label">Foto 3</span>
+                    <input type="file" id="customPhoto3" accept="image/*">
+                </label>
+            </div>
+            <div class="photo-setup-actions">
+                <button class="opening-secondary" id="photoSetupCancel" type="button">Batal</button>
+                <button class="opening-primary" id="photoSetupStart" type="button">Mulai Bermain</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="glow-bg"></div>
+
+    <div class="header game-content-start-hidden">
+        <span class="badge"><i class="fa-solid fa-gem"></i> LovaLove</span>
+        <h1>Memory Kita</h1>
+        <p>Susun kepingan foto untuk menyusun kenangan terindah kita</p>
+    </div>
+
+    <!-- Frame Puzzle Mewah -->
+    <div class="puzzle-wrapper game-content-start-hidden">
+        <div class="puzzle-container" id="puzzleBoard"></div>
+    </div>
+
+    <!-- POP-UP MODAL MEWAH -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-card">
+            <div class="modal-icon">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <h2>Sempurna!</h2>
+            <p>Sama seperti puzzle ini yang kembali utuh, hariku juga selalu terasa lengkap setiap kali ada kamu di sampingku. Selamat Ulang Tahun, Sayang. ❤️</p>
+            <button class="btn-mewah" onclick="shufflePuzzle()">Main Lagi</button>
+        </div>
+    </div>
+
+    <!-- Photo Selector -->
+    <div class="photo-selector" id="photoSelector">
+        <div class="photo-option selected" data-photo="FOTO/foto1.jpg" data-grid-size="5" style="background-image: url('FOTO/foto1.jpg');" title="Foto 1 - Mudah (5x5)"></div>
+        <div class="photo-option" data-photo="FOTO/foto2.jpg" data-grid-size="7" style="background-image: url('FOTO/foto2.jpg');" title="Foto 2 - Sedang (7x7)"></div>
+        <div class="photo-option" data-photo="FOTO/foto3.jpg" data-grid-size="9" style="background-image: url('FOTO/foto3.jpg');" title="Foto 3 - Sulit (9x9)"></div>
+    </div>
+
+    <div class="bottom-controls game-content-start-hidden">
+        <button class="btn-change-photo" onclick="changeFotoMode()">
+            <i class="fa-solid fa-images"></i> Ubah Foto
+        </button>
+        <button id="saveProgressBtn" class="mini-action" type="button"> Simpan</button>
+        <button id="resetProgressBtn" class="mini-action" type="button"> Reset</button>
+    </div>
+
+    <div class="message-modal" id="messageModal">
+        <div class="message-card">
+            <h3 id="messageTitle">Pesan</h3>
+            <p id="messageText">Pesan akan muncul di sini.</p>
+            <button type="button" onclick="closeMessageModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const BOARD_SIZE = 500; // Ukuran Papan 500px
+
+        const board = document.getElementById('puzzleBoard');
+        const modal = document.getElementById('modalOverlay');
+        
+        // Buat Array Urutan [0, 1, 2, ..., 24]
+        let gridSize = 5;
+        let correctOrder = [];
+        let currentOrder = [];
+        let selectedPiece = null;
+        let currentPhoto = 'FOTO/foto1.jpg';
+        let photoSelectorVisible = false;
+        let customPhotos = [];
+
+        function setPuzzleDifficulty(size) {
+            gridSize = size;
+            correctOrder = Array.from({ length: gridSize * gridSize }, (_, i) => i);
+            currentOrder = [...correctOrder];
+            board.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            board.style.gridTemplateRows = `repeat(${gridSize}, 1fr)`;
+        }
+
+        function initBoard() {
+            board.innerHTML = '';
+            
+            const currentBoardWidth = board.clientWidth || BOARD_SIZE;
+            const currentPieceSize = currentBoardWidth / gridSize;
+
+            currentOrder.forEach((posIndex, currentPos) => {
+                const piece = document.createElement('div');
+                piece.classList.add('puzzle-piece');
+                
+                const row = Math.floor(posIndex / gridSize);
+                const col = posIndex % gridSize;
+
+                piece.style.backgroundImage = `url('${currentPhoto}')`;
+                piece.style.backgroundSize = `${currentBoardWidth}px ${currentBoardWidth}px`;
+                piece.style.backgroundPosition = `-${col * currentPieceSize}px -${row * currentPieceSize}px`;
+                
+                piece.addEventListener('click', () => onPieceClick(piece, currentPos));
+                board.appendChild(piece);
+            });
+        }
+
+        function changeFotoMode() {
+            const selector = document.getElementById('photoSelector');
+            photoSelectorVisible = !photoSelectorVisible;
+            
+            if (photoSelectorVisible) {
+                selector.classList.add('active');
+            } else {
+                selector.classList.remove('active');
+            }
+        }
+
+        // Setup Photo Selection
+        document.querySelectorAll('.photo-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all options
+                document.querySelectorAll('.photo-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // Update current photo
+                currentPhoto = this.dataset.photo;
+                setPuzzleDifficulty(Number(this.dataset.gridSize));
+                
+                // Reinitialize board with new photo
+                shufflePuzzle();
+                
+                // Hide selector
+                photoSelectorVisible = false;
+                document.getElementById('photoSelector').classList.remove('active');
+                
+                showMessage('Foto berhasil diubah', 'Puzzle sudah diganti dengan foto baru!');
+            });
+        });
+
+        function onPieceClick(piece, pos) {
+            if (selectedPiece === null) {
+                playPieceMoveSound();
+                selectedPiece = { piece, pos };
+                piece.classList.add('selected');
+            } else {
+                const firstPos = selectedPiece.pos;
+                const secondPos = pos;
+
+                // Tukar posisi nilai kepingan
+                const temp = currentOrder[firstPos];
+                currentOrder[firstPos] = currentOrder[secondPos];
+                currentOrder[secondPos] = temp;
+
+                selectedPiece.piece.classList.remove('selected');
+                selectedPiece = null;
+
+                initBoard();
+                playPieceMoveSound();
+                checkWin();
+                if (!isSolved()) playWrongSound();
+            }
+        }
+
+        function shufflePuzzle() {
+            modal.classList.remove('active');
+            do {
+                currentOrder.sort(() => Math.random() - 0.5);
+            } while (isSolved());
+            
+            initBoard();
+            persistProgress();
+        }
+
+        function isSolved() {
+            return currentOrder.every((val, index) => val === correctOrder[index]);
+        }
+
+        function checkWin() {
+            if (isSolved()) {
+                playCompleteSound();
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#ffe082', '#f3a6b8', '#ffffff']
+                });
+
+                setTimeout(() => {
+                    playWinSound();
+                    modal.classList.add('active');
+                }, 400);
+            }
+        }
+
+        const STORAGE_KEY = "fotoPuzzleLoveProgress";
+        const messageModal = document.getElementById('messageModal');
+        const messageTitle = document.getElementById('messageTitle');
+        const messageText = document.getElementById('messageText');
+        let audioContext = null;
+
+        function playTone(frequency, duration, type = 'sine', volume = .05) {
+            try {
+                const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtor) return;
+                audioContext = audioContext || new AudioCtor();
+                if (audioContext.state === 'suspended') audioContext.resume();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                const now = audioContext.currentTime;
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(frequency, now);
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+                oscillator.connect(gain);
+                gain.connect(audioContext.destination);
+                oscillator.start(now);
+                oscillator.stop(now + duration);
+            } catch (error) {}
+        }
+
+        function playPieceMoveSound() { playTone(420, .1, 'triangle', .045); setTimeout(() => playTone(560, .1, 'triangle', .03), 45); }
+        function playWrongSound() { playTone(180, .13, 'square', .035); }
+        function playCompleteSound() { playTone(660, .14, 'sine', .06); setTimeout(() => playTone(880, .2, 'sine', .045), 75); }
+        function playWinSound() { [523, 659, 784, 1047].forEach((tone, index) => setTimeout(() => playTone(tone, .22, 'sine', .06), index * 100)); }
+        function playPopupSound() { playTone(520, .12, 'sine', .04); setTimeout(() => playTone(760, .16, 'sine', .03), 55); }
+
+        function showMessage(title, text) {
+            messageTitle.textContent = title;
+            messageText.textContent = text;
+            messageModal.style.display = 'flex';
+            playPopupSound();
+        }
+
+        function closeMessageModal() {
+            messageModal.style.display = 'none';
+        }
+
+        function persistProgress() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ currentOrder, currentPhoto, gridSize }));
+        }
+
+        function saveProgress() {
+            persistProgress();
+            showMessage('Data berhasil disimpan', 'Progress puzzle foto sudah aman di browser.');
+        }
+
+        function resetProgress() {
+            localStorage.removeItem(STORAGE_KEY);
+            currentOrder = [...correctOrder];
+            selectedPiece = null;
+            shufflePuzzle();
+            showMessage('Data berhasil direset', 'Puzzle foto dikembalikan ke urutan acak baru.');
+        }
+
+        function restoreProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) return;
+                const parsed = JSON.parse(saved);
+                if (parsed.currentPhoto) {
+                    currentPhoto = parsed.currentPhoto;
+                    // Update selected photo indicator
+                    document.querySelectorAll('.photo-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                        if (opt.dataset.photo === currentPhoto) {
+                            opt.classList.add('selected');
+                            setPuzzleDifficulty(Number(opt.dataset.gridSize));
+                        }
+                    });
+                }
+                if (Array.isArray(parsed.currentOrder) && parsed.currentOrder.length === correctOrder.length) {
+                    currentOrder = parsed.currentOrder;
+                }
+                initBoard();
+            } catch (error) {}
+        }
+
+        document.getElementById('saveProgressBtn').addEventListener('click', saveProgress);
+        document.getElementById('resetProgressBtn').addEventListener('click', resetProgress);
+
+        window.onclick = function(event) {
+            if (event.target === messageModal) closeMessageModal();
+        };
+
+        // Muat Ulang Ukuran Background jika Ukuran Layar Berubah
+        window.addEventListener('resize', initBoard);
+
+        setPuzzleDifficulty(5);
+        restoreProgress();
+        if (!currentOrder.length) {
+            shufflePuzzle();
+        } else {
+            initBoard();
+        }
+
+        // Opening screen: tampilkan game tanpa scroll.
+        const openingScreen = document.getElementById('openingScreen');
+        const openingRules = document.getElementById('openingRules');
+        const openingPlayBtn = document.getElementById('openingPlayBtn');
+        const openingRulesBtn = document.getElementById('openingRulesBtn');
+        const openingRulesClose = document.getElementById('openingRulesClose');
+        const photoSetup = document.getElementById('photoSetup');
+        const photoSetupStart = document.getElementById('photoSetupStart');
+        const photoSetupCancel = document.getElementById('photoSetupCancel');
+        const photoSetupStatus = document.getElementById('photoSetupStatus');
+
+        function readPhoto(file) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('Pilih tiga file gambar terlebih dahulu.'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Foto tidak bisa dibaca.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updatePhotoOption(option, photo, index) {
+            option.dataset.photo = photo;
+            option.style.backgroundImage = `url('${photo}')`;
+            option.title = `Foto ${index + 1}`;
+        }
+
+        document.querySelectorAll('.photo-upload input').forEach((input, index) => {
+            input.addEventListener('change', () => {
+                const file = input.files[0];
+                if (!file) return;
+                document.getElementById(`photoPreview${index + 1}`).src = URL.createObjectURL(file);
+                photoSetupStatus.textContent = '';
+            });
+        });
+
+        openingPlayBtn.addEventListener('click', () => {
+            photoSetup.classList.add('active');
+        });
+
+        photoSetupCancel.addEventListener('click', () => photoSetup.classList.remove('active'));
+
+        photoSetupStart.addEventListener('click', async () => {
+            const files = [1, 2, 3].map(index => document.getElementById(`customPhoto${index}`).files[0]);
+            if (files.some(file => !file)) {
+                photoSetupStatus.textContent = 'Pilih ketiga foto terlebih dahulu.';
+                return;
+            }
+            try {
+                customPhotos = await Promise.all(files.map(readPhoto));
+                document.querySelectorAll('.photo-option').forEach((option, index) => updatePhotoOption(option, customPhotos[index], index));
+                document.querySelectorAll('.photo-option').forEach(option => option.classList.remove('selected'));
+                document.querySelector('.photo-option').classList.add('selected');
+                currentPhoto = customPhotos[0];
+                setPuzzleDifficulty(5);
+                shufflePuzzle();
+                photoSetup.classList.remove('active');
+                document.body.classList.remove('opening-active');
+                document.body.classList.add('game-started');
+                openingScreen.classList.add('hidden');
+                setTimeout(() => openingScreen.style.display = 'none', 520);
+            } catch (error) {
+                photoSetupStatus.textContent = error.message;
+            }
+        });
+
+        openingRulesBtn.addEventListener('click', () => {
+            openingRules.classList.add('active');
+        });
+
+        openingRulesClose.addEventListener('click', () => {
+            openingRules.classList.remove('active');
+        });
+
+        openingRules.addEventListener('click', (event) => {
+            if (event.target === openingRules) {
+                openingRules.classList.remove('active');
+            }
+        });
+
+    </script>
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "puzzle",
+    title: "Couple Puzzle",
+    buttonContainerSelector: ".opening-actions",
+    onStart: () => {
+        document.getElementById("openingPlayBtn")?.click();
+        setTimeout(() => document.getElementById("photoSetupStart")?.click(), 100);
+    },
+    getState: () => ({
+        topButtons: [
+            { id: "open_puzzle_photos", label: "Ganti 3 Foto", icon: "fa-images", hostOnly: true },
+            { id: "cycle_photo", label: "Pilih Foto (1/2/3)", icon: "fa-layer-group", hostOnly: true },
+            { id: "reset", command: "reset", label: "Reset / Acak", icon: "fa-rotate-right", hostOnly: true }
+        ],
+        buttons: [
+            { id: "dir_up", label: "Geser Atas", icon: "fa-chevron-up", tone: "pink" },
+            { id: "dir_down", label: "Geser Bawah", icon: "fa-chevron-down", tone: "pink" },
+            { id: "dir_left", label: "Geser Kiri", icon: "fa-chevron-left", tone: "blue" },
+            { id: "dir_right", label: "Geser Kanan", icon: "fa-chevron-right", tone: "blue" }
+        ]
+    }),
+    onAction: (id, { payload }) => {
+        if (id === "upload_photos" && Array.isArray(payload?.photos)) {
+            const opts = [...document.querySelectorAll(".photo-option")];
+            let firstApplied = null;
+            payload.photos.forEach((dataUrl, idx) => {
+                if (!dataUrl || !opts[idx]) return;
+                opts[idx].dataset.photo = dataUrl;
+                opts[idx].style.backgroundImage = `url('${dataUrl}')`;
+                if (!firstApplied) firstApplied = opts[idx];
+            });
+            if (firstApplied) firstApplied.click();
+            return;
+        }
+        if (id === "cycle_photo") {
+            const opts = [...document.querySelectorAll(".photo-option")];
+            if (opts.length) {
+                const curIdx = Math.max(0, opts.findIndex(o => o.classList.contains("selected")));
+                opts[(curIdx + 1) % opts.length].click();
+            }
+            return;
+        }
+        const keyMap = { dir_up: "ArrowUp", dir_down: "ArrowDown", dir_left: "ArrowLeft", dir_right: "ArrowRight" };
+        if (keyMap[id]) {
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: keyMap[id], bubbles: true }));
+        }
+    },
+    onSave: () => { document.getElementById("saveProgressBtn")?.click(); },
+    onReset: () => {
+        if (typeof shufflePuzzle === "function") shufflePuzzle();
+        else document.getElementById("resetProgressBtn")?.click();
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,7827 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Couple Book — Perpustakaan Saya</title>
+
+<!-- =====================================================
+     EXTERNAL LIBRARIES
+====================================================== -->
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+<style>
+
+/* =====================================================
+   FONT
+====================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap');
+
+
+/* =====================================================
+   ROOT
+====================================================== */
+
+:root{
+
+    --background:#f6f3ef;
+
+    --surface:#ffffff;
+
+    --surface-soft:#eee9e5;
+
+    --text:#272320;
+
+    --muted:#8b817a;
+
+    --line:#e5ddd7;
+
+    --accent:#a47766;
+
+    --accent-dark:#765348;
+
+    --dark:#24211f;
+
+    --danger:#b64d4d;
+
+    --shadow:
+        0 25px 80px rgba(45,33,26,.10);
+
+    --shadow-heavy:
+        0 35px 100px rgba(0,0,0,.25);
+
+    --radius:18px;
+
+}
+
+
+/* =====================================================
+   RESET
+====================================================== */
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+
+    font-family:
+        "DM Sans",
+        sans-serif;
+
+    background:
+        var(--background);
+
+    color:
+        var(--text);
+
+    min-height:100vh;
+
+}
+
+/* =====================================================
+   WELCOME PAGE
+====================================================== */
+
+#welcomePage{
+
+    min-height:
+        100vh;
+
+    display:flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    padding:
+        40px 24px;
+
+    position:
+        relative;
+
+    overflow:
+        auto;
+
+    background:
+        linear-gradient(
+            135deg,
+            #fcf5f1 0%,
+            #f2deda 52%,
+            #d7aaa5 100%
+        );
+
+}
+
+#welcomePage::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:
+        620px;
+
+    height:
+        620px;
+
+    right:
+        -210px;
+
+    top:
+        -170px;
+
+    border:
+        1px solid
+        rgba(118,83,72,.18);
+
+    border-radius:
+        50%;
+
+    box-shadow:
+        0 0 0 70px rgba(255,255,255,.16),
+        0 0 0 140px rgba(255,255,255,.10);
+
+}
+
+.welcome-content{
+
+    width:
+        min(100%,820px);
+
+    position:
+        relative;
+
+    z-index:
+        1;
+
+    text-align:
+        center;
+
+}
+
+.welcome-eyebrow{
+
+    color:
+        var(--accent-dark);
+
+    font-size:
+        11px;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        7px;
+
+}
+
+.welcome-title{
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-size:
+        clamp(48px,8vw,96px);
+
+    font-weight:
+        500;
+
+    line-height:
+        .9;
+
+    margin:
+        20px 0 22px;
+
+    color:
+        var(--text);
+
+}
+
+.welcome-copy{
+
+    color:
+        var(--muted);
+
+    font-family:
+        "Cormorant Garamond",
+        serif;
+
+    font-size:
+        clamp(17px,2.2vw,25px);
+
+    line-height:
+        1.2;
+
+    max-width:
+        620px;
+
+    margin:
+        0 auto;
+
+}
+
+.welcome-actions{
+
+    display:flex;
+
+    justify-content:
+        center;
+
+    gap:
+        10px;
+
+    flex-wrap:
+        wrap;
+
+    margin-top:
+        28px;
+
+}
+
+.welcome-actions .btn{
+
+    min-width:
+        205px;
+
+    padding:
+        14px 22px;
+
+    font-size:
+        13px;
+
+}
+
+.welcome-note{
+
+    margin-top:
+        52px;
+
+    color:
+        rgba(39,35,32,.45);
+
+    font-size:
+        10px;
+
+    letter-spacing:
+        2px;
+
+    text-transform:
+        uppercase;
+
+}
+
+button,
+input,
+textarea,
+select{
+    font:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+.hidden{
+    display:none!important;
+}
+
+
+/* =====================================================
+   ICON
+====================================================== */
+
+.icon{
+
+    width:17px;
+    height:17px;
+
+    stroke-width:1.7;
+
+}
+
+.icon-small{
+
+    width:14px;
+    height:14px;
+
+}
+
+.icon-large{
+
+    width:21px;
+    height:21px;
+
+}
+
+
+/* =====================================================
+   BUTTONS
+====================================================== */
+
+.btn{
+
+    border:none;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:9px;
+
+    padding:
+        12px
+        17px;
+
+    border-radius:11px;
+
+    font-size:12px;
+
+    font-weight:600;
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        background .25s ease;
+
+}
+
+.btn:hover{
+
+    transform:
+        translateY(-2px);
+
+}
+
+.btn-dark{
+
+    color:white;
+
+    background:
+        var(--dark);
+
+    box-shadow:
+        0 8px 25px
+        rgba(30,25,22,.13);
+
+}
+
+.btn-dark:hover{
+
+    box-shadow:
+        0 15px 35px
+        rgba(30,25,22,.20);
+
+}
+
+.btn-accent{
+
+    color:white;
+
+    background:
+        var(--accent);
+
+}
+
+.btn-light{
+
+    color:
+        var(--text);
+
+    background:
+        white;
+
+    border:
+        1px solid var(--line);
+
+}
+
+.btn-danger{
+
+    color:white;
+
+    background:
+        var(--danger);
+
+}
+
+.btn-ghost{
+
+    color:
+        var(--muted);
+
+    background:
+        transparent;
+
+}
+
+
+/* =====================================================
+   LIBRARY
+====================================================== */
+
+#libraryPage{
+
+    max-width:
+        1280px;
+
+    margin:auto;
+
+    padding:
+        55px
+        32px
+        90px;
+
+}
+
+.library-header{
+
+    display:flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        flex-end;
+
+    gap:30px;
+
+    margin-bottom:
+        45px;
+
+}
+
+.eyebrow{
+
+    color:
+        var(--accent);
+
+    font-size:9px;
+
+    letter-spacing:3px;
+
+    font-weight:700;
+
+}
+
+.library-title{
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-weight:500;
+
+    font-size:
+        clamp(40px,5vw,62px);
+
+    line-height:
+        1;
+
+    margin:
+        10px 0 15px;
+
+}
+
+.library-description{
+
+    color:
+        var(--muted);
+
+    font-size:13px;
+
+    line-height:
+        1.8;
+
+    max-width:
+        540px;
+
+}
+
+
+/* =====================================================
+   FILTERS
+====================================================== */
+
+.filters{
+
+    display:flex;
+
+    gap:7px;
+
+    overflow-x:auto;
+
+    margin-bottom:
+        35px;
+
+    padding-bottom:
+        5px;
+
+}
+
+.filter{
+
+    border:none;
+
+    background:
+        transparent;
+
+    color:
+        var(--muted);
+
+    padding:
+        10px 16px;
+
+    border-radius:
+        30px;
+
+    font-size:11px;
+
+    white-space:nowrap;
+
+}
+
+.filter:hover{
+
+    background:
+        #ebe4df;
+
+}
+
+.filter.active{
+
+    background:
+        var(--dark);
+
+    color:
+        white;
+
+}
+
+
+/* =====================================================
+   BOOK GRID
+====================================================== */
+
+.book-grid{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fill,minmax(250px,280px));
+
+    justify-content:
+        start;
+
+    gap:
+        25px;
+
+}
+
+
+/* =====================================================
+   BOOK CARD
+====================================================== */
+
+.book-card{
+
+    background:
+        white;
+
+    border:
+        1px solid rgba(0,0,0,.025);
+
+    border-radius:
+        20px;
+
+    padding:
+        10px;
+
+    box-shadow:
+        0 12px 50px
+        rgba(50,35,25,.045);
+
+    transition:
+        .3s ease;
+
+}
+
+.book-card:hover{
+
+    transform:
+        translateY(-6px);
+
+    box-shadow:
+        var(--shadow);
+
+}
+
+
+/* =====================================================
+   COVER
+====================================================== */
+
+.book-cover{
+
+    aspect-ratio:
+        .70;
+
+    border-radius:
+        14px;
+
+    position:
+        relative;
+
+    overflow:
+        hidden;
+
+    display:flex;
+
+    justify-content:
+        center;
+
+    align-items:
+        center;
+
+    text-align:
+        center;
+
+    padding:
+        30px;
+
+    color:white;
+
+    background:
+        linear-gradient(
+            145deg,
+            #c8aea1,
+            #866357
+        );
+
+}
+
+.book-cover::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:
+        14px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.4);
+
+    border-radius:
+        8px;
+
+}
+
+.book-cover.has-image{
+
+    background-size:
+        cover;
+
+    background-position:
+        center;
+
+}
+
+.book-cover.has-image::after{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+        linear-gradient(
+            to top,
+            rgba(0,0,0,.55),
+            rgba(0,0,0,.05)
+        );
+
+}
+
+.cover-classic{
+
+    background:
+        linear-gradient(
+            145deg,
+            #c9b0a3,
+            #89675b
+        );
+
+}
+
+.cover-rose{
+
+    background:
+        linear-gradient(
+            145deg,
+            #d7b1ae,
+            #986b68
+        );
+
+}
+
+.cover-sage{
+
+    background:
+        linear-gradient(
+            145deg,
+            #aebcae,
+            #657769
+        );
+
+}
+
+.cover-night{
+
+    background:
+        linear-gradient(
+            145deg,
+            #45403e,
+            #171616
+        );
+
+}
+
+.cover-cream{
+
+    background:
+        linear-gradient(
+            145deg,
+            #ded2bd,
+            #9b8565
+        );
+
+}
+
+.cover-content{
+
+    position:
+        relative;
+
+    z-index:3;
+
+}
+
+.cover-content small{
+
+    display:block;
+
+    font-size:8px;
+
+    letter-spacing:
+        3px;
+
+    margin-bottom:
+        20px;
+
+}
+
+.cover-content h3{
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-size:
+        25px;
+
+    font-weight:500;
+
+    line-height:
+        1.2;
+
+    margin-bottom:
+        12px;
+
+}
+
+.cover-content span{
+
+    font-size:10px;
+
+    opacity:.9;
+
+}
+
+
+/* =====================================================
+   BOOK INFO
+====================================================== */
+
+.book-info{
+
+    padding:
+        15px 6px 6px;
+
+}
+
+.book-info-title{
+
+    font-size:
+        15px;
+
+    font-weight:
+        600;
+
+    margin-bottom:
+        5px;
+
+}
+
+.book-info-meta{
+
+    color:
+        var(--muted);
+
+    font-size:
+        10px;
+
+}
+
+.book-actions{
+
+    display:grid;
+
+    grid-template-columns:
+        1fr 1fr 38px;
+
+    gap:6px;
+
+    margin-top:
+        14px;
+
+}
+
+.book-actions button{
+
+    border:none;
+
+    border-radius:
+        9px;
+
+    padding:
+        9px 5px;
+
+    font-size:
+        10px;
+
+    font-weight:
+        600;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:5px;
+
+}
+
+.open-book{
+
+    background:
+        var(--dark);
+
+    color:white;
+
+}
+
+.edit-book{
+
+    background:
+        #f0e8e3;
+
+    color:
+        var(--accent-dark);
+
+}
+
+.delete-book{
+
+    background:
+        #faeeee;
+
+    color:
+        var(--danger);
+
+}
+
+
+/* =====================================================
+   EMPTY
+====================================================== */
+
+.empty-library{
+
+    text-align:
+        center;
+
+    padding:
+        110px 20px;
+
+}
+
+.empty-library .empty-icon{
+
+    width:
+        65px;
+
+    height:
+        65px;
+
+    margin:
+        0 auto 22px;
+
+    border-radius:
+        50%;
+
+    background:
+        #eee6e1;
+
+    color:
+        var(--accent);
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+}
+
+.empty-library h2{
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-size:
+        30px;
+
+    font-weight:
+        500;
+
+    margin-bottom:
+        10px;
+
+}
+
+.empty-library p{
+
+    color:
+        var(--muted);
+
+    font-size:
+        12px;
+
+    line-height:
+        1.7;
+
+    max-width:
+        430px;
+
+    margin:
+        0 auto 25px;
+
+}
+
+
+/* =====================================================
+   BUILDER
+====================================================== */
+
+#builderPage{
+
+    min-height:
+        100vh;
+
+    background:
+        var(--background);
+
+}
+
+.builder-header{
+
+    height:
+        72px;
+
+    background:
+        white;
+
+    border-bottom:
+        1px solid var(--line);
+
+    display:grid;
+
+    grid-template-columns:
+        1fr auto 1fr;
+
+    align-items:
+        center;
+
+    padding:
+        0 28px;
+
+}
+
+.builder-left{
+    justify-self:start;
+}
+
+.builder-right{
+    justify-self:end;
+}
+
+.builder-center{
+    text-align:center;
+}
+
+.builder-center span{
+
+    display:block;
+
+    font-size:8px;
+
+    letter-spacing:
+        2px;
+
+    color:
+        var(--muted);
+
+}
+
+.builder-center strong{
+
+    display:block;
+
+    font-size:
+        13px;
+
+    margin-top:
+        2px;
+
+}
+
+
+/* =====================================================
+   BUILDER BODY
+====================================================== */
+
+.builder-body{
+
+    display:grid;
+
+    grid-template-columns:
+        220px
+        minmax(400px,1fr)
+        420px;
+
+    min-height:
+        calc(100vh - 72px);
+
+}
+
+
+/* =====================================================
+   SIDEBAR
+====================================================== */
+
+.builder-sidebar{
+
+    background:
+        #f0ebe7;
+
+    border-right:
+        1px solid var(--line);
+
+    padding:
+        25px 18px;
+
+}
+
+.mini-cover{
+
+    aspect-ratio:
+        .70;
+
+    width:
+        100%;
+
+    border-radius:
+        11px;
+
+    color:white;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    text-align:center;
+
+    padding:
+        20px;
+
+    position:
+        relative;
+
+    overflow:hidden;
+
+    margin-bottom:
+        25px;
+
+}
+
+.mini-cover::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:
+        10px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.35);
+
+}
+
+.mini-cover-content{
+
+    position:
+        relative;
+
+    z-index:2;
+
+}
+
+.mini-cover small{
+
+    display:block;
+
+    font-size:7px;
+
+    letter-spacing:
+        2px;
+
+    margin-bottom:
+        10px;
+
+}
+
+.mini-cover strong{
+
+    display:block;
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-weight:
+        500;
+
+    font-size:
+        18px;
+
+    line-height:
+        1.3;
+
+}
+
+.mini-cover span{
+
+    display:block;
+
+    font-size:
+        9px;
+
+    margin-top:
+        10px;
+
+}
+
+.step-list{
+
+    display:flex;
+
+    flex-direction:
+        column;
+
+    gap:4px;
+
+}
+
+.step-button{
+
+    width:100%;
+
+    border:none;
+
+    background:
+        transparent;
+
+    color:
+        var(--muted);
+
+    text-align:left;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    padding:
+        11px;
+
+    border-radius:
+        9px;
+
+    font-size:
+        10px;
+
+}
+
+.step-button:hover{
+
+    background:
+        rgba(255,255,255,.6);
+
+}
+
+.step-button.active{
+
+    background:
+        white;
+
+    color:
+        var(--text);
+
+    font-weight:
+        600;
+
+}
+
+.step-number{
+
+    width:
+        24px;
+
+    font-size:
+        8px;
+
+}
+
+
+/* =====================================================
+   EDITOR
+====================================================== */
+
+.editor{
+
+    width:
+        100%;
+
+    max-width:
+        760px;
+
+    margin:
+        auto;
+
+    padding:
+        55px clamp(25px,5vw,80px);
+
+}
+
+.editor-label{
+
+    color:
+        var(--accent);
+
+    font-size:
+        9px;
+
+    letter-spacing:
+        2px;
+
+    font-weight:
+        700;
+
+}
+
+.editor-title{
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-size:
+        35px;
+
+    font-weight:
+        500;
+
+    line-height:
+        1.2;
+
+    margin:
+        8px 0 35px;
+
+}
+
+.guide{
+
+    background:
+        #f3ebe6;
+
+    padding:
+        18px;
+
+    border-radius:
+        14px;
+
+    margin-bottom:
+        25px;
+
+}
+
+.guide-title{
+
+    font-size:
+        12px;
+
+    font-weight:
+        700;
+
+    margin-bottom:
+        7px;
+
+}
+
+.guide-text{
+
+    color:
+        #766c66;
+
+    font-size:
+        12px;
+
+    line-height:
+        1.75;
+
+}
+
+.form-group{
+
+    margin-bottom:
+        22px;
+
+}
+
+.form-label{
+
+    display:block;
+
+    font-size:
+        11px;
+
+    font-weight:
+        600;
+
+    margin-bottom:
+        8px;
+
+}
+
+.input,
+.textarea,
+.select{
+
+    width:
+        100%;
+
+    background:
+        white;
+
+    border:
+        1px solid var(--line);
+
+    border-radius:
+        11px;
+
+    padding:
+        13px 14px;
+
+    outline:
+        none;
+
+    color:
+        var(--text);
+
+    transition:
+        .2s;
+
+}
+
+.textarea{
+
+    min-height:
+        145px;
+
+    resize:
+        vertical;
+
+    line-height:
+        1.8;
+
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus{
+
+    border-color:
+        var(--accent);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(164,119,102,.08);
+
+}
+
+.helper{
+
+    color:
+        var(--muted);
+
+    font-size:
+        10px;
+
+    line-height:
+        1.6;
+
+    margin-top:
+        7px;
+
+}
+
+.word-counter{
+
+    color:
+        var(--muted);
+
+    font-size:
+        10px;
+
+    margin-top:
+        6px;
+
+}
+
+.word-counter.over-limit{
+
+    color:
+        #a05d4d;
+
+    font-weight:
+        600;
+
+}
+
+.textarea.is-full{
+
+    border-color:
+        var(--accent);
+
+    background:
+        #fcf8f5;
+
+}
+
+.add-page-button{
+
+    margin-top:
+        10px;
+
+    padding:
+        9px 12px;
+
+    border:
+        1px dashed var(--accent);
+
+    border-radius:
+        8px;
+
+    background:
+        transparent;
+
+    color:
+        var(--accent);
+
+    font-size:
+        10px;
+
+    cursor:
+        pointer;
+
+}
+
+.add-page-button:hover{
+
+    background:
+        rgba(164,119,102,.08);
+
+}
+
+
+/* =====================================================
+   SIZE CHOICE
+====================================================== */
+
+.size-options{
+
+    display:grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:
+        12px;
+
+}
+
+.size-option{
+
+    position:
+        relative;
+
+}
+
+.size-option input{
+
+    display:none;
+
+}
+
+.size-card{
+
+    display:flex;
+
+    align-items:
+        center;
+
+    gap:
+        13px;
+
+    border:
+        1px solid var(--line);
+
+    background:
+        white;
+
+    border-radius:
+        13px;
+
+    padding:
+        15px;
+
+    cursor:pointer;
+
+    transition:
+        .2s;
+
+}
+
+.size-card:hover{
+
+    border-color:
+        #c9b4aa;
+
+}
+
+.size-option input:checked + .size-card{
+
+    border-color:
+        var(--accent);
+
+    background:
+        #fbf7f4;
+
+    box-shadow:
+        0 0 0 2px
+        rgba(164,119,102,.08);
+
+}
+
+.size-visual{
+
+    width:
+        28px;
+
+    height:
+        38px;
+
+    border:
+        1.5px solid var(--accent);
+
+    border-radius:
+        2px;
+
+}
+
+.size-visual.landscape{
+
+    width:
+        42px;
+
+    height:
+        29px;
+
+}
+
+.size-card strong{
+
+    display:block;
+
+    font-size:
+        11px;
+
+}
+
+.size-card span{
+
+    display:block;
+
+    color:
+        var(--muted);
+
+    font-size:
+        9px;
+
+    margin-top:
+        3px;
+
+}
+
+
+/* =====================================================
+   PHOTO UPLOAD
+====================================================== */
+
+.photo-upload{
+
+    display:block;
+
+    border:
+        1px dashed #cdbeb6;
+
+    background:
+        white;
+
+    border-radius:
+        13px;
+
+    padding:
+        30px;
+
+    text-align:
+        center;
+
+    cursor:pointer;
+
+    color:
+        var(--muted);
+
+}
+
+.photo-upload:hover{
+
+    background:
+        #fdfaf8;
+
+}
+
+.photo-upload input{
+
+    display:none;
+
+}
+
+.photo-upload svg{
+
+    margin-bottom:
+        9px;
+
+}
+
+.photo-preview{
+
+    width:
+        100%;
+
+    max-height:
+        240px;
+
+    object-fit:
+        cover;
+
+    border-radius:
+        11px;
+
+    margin-top:
+        12px;
+
+}
+
+
+/* =====================================================
+   EDITOR NAVIGATION
+====================================================== */
+
+.editor-navigation{
+
+    display:flex;
+
+    justify-content:
+        space-between;
+
+    gap:
+        12px;
+
+    padding-top:
+        25px;
+
+    margin-top:
+        40px;
+
+    border-top:
+        1px solid var(--line);
+
+}
+
+
+/* =====================================================
+   LIVE PREVIEW
+====================================================== */
+
+.live-preview{
+
+    background:
+        #e9e3df;
+
+    padding:
+        30px;
+
+    display:flex;
+
+    flex-direction:
+        column;
+
+    align-items:
+        center;
+
+}
+
+.live-label{
+
+    font-size:
+        8px;
+
+    letter-spacing:
+        2px;
+
+    color:
+        #8b7e76;
+
+    margin-bottom:
+        20px;
+
+}
+
+.preview-book{
+
+    width:
+        min(100%,340px);
+
+    aspect-ratio:
+        .70;
+
+    transition:
+        .35s;
+
+}
+
+.preview-book.landscape{
+
+    width:
+        min(100%,390px);
+
+    aspect-ratio:
+        1.414;
+
+}
+
+.preview-page{
+
+    width:
+        100%;
+
+    height:
+        100%;
+
+    background:
+        #fffdf9;
+
+    box-shadow:
+        0 30px 70px
+        rgba(40,25,15,.15);
+
+    display:flex;
+
+    justify-content:
+        center;
+
+    align-items:
+        center;
+
+    text-align:
+        center;
+
+    padding:
+        40px;
+
+    position:
+        relative;
+
+    overflow:
+        hidden;
+
+}
+
+.preview-page::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:
+        15px;
+
+    border:
+        1px solid #ddd2ca;
+
+}
+
+.preview-content{
+
+    position:
+        relative;
+
+    z-index:
+        2;
+
+    max-width:
+        85%;
+
+}
+
+.preview-content small{
+
+    font-size:
+        7px;
+
+    letter-spacing:
+        3px;
+
+    color:
+        var(--accent);
+
+}
+
+.preview-content h3{
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-size:
+        29px;
+
+    font-weight:
+        500;
+
+    line-height:
+        1.2;
+
+    margin:
+        18px 0 12px;
+
+}
+
+.preview-content p{
+
+    color:
+        #827873;
+
+    font-size:
+        11px;
+
+    line-height:
+        1.8;
+
+    white-space:
+        pre-line;
+
+}
+
+
+/* =====================================================
+   READER
+====================================================== */
+
+#readerPage{
+
+    position:
+        fixed;
+
+    inset:
+        0;
+
+    z-index:
+        100;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #3b3633,
+            #252220 55%,
+            #151413
+        );
+
+    color:
+        white;
+
+}
+
+.reader-header{
+
+    height:
+        70px;
+
+    border-bottom:
+        1px solid
+        rgba(255,255,255,.08);
+
+    display:grid;
+
+    grid-template-columns:
+        1fr auto 1fr;
+
+    align-items:
+        center;
+
+    padding:
+        0 28px;
+
+}
+
+.reader-close{
+
+    justify-self:
+        start;
+
+    border:none;
+
+    background:
+        transparent;
+
+    color:
+        rgba(255,255,255,.65);
+
+    display:flex;
+
+    align-items:
+        center;
+
+    gap:
+        8px;
+
+    font-size:
+        11px;
+
+}
+
+.reader-title{
+
+    text-align:
+        center;
+
+}
+
+.reader-title small{
+
+    display:block;
+
+    font-size:
+        7px;
+
+    letter-spacing:
+        3px;
+
+    opacity:
+        .45;
+
+}
+
+.reader-title strong{
+
+    display:block;
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-size:
+        17px;
+
+    font-weight:
+        400;
+
+    margin-top:
+        3px;
+
+}
+
+.reader-tools{
+
+    justify-self:
+        end;
+
+    display:flex;
+
+    gap:
+        7px;
+
+}
+
+.reader-tool{
+
+    border:
+        1px solid
+        rgba(255,255,255,.10);
+
+    background:
+        rgba(255,255,255,.05);
+
+    color:
+        rgba(255,255,255,.75);
+
+    padding:
+        9px 12px;
+
+    border-radius:
+        9px;
+
+    display:flex;
+
+    align-items:
+        center;
+
+    gap:
+        6px;
+
+    font-size:
+        9px;
+
+}
+
+.reader-tool:hover{
+
+    background:
+        rgba(255,255,255,.10);
+
+}
+
+
+/* =====================================================
+   READER STAGE
+====================================================== */
+
+.reader-stage{
+
+    height:
+        calc(100vh - 140px);
+
+    display:flex;
+
+    justify-content:
+        center;
+
+    align-items:
+        center;
+
+    gap:
+        35px;
+
+    padding:
+        25px;
+
+    overflow:
+        hidden;
+
+}
+
+.reader-book{
+
+    height:
+        560px;
+
+    width:
+        396px;
+
+    flex:
+        0 0 396px;
+
+    aspect-ratio:
+        396 / 560;
+
+    perspective:
+        2200px;
+
+}
+
+.reader-book.landscape{
+
+    height:
+        396px;
+
+    width:
+        560px;
+
+    flex-basis:
+        560px;
+
+    aspect-ratio:
+        560 / 396;
+
+}
+
+
+/* =====================================================
+   PAPER
+====================================================== */
+
+.paper{
+
+    width:
+        100%;
+
+    height:
+        100%;
+
+    position:
+        relative;
+
+    transform-style:
+        preserve-3d;
+
+    transform-origin:
+        left center;
+
+    transition:
+        transform .8s
+        cubic-bezier(.22,.61,.36,1);
+
+    background:
+        #fffdf9;
+
+    box-shadow:
+        0 40px 100px
+        rgba(0,0,0,.45);
+
+}
+
+
+/*
+   This creates the feeling that the sheet
+   itself is opening.
+*/
+
+.paper::after{
+
+    content:"";
+
+    position:absolute;
+
+    top:0;
+
+    bottom:0;
+
+    right:0;
+
+    width:
+        18px;
+
+    background:
+        linear-gradient(
+            to right,
+            rgba(0,0,0,.025),
+            rgba(0,0,0,.10)
+        );
+
+    pointer-events:none;
+
+}
+
+
+/* =====================================================
+   PAPER CONTENT
+====================================================== */
+
+.paper-page{
+
+    position:
+        absolute;
+
+    inset:
+        0;
+
+    background:
+        #fffdf9;
+
+    color:
+        var(--text);
+
+    display:flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    text-align:
+        center;
+
+    padding:
+        8% 10%;
+
+    box-sizing:
+        border-box;
+    overflow:
+        hidden;
+
+    backface-visibility:
+        hidden;
+
+}
+
+.paper-page:not(.cover-page){
+
+    align-items:
+        center;
+
+}
+
+.paper-page.centered-page{
+
+    align-items:
+        center;
+
+}
+
+.paper-page.cover-page{
+
+    align-items:
+        center;
+
+    background-size:
+        cover;
+
+    background-position:
+        center;
+
+    color:
+        white;
+
+}
+
+.paper-page.cover-page::after{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+        linear-gradient(
+            to top,
+            rgba(0,0,0,.68),
+            rgba(0,0,0,.05) 65%
+        );
+
+}
+
+.paper-page::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:
+        5%;
+
+    border:
+        1px solid #ded3cb;
+
+}
+
+.paper-inner{
+
+    position:
+        relative;
+
+    z-index:
+        2;
+
+    max-width:
+        82%;
+
+    width:
+        100%;
+
+    max-height:
+        92%;
+
+    overflow:
+        hidden;
+
+    text-align:
+        center;
+
+    scrollbar-width:
+        none;
+
+}
+
+.paper-inner::-webkit-scrollbar{
+
+    display:
+        none;
+
+}
+
+.paper-page:not(.cover-page) .paper-inner{
+
+    width:
+        100%;
+
+    max-width:
+        none;
+
+    margin:
+        0 auto;
+
+}
+
+.paper-page.centered-page .paper-inner{
+
+    margin:
+        0 auto;
+
+}
+
+.paper-page.cover-page .paper-inner{
+
+    width:
+        100%;
+
+    max-width:
+        none;
+
+    margin:
+        0 auto;
+
+    color:
+        white;
+
+}
+
+.paper-page.centered-page .paper-inner p{
+
+    text-align:
+        center;
+
+}
+
+.paper-page:not(.cover-page) .paper-inner h2{
+
+    margin:
+        8px auto 12px;
+
+}
+
+.paper-inner small{
+
+    display:
+        block;
+
+    color:
+        var(--accent);
+
+    font-size:
+        8px;
+
+    line-height:
+        1.3;
+
+    white-space:
+        nowrap;
+
+    overflow:
+        hidden;
+
+    text-overflow:
+        ellipsis;
+
+    max-width:
+        100%;
+
+    letter-spacing:
+        3px;
+
+}
+
+.paper-inner h2{
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-size:
+        30px;
+
+    line-height:
+        1.18;
+
+    max-height:
+        2.36em;
+
+    overflow:
+        hidden;
+
+    display:
+        -webkit-box;
+
+    -webkit-box-orient:
+        vertical;
+
+    -webkit-line-clamp:
+        2;
+
+    line-clamp:
+        2;
+
+    overflow-wrap:
+        anywhere;
+
+    font-weight:
+        500;
+
+    color:
+        var(--text);
+
+    margin:
+        8px auto 12px;
+
+}
+
+.paper-page.cover-page .paper-inner h2,
+.paper-page.cover-page .paper-inner p,
+.paper-page.cover-page .paper-inner small{
+
+    color:
+        white;
+
+}
+
+.paper-inner p{
+
+    color:
+        #756c66;
+
+    font-size:
+        13px;
+
+    line-height:
+        1.6;
+
+    text-align:
+        justify;
+
+    margin:
+        0 auto;
+
+    max-width:
+        100%;
+
+    overflow-wrap:
+        anywhere;
+
+    white-space:
+        pre-line;
+
+}
+
+.paper-date{
+
+    display:block;
+
+    color:
+        #a09690;
+
+    font-size:
+        10px;
+
+    margin-top:
+        18px;
+
+}
+
+
+/* =====================================================
+   PAGE IMAGE
+====================================================== */
+
+.paper-photo{
+    width:
+        min(300px,80%);
+
+    max-height:
+        220px;
+
+    object-fit:
+        cover;
+
+    border-radius:
+        3px;
+
+    margin:
+        0 auto 25px;
+
+    box-shadow:
+        0 20px 40px
+        rgba(0,0,0,.12);
+
+}
+
+
+/* =====================================================
+   FLIP ANIMATION
+====================================================== */
+
+.paper.flip-next{
+
+    animation:
+        pageOpenNext .85s
+        cubic-bezier(.22,.61,.36,1);
+
+}
+
+.paper.flip-prev{
+
+    animation:
+        pageOpenPrev .85s
+        cubic-bezier(.22,.61,.36,1);
+
+}
+
+
+@keyframes pageOpenNext{
+
+    0%{
+
+        transform:
+            rotateY(0deg);
+
+    }
+
+    35%{
+
+        transform:
+            rotateY(-45deg);
+
+    }
+
+    65%{
+
+        transform:
+            rotateY(-125deg);
+
+    }
+
+    100%{
+
+        transform:
+            rotateY(0deg);
+
+    }
+
+}
+
+
+@keyframes pageOpenPrev{
+
+    0%{
+
+        transform:
+            rotateY(0deg);
+
+    }
+
+    35%{
+
+        transform:
+            rotateY(45deg);
+
+    }
+
+    65%{
+
+        transform:
+            rotateY(125deg);
+
+    }
+
+    100%{
+
+        transform:
+            rotateY(0deg);
+
+    }
+
+}
+
+
+/* =====================================================
+   READER ARROWS
+====================================================== */
+
+.reader-arrow{
+
+    width:
+        50px;
+
+    height:
+        50px;
+
+    flex:none;
+
+    border:
+        1px solid
+        rgba(255,255,255,.10);
+
+    border-radius:
+        50%;
+
+    background:
+        rgba(255,255,255,.05);
+
+    color:white;
+
+    display:flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+}
+
+.reader-arrow:hover{
+
+    background:
+        rgba(255,255,255,.13);
+
+    transform:
+        scale(1.04);
+
+}
+
+
+/* =====================================================
+   READER BOTTOM
+====================================================== */
+
+.reader-bottom{
+
+    height:
+        70px;
+
+    display:flex;
+
+    justify-content:
+        center;
+
+    align-items:
+        center;
+
+    gap:
+        20px;
+
+}
+
+.reader-bottom button{
+
+    background:
+        transparent;
+
+    color:white;
+
+    border:none;
+
+}
+
+.reader-dots{
+
+    display:flex;
+
+    gap:
+        6px;
+
+}
+
+.reader-dot{
+
+    width:
+        5px;
+
+    height:
+        5px;
+
+    border-radius:
+        50%;
+
+    background:
+        rgba(255,255,255,.25);
+
+}
+
+.reader-dot.active{
+
+    width:
+        18px;
+
+    border-radius:
+        5px;
+
+    background:
+        white;
+
+}
+
+
+/* =====================================================
+   MODAL
+====================================================== */
+
+.modal{
+
+    position:
+        fixed;
+
+    inset:
+        0;
+
+    z-index:
+        300;
+
+    display:none;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    padding:
+        20px;
+
+    background:
+        rgba(20,15,12,.5);
+
+    backdrop-filter:
+        blur(10px);
+
+}
+
+.modal.show{
+
+    display:flex;
+
+}
+
+.modal-box{
+
+    width:
+        min(100%,400px);
+
+    background:
+        white;
+
+    border-radius:
+        20px;
+
+    padding:
+        35px;
+
+    text-align:
+        center;
+
+    position:
+        relative;
+
+    box-shadow:
+        var(--shadow);
+
+}
+
+.modal-close{
+
+    position:absolute;
+
+    top:
+        14px;
+
+    right:
+        17px;
+
+    background:
+        transparent;
+
+    border:none;
+
+    color:
+        var(--muted);
+
+}
+
+.modal-icon{
+
+    width:
+        55px;
+
+    height:
+        55px;
+
+    border-radius:
+        50%;
+
+    background:
+        #f6ece8;
+
+    color:
+        var(--accent);
+
+    display:flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    margin:
+        0 auto 18px;
+
+}
+
+.modal-box h3{
+
+    font-family:
+        "Playfair Display",
+        serif;
+
+    font-size:
+        26px;
+
+    font-weight:
+        500;
+
+    margin-bottom:
+        8px;
+
+}
+
+.modal-box p{
+
+    color:
+        var(--muted);
+
+    font-size:
+        12px;
+
+    line-height:
+        1.7;
+
+}
+
+.modal-actions{
+
+    display:flex;
+
+    gap:
+        10px;
+
+    margin-top:
+        25px;
+
+}
+
+.modal-actions button{
+
+    flex:
+        1;
+
+}
+
+
+/* =====================================================
+   TOAST
+====================================================== */
+
+.toast{
+
+    position:
+        fixed;
+
+    left:
+        50%;
+
+    bottom:
+        25px;
+
+    transform:
+        translate(-50%,30px);
+
+    opacity:
+        0;
+
+    pointer-events:
+        none;
+
+    z-index:
+        500;
+
+    background:
+        var(--dark);
+
+    color:white;
+
+    padding:
+        12px 18px;
+
+    border-radius:
+        30px;
+
+    font-size:
+        11px;
+
+    transition:
+        .3s;
+
+}
+
+.toast.show{
+
+    opacity:
+        1;
+
+    transform:
+        translate(-50%,0);
+
+}
+
+
+/* =====================================================
+   RESPONSIVE
+====================================================== */
+
+@media(max-width:1150px){
+
+    .book-grid{
+
+        grid-template-columns:
+            repeat(auto-fill,minmax(230px,280px));
+
+    }
+
+    .builder-body{
+
+        grid-template-columns:
+            190px 1fr;
+
+    }
+
+    .live-preview{
+
+        display:none;
+
+    }
+
+}
+
+
+@media(max-width:720px){
+
+    #libraryPage{
+
+        padding:
+            35px 18px 60px;
+
+    }
+
+    .library-header{
+
+        flex-direction:
+            column;
+
+        align-items:
+            flex-start;
+
+    }
+
+    .library-header .btn{
+
+        width:
+            100%;
+
+    }
+
+    .book-grid{
+
+        grid-template-columns:
+            repeat(2,1fr);
+
+        gap:
+            12px;
+
+    }
+
+    .book-cover h3{
+
+        font-size:
+            19px;
+
+    }
+
+    .builder-header{
+
+        padding:
+            0 15px;
+
+        grid-template-columns:
+            auto 1fr auto;
+
+    }
+
+    .builder-center{
+
+        display:none;
+
+    }
+
+    .builder-body{
+
+        display:block;
+
+    }
+
+    .builder-sidebar{
+
+        display:none;
+
+    }
+
+    .editor{
+
+        padding:
+            35px 20px;
+
+    }
+
+    .editor-title{
+
+        font-size:
+            29px;
+
+    }
+
+    .size-options{
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+    .reader-header{
+
+        padding:
+            0 14px;
+
+    }
+
+    .reader-tools{
+
+        gap:
+            4px;
+
+    }
+
+    .reader-tool span{
+
+        display:none;
+
+    }
+
+    .reader-tool{
+
+        padding:
+            9px;
+
+    }
+
+    .reader-title{
+
+        display:none;
+
+    }
+
+    .reader-stage{
+
+        position:
+            relative;
+
+        height:
+            calc(100dvh - 140px);
+
+        padding:
+            0;
+
+        overflow:
+            hidden;
+
+    }
+
+    .reader-book{
+
+        position:
+            absolute;
+
+        left:
+            50%;
+
+        top:
+            50%;
+
+        transform:
+            translate(-50%,-50%)
+            scale(var(--reader-scale,1));
+
+        transform-origin:
+            center center;
+
+    }
+
+    .reader-arrow{
+
+        position:
+            absolute;
+
+        top:
+            50%;
+
+        z-index:
+            4;
+
+        transform:
+            translateY(-50%);
+
+    }
+
+    .reader-arrow:first-child{
+
+        left:
+            8px;
+
+    }
+
+    .reader-arrow:last-child{
+
+        right:
+            8px;
+
+    }
+
+}
+
+
+@media(max-width:430px){
+
+    .book-grid{
+
+        grid-template-columns:
+            1fr 1fr;
+
+    }
+
+    .book-actions{
+
+        grid-template-columns:
+            1fr 38px;
+
+    }
+
+    .edit-book{
+
+        display:none!important;
+
+    }
+
+    .book-cover{
+
+        padding:
+            20px 10px;
+
+    }
+
+    .book-cover h3{
+
+        font-size:
+            17px;
+
+    }
+
+}
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="asset/lovalove-premium.css">
+<script src="asset/lovalove-fx.js" defer></script>
+</head>
+
+
+<body data-ll-game="book" data-ll-family="editorial">
+<div class="ll-intro-gate" id="llIntroGate">
+    <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+    <div class="ll-unified-splash">
+        <div class="ll-splash-art">
+            <img src="asset/couplebook.png" alt="Couple Book">
+        </div>
+        <h1>COUPLE BOOK</h1>
+        <p class="opening-subtitle">Abadikan kenangan, cerita, dan foto manis kalian dalam buku digital bersama!</p>
+        <div class="ll-intro-actions">
+            <button class="btn-action" type="button" onclick="document.getElementById('llIntroGate').classList.add('hidden'); if(typeof createBook==='function') createBook();"><i class="fa-solid fa-book-medical"></i> Buat Book Baru</button>
+            <button class="ll-splash-rules-btn" type="button" onclick="document.getElementById('llIntroGate').classList.add('hidden'); if(typeof showLibrary==='function') showLibrary(); else if(typeof backToLibrary==='function') backToLibrary();"><i class="fa-solid fa-book-open"></i> Perpustakaan Kami</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     LIBRARY
+====================================================== -->
+
+<section id="welcomePage" class="hidden" style="display:none !important" aria-hidden="true"></section>
+
+
+<section
+    id="libraryPage"
+    class="hidden">
+
+
+    <header class="library-header">
+
+        <div>
+
+            <div class="eyebrow">
+                COUPLE BOOK
+            </div>
+
+            <h1 class="library-title">
+                Perpustakaan Saya
+            </h1>
+
+            <p class="library-description">
+                Tempat semua cerita, kenangan, dan perjalanan
+                yang pernah kamu abadikan bersama pasangan.
+            </p>
+
+        </div>
+
+
+        <button
+            class="btn btn-dark"
+            onclick="createBook()">
+
+            <i data-lucide="plus" class="icon"></i>
+
+            Buat Book Baru
+
+        </button>
+
+    </header>
+
+
+    <!-- FILTER TOOLBAR -->
+
+    <div class="ll-lib-toolbar">
+        <div class="filters" id="libraryFilters">
+
+            <button
+                class="filter active"
+                onclick="setFilter('all',this)">
+                Semua
+            </button>
+
+            <button
+                class="filter"
+                onclick="setFilter('Love Story',this)">
+                Love Story
+            </button>
+
+            <button
+                class="filter"
+                onclick="setFilter('Anniversary',this)">
+                Anniversary
+            </button>
+
+            <button
+                class="filter"
+                onclick="setFilter('Birthday',this)">
+                Birthday
+            </button>
+
+            <button
+                class="filter"
+                onclick="setFilter('Couple Growth',this)">
+                Couple Growth
+            </button>
+
+            <span id="customCategoryPills" class="ll-custom-cat-pills"></span>
+
+            <button
+                type="button"
+                class="filter ll-add-cat-btn"
+                id="addCustomCatBtn"
+                onclick="openCustomCatModal()">
+                <i class="fa-solid fa-plus"></i> Kategori (<span id="customCatCount">0</span>/2)
+            </button>
+
+        </div>
+    </div>
+
+    <!-- CUSTOM CATEGORY MODAL -->
+    <div id="customCatModal" class="ll-cat-create-overlay hidden" role="dialog" aria-modal="true">
+        <div class="ll-cat-create-box">
+            <div class="ll-cat-kicker">KATEGORI PRIBADI (MAKS. 2)</div>
+            <h3><i class="fa-solid fa-tag"></i> Buat Kategori Sendiri</h3>
+            <p>Tambahkan kategori khusus untuk mengelompokkan buku kenangan kalian.</p>
+            <input type="text" id="customCatInput" maxlength="24" placeholder="Contoh: Liburan, Kencan, Catatan..." />
+            <div class="ll-cat-create-actions">
+                <button type="button" class="btn btn-light" onclick="closeCustomCatModal()">Batal</button>
+                <button type="button" class="btn btn-dark" onclick="saveCustomCategory()">Simpan Kategori</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- BOOK GRID -->
+
+    <div
+        id="bookGrid"
+        class="book-grid">
+    </div>
+
+
+    <!-- EMPTY -->
+
+    <div
+        id="emptyLibrary"
+        class="empty-library">
+
+        <div class="empty-icon">
+
+            <i data-lucide="library"></i>
+
+        </div>
+
+        <h2>
+            Perpustakaanmu masih kosong
+        </h2>
+
+        <p>
+            Yuk mulai abadikan perjalanan kalian
+            dalam sebuah buku yang hanya menjadi milik kalian.
+        </p>
+
+        <button
+            class="btn btn-dark"
+            onclick="createBook()">
+
+            <i data-lucide="plus"></i>
+
+            Buat Book Pertama
+
+        </button>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     BUILDER
+====================================================== -->
+
+<section
+    id="builderPage"
+    class="hidden">
+
+
+    <header class="builder-header">
+
+
+        <div class="builder-left">
+
+            <button
+                class="btn btn-light"
+                onclick="backToLibrary()">
+
+                <i data-lucide="arrow-left"></i>
+
+                Perpustakaan
+
+            </button>
+
+        </div>
+
+
+        <div class="builder-center">
+
+            <span>
+                BOOK BUILDER
+            </span>
+
+            <strong id="stepCounter">
+                01 / 08
+            </strong>
+
+        </div>
+
+
+        <div class="builder-right">
+
+            <button
+                class="btn btn-accent"
+                onclick="saveBook()">
+
+                <i data-lucide="save"></i>
+
+                Simpan Book
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+
+    <div class="builder-body">
+
+
+        <!-- SIDEBAR -->
+
+        <aside class="builder-sidebar">
+
+
+            <div
+                id="miniCover"
+                class="mini-cover cover-classic">
+
+                <div class="mini-cover-content">
+
+                    <small>
+                        OUR STORY
+                    </small>
+
+                    <strong id="miniTitle">
+                        Our Little Story
+                    </strong>
+
+                    <span id="miniNames">
+                        Nama Kalian
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="stepList"
+                class="step-list">
+            </div>
+
+        </aside>
+
+
+
+        <!-- EDITOR -->
+
+        <main class="editor">
+
+
+            <div
+                id="editorLabel"
+                class="editor-label">
+                01 · COVER
+            </div>
+
+
+            <h2
+                id="editorTitle"
+                class="editor-title">
+
+                Buat cover buku kalian
+
+            </h2>
+
+
+            <div
+                id="editorContent">
+            </div>
+
+
+        </main>
+
+
+
+        <!-- PREVIEW -->
+
+        <aside class="live-preview">
+
+            <div class="live-label">
+                LIVE PREVIEW
+            </div>
+
+
+            <div
+                id="previewBook"
+                class="preview-book">
+
+                <div
+                    id="previewPage"
+                    class="preview-page">
+                </div>
+
+            </div>
+
+            <div class="ll-preview-nav">
+                <button
+                    id="previousButton"
+                    class="btn btn-light"
+                    type="button"
+                    onclick="previewPrevPage()">
+                    <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                </button>
+                <button
+                    id="previewSaveBtn"
+                    class="btn ll-preview-save-btn"
+                    type="button"
+                    onclick="saveBook()">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan
+                </button>
+                <button
+                    id="nextButton"
+                    class="btn btn-dark"
+                    type="button"
+                    onclick="previewNextPage()">
+                    Lanjutkan <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <div id="photoAdjustBar" class="ll-photo-adjust hidden">
+                <div class="ll-adj-row">
+                    <label><i class="fa-solid fa-magnifying-glass-plus"></i> Zoom</label>
+                    <input type="range" id="adjZoom" min="100" max="180" value="100" />
+                </div>
+                <div class="ll-adj-row">
+                    <label><i class="fa-solid fa-arrows-left-right"></i> Kiri–Kanan</label>
+                    <input type="range" id="adjPosX" min="0" max="100" value="50" />
+                </div>
+                <div class="ll-adj-row">
+                    <label><i class="fa-solid fa-arrows-up-down"></i> Atas–Bawah</label>
+                    <input type="range" id="adjPosY" min="0" max="100" value="50" />
+                </div>
+                <button type="button" class="ll-adj-reset" id="adjResetBtn"><i class="fa-solid fa-rotate-left"></i> Reset Posisi</button>
+            </div>
+
+        </aside>
+
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     READER / FLIPBOOK
+====================================================== -->
+
+<section
+    id="readerPage"
+    class="hidden">
+
+
+    <header class="reader-header">
+
+
+        <button
+            class="reader-close"
+            onclick="closeReader()">
+
+            <i data-lucide="arrow-left"></i>
+
+            Tutup Book
+
+        </button>
+
+
+        <div class="reader-title">
+
+            <small>
+                READING
+            </small>
+
+            <strong id="readerTitle">
+                Our Little Story
+            </strong>
+
+        </div>
+
+
+        <div class="reader-tools">
+
+
+            <button
+                class="reader-tool"
+                onclick="downloadPDF()">
+
+                <i
+                    data-lucide="download"
+                    class="icon-small">
+                </i>
+
+                <span>
+                    PDF
+                </span>
+
+            </button>
+
+
+            <button
+                class="reader-tool"
+                onclick="shareWhatsApp()">
+
+                <i
+                    data-lucide="message-circle"
+                    class="icon-small">
+                </i>
+
+                <span>
+                    WhatsApp
+                </span>
+
+            </button>
+
+
+        </div>
+
+    </header>
+
+
+
+    <main class="reader-stage">
+
+
+        <button
+            class="reader-arrow"
+            onclick="previousPage()">
+
+            <i data-lucide="chevron-left"></i>
+
+        </button>
+
+
+        <div
+            id="readerBook"
+            class="reader-book">
+
+            <div
+                id="paper"
+                class="paper">
+
+                <div
+                    id="paperContent"
+                    class="paper-page">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <button
+            class="reader-arrow"
+            onclick="nextPage()">
+
+            <i data-lucide="chevron-right"></i>
+
+        </button>
+
+
+    </main>
+
+
+
+    <div class="reader-bottom">
+
+
+        <button
+            onclick="previousPage()">
+
+            <i data-lucide="chevron-left"></i>
+
+        </button>
+
+
+        <div
+            id="readerDots"
+            class="reader-dots">
+        </div>
+
+
+        <button
+            onclick="nextPage()">
+
+            <i data-lucide="chevron-right"></i>
+
+        </button>
+
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =====================================================
+     DELETE MODAL
+====================================================== -->
+
+<div
+    id="deleteModal"
+    class="modal">
+
+
+    <div class="modal-box">
+
+
+        <button
+            class="modal-close"
+            onclick="closeDeleteModal()">
+
+            <i data-lucide="x"></i>
+
+        </button>
+
+
+        <div class="modal-icon">
+
+            <i data-lucide="trash-2"></i>
+
+        </div>
+
+
+        <h3>
+            Hapus Book?
+        </h3>
+
+
+        <p>
+            Book ini akan dihapus dari
+            Perpustakaan Saya.
+        </p>
+
+
+        <div class="modal-actions">
+
+            <button
+                class="btn btn-light"
+                onclick="closeDeleteModal()">
+
+                Batal
+
+            </button>
+
+
+            <button
+                class="btn btn-danger"
+                onclick="confirmDelete()">
+
+                Hapus
+
+            </button>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     TOAST
+====================================================== -->
+
+<div
+    id="toast"
+    class="toast">
+
+    Book berhasil disimpan
+
+</div>
+
+
+
+<script>
+
+/* =====================================================
+   DATA
+====================================================== */
+
+let books =
+    JSON.parse(
+        localStorage.getItem(
+            "coupleBookLibrary"
+        )
+    ) || [];
+
+
+let currentBook = null;
+
+let currentStep = 0;
+
+let currentReaderPage = 0;
+
+let deleteTarget = null;
+
+let currentFilter = "all";
+
+let isFlipping = false;
+
+const TITLE_PAGE_WORD_LIMIT = 110;
+const FULL_TEXT_PAGE_WORD_LIMIT = 135;
+
+const pageWordLimits = {
+
+    firstMeet: TITLE_PAGE_WORD_LIMIT,
+    firstMeetFeeling: 35,
+    becameUs: TITLE_PAGE_WORD_LIMIT,
+    favoriteMemory: TITLE_PAGE_WORD_LIMIT,
+    littleThings: TITLE_PAGE_WORD_LIMIT,
+    journey: TITLE_PAGE_WORD_LIMIT,
+    letter: TITLE_PAGE_WORD_LIMIT
+
+};
+
+function getContinuationLimit(key){
+
+    return FULL_TEXT_PAGE_WORD_LIMIT;
+
+}
+
+
+
+/* =====================================================
+   STEP CONFIG
+====================================================== */
+
+const BOOK_CATEGORY_PRESETS = {
+    "Love Story": {
+        tabs: ["01 · Cover", "02 · About Us", "03 · First Met", "04 · Official", "05 · Memories", "06 · Little Things", "07 · Journey", "08 · Letter"],
+        coverLabel: "OUR STORY",
+        aboutLabel: "THIS IS US",
+        firstMeet: { label: "HOW WE MET", title: "It all started here...", ph: "Contoh: Ceritakan bagaimana kalian pertama kali bertemu dan apa kesan pertamamu tentang dia..." },
+        becameUs: { label: "WHEN IT BECAME US", title: "And then, there was us.", ph: "Contoh: Ceritakan momen ketika kalian resmi bersama dan mulai melangkah berdua..." },
+        memory: { label: "FAVORITE MEMORY", title: "A memory worth keeping", ph: "Contoh: Ceritakan kenangan favorit yang paling membekas dan selalu bikin tersenyum..." },
+        littleThings: { label: "LITTLE THINGS", title: "The little things I love", ph: "Contoh: Tuliskan hal-hal kecil dari pasangan yang diam-diam paling kamu cintai..." },
+        journey: { label: "OUR JOURNEY", title: "We grew through it.", ph: "Contoh: Ceritakan perjalanan kalian dan bagaimana kalian saling menguatkan..." },
+        letter: { label: "A LETTER FOR YOU", title: "For you...", ph: "Contoh: Tulis surat hangat untuk pasanganmu yang ingin dia kenang selamanya..." }
+    },
+    "Anniversary": {
+        tabs: ["01 · Cover", "02 · Still Us", "03 · Highlights", "04 · Milestones", "05 · Best Date", "06 · Grateful", "07 · Next Year", "08 · Letter"],
+        coverLabel: "OUR ANNIVERSARY",
+        aboutLabel: "STILL US",
+        firstMeet: { label: "THIS YEAR'S HIGHLIGHTS", title: "Momen terbaik tahun ini", ph: "Contoh: Ceritakan momen-momen paling indah yang kalian lewati sepanjang tahun ini..." },
+        becameUs: { label: "OUR MILESTONES", title: "Langkah besar kita", ph: "Contoh: Pencapaian atau fase baru apa saja yang berhasil kalian lewati bersama tahun ini?" },
+        memory: { label: "FAVORITE DATE", title: "Kencan paling berkesan", ph: "Contoh: Ceritakan satu kencan atau perjalanan tahun ini yang paling ingin kamu ulang..." },
+        littleThings: { label: "GRATEFUL FOR YOU", title: "Hal yang aku syukuri", ph: "Contoh: Tuliskan hal-hal yang paling kamu syukuri dari kehadiran pasanganmu selama ini..." },
+        journey: { label: "OUR NEXT CHAPTER", title: "Impian kita ke depan", ph: "Contoh: Apa saja impian dan rencana yang ingin kalian wujudkan di tahun berikutnya?" },
+        letter: { label: "ANNIVERSARY LETTER", title: "Untuk tahun-tahun berikutnya...", ph: "Contoh: Tulis ucapan anniversary dan harapan terdalam untuk hubungan kalian..." }
+    },
+    "Birthday": {
+        tabs: ["01 · Cover", "02 · About You", "03 · Special You", "04 · Proud Of", "05 · Best Laughs", "06 · Love List", "07 · Wishes", "08 · Letter"],
+        coverLabel: "HAPPY BIRTHDAY",
+        aboutLabel: "BIRTHDAY STAR",
+        firstMeet: { label: "WHAT MAKES YOU SPECIAL", title: "Tentang sosok istimewamu", ph: "Contoh: Ceritakan hal-hal yang membuat pasanganmu begitu spesial di matamu..." },
+        becameUs: { label: "PROUD OF YOU", title: "Momen yang bikin aku bangga", ph: "Contoh: Tuliskan perjuangan atau pencapaian pasanganmu yang membuatmu sangat bangga..." },
+        memory: { label: "OUR BEST MEMORIES", title: "Tawa paling seru bersamamu", ph: "Contoh: Ceritakan kenangan paling lucu atau hangat yang pernah kalian alami berdua..." },
+        littleThings: { label: "REASONS I LOVE YOU", title: "Alasan aku memilihmu", ph: "Contoh: Buat daftar alasan sederhana kenapa kamu bersyukur merayakan ulang tahunnya hari ini..." },
+        journey: { label: "BIRTHDAY WISHES", title: "Doa terbaik untukmu", ph: "Contoh: Tuliskan semua doa, harapan, dan hal baik yang kamu inginkan di usia barunya..." },
+        letter: { label: "A BIRTHDAY LETTER", title: "Selamat ulang tahun, sayang...", ph: "Contoh: Tulis surat ulang tahun paling tulus dari hatimu untuk dia baca kapan saja..." }
+    },
+    "Couple Growth": {
+        tabs: ["01 · Cover", "02 · Team Us", "03 · Lessons", "04 · Stronger", "05 · Habits", "06 · Thanks", "07 · Goals", "08 · Promise"],
+        coverLabel: "COUPLE GROWTH",
+        aboutLabel: "TEAM US",
+        firstMeet: { label: "LESSONS LEARNED", title: "Pelajaran berharga kita", ph: "Contoh: Pelajaran hubungan apa yang paling banyak mengubah cara kalian saling memahami?" },
+        becameUs: { label: "STRONGER TOGETHER", title: "Badai yang kita lewati", ph: "Contoh: Ceritakan tantangan yang pernah kalian hadapi dan bagaimana kalian bangkit bersama..." },
+        memory: { label: "HEALTHY HABITS", title: "Kebiasaan baik kita", ph: "Contoh: Kebiasaan komunikasi atau perhatian kecil apa yang membuat hubungan makin sehat?" },
+        littleThings: { label: "APPRECIATION", title: "Hal yang saling menguatkan", ph: "Contoh: Tuliskan apresiasi atas usaha dan perubahan baik yang sudah pasanganmu lakukan..." },
+        journey: { label: "OUR GOALS", title: "Rencana & target bersama", ph: "Contoh: Tuliskan target pribadi dan tujuan bersama yang ingin kalian capai berdua..." },
+        letter: { label: "OUR PROMISE", title: "Janji untuk terus bertumbuh", ph: "Contoh: Tulis komitmen dan janji sederhana agar kalian selalu berjalan searah ke depan..." }
+    }
+};
+
+function getCategoryPreset(catName){
+    const cat = catName || (currentBook && currentBook.category) || "Love Story";
+    if (BOOK_CATEGORY_PRESETS[cat]) return BOOK_CATEGORY_PRESETS[cat];
+    const upper = String(cat).toUpperCase();
+    return {
+        tabs: ["01 · Cover", "02 · About Us", "03 · Bab 1", "04 · Bab 2", "05 · Momen", "06 · Catatan", "07 · Harapan", "08 · Surat"],
+        coverLabel: upper,
+        aboutLabel: "OUR STORY · " + upper,
+        firstMeet: { label: upper + " · BAGIAN 1", title: "Awal cerita " + cat, ph: `Contoh: Ceritakan awal mula atau pembuka cerita spesial untuk kategori ${cat}...` },
+        becameUs: { label: upper + " · BAGIAN 2", title: "Momen paling berkesan", ph: `Contoh: Tuliskan momen utama yang paling tidak terlupakan dalam ${cat}...` },
+        memory: { label: upper + " · KENANGAN", title: "Detail kecil yang indah", ph: `Contoh: Ceritakan detail atau kejutan manis yang terjadi selama ${cat}...` },
+        littleThings: { label: upper + " · CATATAN", title: "Hal yang ingin diingat", ph: `Contoh: Buat poin-poin hal seru atau perasaan yang ingin kalian ingat dari ${cat}...` },
+        journey: { label: upper + " · HARAPAN", title: "Cerita selanjutnya", ph: `Contoh: Apa yang ingin kalian lakukan lagi bersama di kesempatan berikutnya?` },
+        letter: { label: "A LETTER FOR YOU", title: "Pesan penutup untukmu...", ph: `Contoh: Tulis pesan penutup hangat untuk menutup buku ${cat} kalian...` }
+    };
+}
+
+const steps = [
+
+    {
+        label:"01 · Cover",
+        title:"Buat cover buku kalian",
+        guide:
+        "Buat cover yang menggambarkan kisah kalian. Pilih judul yang terasa paling kalian banget."
+    },
+
+    {
+        label:"02 · About Us",
+        title:"Kenalkan dua orang di dalam cerita ini",
+        guide:
+        "Kenalkan dua orang yang menjadi tokoh utama dalam buku ini."
+    },
+
+    {
+        label:"03 · First Met",
+        title:"Ceritakan bagaimana semuanya bermula",
+        guide:
+        "Ceritakan awal mula semuanya. Di mana kalian bertemu? Bagaimana kesan pertama? Siapa yang mulai duluan?"
+    },
+
+    {
+        label:"04 · Official",
+        title:"Ceritakan saat hubungan kalian dimulai",
+        guide:
+        "Ceritakan momen ketika hubungan kalian berubah dari sekadar dekat menjadi kita."
+    },
+
+    {
+        label:"05 · Memories",
+        title:"Abadikan kenangan favorit kalian",
+        guide:
+        "Pilih kenangan yang sampai sekarang masih membuat kalian tersenyum."
+    },
+
+    {
+        label:"06 · Little Things",
+        title:"Hal kecil yang kamu cintai darinya",
+        guide:
+        "Bukan hanya hal besar. Tuliskan hal-hal kecil dari pasangan yang diam-diam kamu cintai."
+    },
+
+    {
+        label:"07 · Journey",
+        title:"Tentang perjalanan kalian",
+        guide:
+        "Ceritakan satu kejadian yang membuat kalian belajar menjadi pasangan yang lebih baik."
+    },
+
+    {
+        label:"08 · Letter",
+        title:"Tulis surat untuk pasanganmu",
+        guide:
+        "Bayangkan pasanganmu membaca buku ini bertahun-tahun dari sekarang. Apa yang ingin kamu katakan?"
+    }
+
+];
+
+
+
+/* =====================================================
+   STORAGE
+====================================================== */
+
+function saveStorage(){
+
+    localStorage.setItem(
+        "coupleBookLibrary",
+        JSON.stringify(books)
+    );
+
+}
+
+
+
+/* =====================================================
+   CREATE BOOK
+====================================================== */
+
+function createBook(){
+
+    currentBook = {
+
+        id:
+            Date.now().toString(),
+
+        title:
+            "Our Little Story",
+
+        names:
+            "",
+
+        category:
+            "Love Story",
+
+        date:
+            "",
+
+        size:
+            "portrait",
+
+        theme:
+            "classic",
+
+        coverImage:
+            "",
+
+        yourName:
+            "",
+
+        yourNickname:
+            "",
+
+        partnerName:
+            "",
+
+        partnerNickname:
+            "",
+
+        firstMeet:
+            "",
+
+        firstMeetFeeling:
+            "",
+
+        becameUs:
+            "",
+
+        memoryTitle:
+            "",
+
+        favoriteMemory:
+            "",
+
+        littleThings:
+            "",
+
+        journey:
+            "",
+
+        letter:
+            "",
+
+        pageExtensions:
+            {}
+
+    };
+
+
+    currentStep = 0;
+
+
+    openBuilder();
+
+}
+
+
+
+/* =====================================================
+   OPEN BUILDER
+====================================================== */
+
+function showLibrary(){
+
+    document
+        .getElementById("welcomePage")
+        .classList.add("hidden");
+
+    document
+        .getElementById("libraryPage")
+        .classList.remove("hidden");
+
+    renderLibrary();
+
+}
+
+function openBuilder(){
+
+    document
+        .getElementById("welcomePage")
+        .classList.add("hidden");
+
+    document
+        .getElementById("libraryPage")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("builderPage")
+        .classList.remove("hidden");
+
+
+    renderBuilder();
+
+}
+
+
+
+/* =====================================================
+   EDIT
+====================================================== */
+
+function editBook(id){
+
+    const found =
+        books.find(
+            book =>
+            book.id === id
+        );
+
+
+    if(!found) return;
+
+
+    currentBook =
+        JSON.parse(
+            JSON.stringify(found)
+        );
+
+
+    currentStep = 0;
+
+
+    openBuilder();
+
+}
+
+
+
+/* =====================================================
+   RENDER BUILDER
+====================================================== */
+
+function renderBuilder(){
+
+    const step =
+        steps[currentStep];
+
+
+    document
+        .getElementById("stepCounter")
+        .textContent =
+        `${String(currentStep+1).padStart(2,"0")} / ${steps.length}`;
+
+
+    document
+        .getElementById("editorLabel")
+        .textContent =
+        step.label;
+
+
+    document
+        .getElementById("editorTitle")
+        .textContent =
+        step.title;
+
+
+    renderStepList();
+
+    renderEditor();
+
+    updateMiniCover();
+
+    syncPreviewToStep();
+    updatePreview();
+
+    lucide.createIcons();
+
+}
+
+
+
+/* =====================================================
+   STEP LIST
+====================================================== */
+
+function renderStepList(){
+
+    const list =
+        document.getElementById(
+            "stepList"
+        );
+
+
+    list.innerHTML = "";
+
+
+    const preset = getCategoryPreset();
+    steps.forEach(
+        (step,index)=>{
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.className =
+                "step-button " +
+                (
+                    index === currentStep
+                    ? "active"
+                    : ""
+                );
+
+            const tabLabel = (preset.tabs && preset.tabs[index]) || step.label;
+            button.innerHTML = `
+
+                <span class="step-number">
+                    ${String(index+1).padStart(2,"0")}
+                </span>
+
+                <span>
+                    ${tabLabel.split("·")[1] || tabLabel}
+                </span>
+
+            `;
+
+
+            button.onclick = ()=>{
+
+                collectInputs();
+
+                currentStep =
+                    index;
+
+                renderBuilder();
+
+            };
+
+
+            list.appendChild(
+                button
+            );
+
+        }
+    );
+
+}
+
+
+
+/* =====================================================
+   EDITOR
+====================================================== */
+
+function renderEditor(){
+
+    const container =
+        document.getElementById(
+            "editorContent"
+        );
+
+
+    let html = "";
+
+
+    const preset = getCategoryPreset();
+
+    if(currentStep === 0){
+
+        html = `
+
+            ${guideBox(
+                "Panduan",
+                steps[0].guide
+            )}
+
+            <div class="ll-book-title-row">
+                ${inputField(
+                    "Label Atas",
+                    "coverLabel",
+                    currentBook.coverLabel,
+                    preset.coverLabel
+                )}
+                ${inputField(
+                    "Judul Book",
+                    "title",
+                    currentBook.title,
+                    "Contoh: Our Little Story"
+                )}
+            </div>
+
+            ${inputField(
+                "Nama pasangan",
+                "names",
+                currentBook.names,
+                "Contoh: Adit & Nabila"
+            )}
+
+            ${inputField(
+                "Tanggal spesial",
+                "date",
+                currentBook.date,
+                "Contoh: 05 Juli 2025"
+            )}
+
+            ${categoryField()}
+
+            ${sizeField()}
+
+            ${themeField()}
+
+            ${coverUpload()}
+
+        `;
+
+    }
+
+
+    if(currentStep === 1){
+
+        html = `
+
+            ${guideBox(
+                "Panduan",
+                steps[1].guide
+            )}
+
+            ${inputField(
+                "Judul Bagian",
+                "aboutLabel",
+                currentBook.aboutLabel,
+                preset.aboutLabel
+            )}
+
+            ${inputField(
+                "Nama kamu",
+                "yourName",
+                currentBook.yourName,
+                "Contoh: Adit"
+            )}
+
+            ${inputField(
+                "Panggilan kamu",
+                "yourNickname",
+                currentBook.yourNickname,
+                "Contoh: Dit"
+            )}
+
+            ${inputField(
+                "Nama pasangan",
+                "partnerName",
+                currentBook.partnerName,
+                "Contoh: Nabila"
+            )}
+
+            ${inputField(
+                "Panggilan pasangan",
+                "partnerNickname",
+                currentBook.partnerNickname,
+                "Contoh: Bila"
+            )}
+
+        `;
+
+    }
+
+
+    if(currentStep === 2){
+
+        html = `
+
+            ${guideBox(
+                "Panduan",
+                steps[2].guide
+            )}
+
+            <div class="ll-book-title-row">
+                ${inputField(
+                    "Label Atas",
+                    "firstMeetLabel",
+                    currentBook.firstMeetLabel,
+                    preset.firstMeet.label
+                )}
+                ${inputField(
+                    "Judul Halaman",
+                    "firstMeetTitle",
+                    currentBook.firstMeetTitle,
+                    preset.firstMeet.title
+                )}
+            </div>
+
+            ${textareaField(
+                "Halaman 1",
+                "firstMeet",
+                currentBook.firstMeet,
+                preset.firstMeet.ph
+            )}
+
+        `;
+
+    }
+
+
+    if(currentStep === 3){
+
+        html = `
+
+            ${guideBox(
+                "Panduan",
+                steps[3].guide
+            )}
+
+            <div class="ll-book-title-row">
+                ${inputField(
+                    "Label Atas",
+                    "becameUsLabel",
+                    currentBook.becameUsLabel,
+                    preset.becameUs.label
+                )}
+                ${inputField(
+                    "Judul Halaman",
+                    "becameUsTitle",
+                    currentBook.becameUsTitle,
+                    preset.becameUs.title
+                )}
+            </div>
+
+            ${textareaField(
+                "Halaman 1",
+                "becameUs",
+                currentBook.becameUs,
+                preset.becameUs.ph
+            )}
+
+        `;
+
+    }
+
+
+    if(currentStep === 4){
+
+        html = `
+
+            ${guideBox(
+                "Panduan",
+                steps[4].guide
+            )}
+
+            <div class="ll-book-title-row">
+                ${inputField(
+                    "Label Atas",
+                    "memoryLabel",
+                    currentBook.memoryLabel,
+                    preset.memory.label
+                )}
+                ${inputField(
+                    "Judul Halaman",
+                    "memoryTitle",
+                    currentBook.memoryTitle,
+                    preset.memory.title
+                )}
+            </div>
+
+            ${textareaField(
+                "Halaman 1",
+                "favoriteMemory",
+                currentBook.favoriteMemory,
+                preset.memory.ph
+            )}
+
+        `;
+
+    }
+
+
+    if(currentStep === 5){
+
+        html = `
+
+            ${guideBox(
+                "Panduan",
+                steps[5].guide
+            )}
+
+            <div class="ll-book-title-row">
+                ${inputField(
+                    "Label Atas",
+                    "littleThingsLabel",
+                    currentBook.littleThingsLabel,
+                    preset.littleThings.label
+                )}
+                ${inputField(
+                    "Judul Halaman",
+                    "littleThingsTitle",
+                    currentBook.littleThingsTitle,
+                    preset.littleThings.title
+                )}
+            </div>
+
+            ${textareaField(
+                "Halaman 1",
+                "littleThings",
+                currentBook.littleThings,
+                preset.littleThings.ph
+            )}
+
+        `;
+
+    }
+
+
+    if(currentStep === 6){
+
+        html = `
+
+            ${guideBox(
+                "Panduan",
+                steps[6].guide
+            )}
+
+            <div class="ll-book-title-row">
+                ${inputField(
+                    "Label Atas",
+                    "journeyLabel",
+                    currentBook.journeyLabel,
+                    preset.journey.label
+                )}
+                ${inputField(
+                    "Judul Halaman",
+                    "journeyTitle",
+                    currentBook.journeyTitle,
+                    preset.journey.title
+                )}
+            </div>
+
+            ${textareaField(
+                "Halaman 1",
+                "journey",
+                currentBook.journey,
+                preset.journey.ph
+            )}
+
+        `;
+
+    }
+
+
+    if(currentStep === 7){
+
+        html = `
+
+            ${guideBox(
+                "Panduan",
+                steps[7].guide
+            )}
+
+            <div class="ll-book-title-row">
+                ${inputField(
+                    "Label Atas",
+                    "letterLabel",
+                    currentBook.letterLabel,
+                    preset.letter.label
+                )}
+                ${inputField(
+                    "Judul Halaman",
+                    "letterTitle",
+                    currentBook.letterTitle,
+                    preset.letter.title
+                )}
+            </div>
+
+            ${textareaField(
+                "Halaman 1",
+                "letter",
+                currentBook.letter,
+                preset.letter.ph
+            )}
+
+            <div class="helper">
+                Bayangkan pasanganmu membaca surat ini
+                10 tahun dari sekarang.
+            </div>
+
+        `;
+
+    }
+
+
+    container.innerHTML =
+        html;
+
+
+    bindInputs();
+
+
+    lucide.createIcons();
+
+}
+
+
+
+/* =====================================================
+   COMPONENTS
+====================================================== */
+
+function guideBox(
+    title,
+    text
+){
+
+    return `
+
+        <div class="guide">
+
+            <div class="guide-title">
+                ${title}
+            </div>
+
+            <div class="guide-text">
+                ${text}
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+function inputField(
+    label,
+    key,
+    value,
+    placeholder
+){
+
+    return `
+
+        <div class="form-group">
+
+            <label class="form-label">
+                ${label}
+            </label>
+
+            <input
+                class="input"
+                data-key="${key}"
+                value="${escapeAttribute(value)}"
+                placeholder="${placeholder}"
+            >
+
+        </div>
+
+    `;
+
+}
+
+
+function formatToolbarHtml(slotKey, limit, count, align){
+    const curAlign = align || "justify";
+    const pPhoto = currentBook && currentBook.pagePhotos && currentBook.pagePhotos[slotKey];
+    const pSize = (pPhoto && pPhoto.size) ? pPhoto.size : 75;
+    return `
+        <div class="ll-fmt-toolbar" data-slot-key="${slotKey}">
+            <div class="ll-fmt-group">
+                <button type="button" class="ll-fmt-btn" title="Tebal (Bold)" onclick="applyTextFormat('${slotKey}','bold')"><b>B</b></button>
+                <button type="button" class="ll-fmt-btn" title="Miring (Italic)" onclick="applyTextFormat('${slotKey}','italic')"><i>I</i></button>
+                <span class="ll-fmt-sep"></span>
+                <button type="button" class="ll-fmt-btn" title="Daftar Nomor (1. 2. 3.)" onclick="applyListFormat('${slotKey}','number')"><i class="fa-solid fa-list-ol"></i></button>
+                <button type="button" class="ll-fmt-btn" title="Daftar Poin (•)" onclick="applyListFormat('${slotKey}','bullet')"><i class="fa-solid fa-list-ul"></i></button>
+                <span class="ll-fmt-sep"></span>
+                <button type="button" class="ll-fmt-btn ${curAlign==='left'?'active':''}" title="Rata Kiri" onclick="setPageAlign('${slotKey}','left',this)"><i class="fa-solid fa-align-left"></i></button>
+                <button type="button" class="ll-fmt-btn ${curAlign==='center'?'active':''}" title="Rata Tengah" onclick="setPageAlign('${slotKey}','center',this)"><i class="fa-solid fa-align-center"></i></button>
+                <button type="button" class="ll-fmt-btn ${curAlign==='right'?'active':''}" title="Rata Kanan" onclick="setPageAlign('${slotKey}','right',this)"><i class="fa-solid fa-align-right"></i></button>
+                <button type="button" class="ll-fmt-btn ${curAlign==='justify'?'active':''}" title="Rata Kanan-Kiri" onclick="setPageAlign('${slotKey}','justify',this)"><i class="fa-solid fa-align-justify"></i></button>
+                <span class="ll-fmt-sep"></span>
+                <label class="ll-fmt-btn ll-fmt-photo-btn ${pPhoto?'active':''}" title="Tambah Foto ke Halaman Ini">
+                    <i class="fa-solid fa-image"></i>
+                    <input type="file" accept="image/*" style="display:none" onchange="handlePagePhotoUpload('${slotKey}', event)" />
+                </label>
+            </div>
+        </div>
+        ${pPhoto && pPhoto.src ? `
+        <div class="ll-page-photo-bar" data-photo-bar="${slotKey}">
+            <img class="ll-page-photo-thumb" src="${pPhoto.src}" alt="Foto halaman" />
+            <div class="ll-photo-pos-group" role="group" aria-label="Posisi Foto">
+                <button type="button" class="ll-pos-btn ${(pPhoto.pos||'top')==='top'?'active':''}" onclick="setPagePhotoPos('${slotKey}','top',this)">Atas</button>
+                <button type="button" class="ll-pos-btn ${pPhoto.pos==='middle'?'active':''}" onclick="setPagePhotoPos('${slotKey}','middle',this)">Tengah</button>
+                <button type="button" class="ll-pos-btn ${pPhoto.pos==='bottom'?'active':''}" onclick="setPagePhotoPos('${slotKey}','bottom',this)">Bawah</button>
+            </div>
+            <input type="range" min="35" max="100" value="${pSize}" title="Ukuran Foto" oninput="setPagePhotoSize('${slotKey}', this.value)" />
+            <button type="button" class="ll-page-photo-del" title="Hapus Foto" onclick="removePagePhoto('${slotKey}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        ` : ""}
+    `;
+}
+
+function textareaField(
+    label,
+    key,
+    value,
+    placeholder
+){
+
+    const extensions =
+        currentBook.pageExtensions?.[key] || [];
+    const mainLimit = pageWordLimits[key] || TITLE_PAGE_WORD_LIMIT;
+    const mainVal = limitWords(value, mainLimit);
+    const mainCount = countWords(mainVal);
+    const mainAlign = (currentBook.pageAligns && currentBook.pageAligns[key]) || "justify";
+    const mainMax = mainCount >= mainLimit;
+
+    return `
+
+        <div class="form-group">
+
+            <div class="ll-page-label-row">
+                <label class="form-label">${label}</label>
+                <span class="ll-word-pill ${mainMax?'is-max':''}" data-pill-counter="${key}">${mainCount} / ${mainLimit} kata</span>
+            </div>
+
+            ${formatToolbarHtml(key, mainLimit, mainCount, mainAlign)}
+
+            <textarea
+                class="textarea"
+                data-key="${key}"
+                data-slot-key="${key}"
+                placeholder="${placeholder}"
+            >${escapeHTML(mainVal)}</textarea>
+
+            <div
+                class="word-counter"
+                data-counter="${key}">
+                ${mainCount} / ${mainLimit} kata di halaman ini.
+            </div>
+
+            <div class="helper">
+                Tidak harus panjang.
+                Tulis seperti kamu sedang bercerita
+                kepada pasanganmu.
+            </div>
+
+        </div>
+
+        ${extensions.map(
+            (extension, index) => {
+                const extLimit = getContinuationLimit(key);
+                const extVal = limitWords(extension, extLimit);
+                const extCount = countWords(extVal);
+                const extSlot = `${key}-${index}`;
+                const extAlign = (currentBook.pageAligns && currentBook.pageAligns[extSlot]) || "justify";
+                const extMax = extCount >= extLimit;
+                return `
+                <div class="form-group continuation-editor">
+                    <div class="ll-page-label-row">
+                        <label class="form-label">Halaman ${index + 2}</label>
+                        <span class="ll-word-pill ${extMax?'is-max':''}" data-pill-counter="${extSlot}">${extCount} / ${extLimit} kata</span>
+                    </div>
+                    ${formatToolbarHtml(extSlot, extLimit, extCount, extAlign)}
+                    <textarea
+                        class="textarea"
+                        data-page-key="${key}"
+                        data-extension-index="${index}"
+                        data-slot-key="${extSlot}"
+                        placeholder="Lanjutkan cerita di halaman baru..."
+                    >${escapeHTML(extVal)}</textarea>
+                    <div
+                        class="word-counter"
+                        data-counter="${extSlot}">
+                        ${extCount} / ${extLimit} kata di halaman ini.
+                    </div>
+                </div>
+            `;
+            }
+        ).join("")}
+
+        <button
+            type="button"
+            class="add-page-button"
+            onclick="addContinuationPage('${key}')">
+            + Tambah Halaman Baru
+        </button>
+
+    `;
+
+}
+
+
+function countWords(text){
+
+    text = text || "";
+
+    return text
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .length;
+
+}
+
+
+function limitWords(text, limit){
+
+    text = text || "";
+
+    const words = text
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    if (words.length <= limit) {
+        return text;
+    }
+
+    return words
+        .slice(0, limit)
+        .join(" ");
+
+}
+
+
+function addContinuationPage(key){
+
+    currentBook.pageExtensions =
+        currentBook.pageExtensions || {};
+
+    currentBook.pageExtensions[key] =
+        currentBook.pageExtensions[key] || [];
+
+    currentBook.pageExtensions[key].push("");
+
+    renderEditor();
+
+    const newField = document.querySelector(
+        `[data-page-key="${key}"][data-extension-index="${currentBook.pageExtensions[key].length - 1}"]`
+    );
+
+    newField?.focus();
+
+}
+
+
+function updateWordCounter(element){
+
+    const key = element.dataset.key || element.dataset.pageKey;
+    const counterKey = element.dataset.extensionIndex === undefined
+        ? key
+        : `${key}-${element.dataset.extensionIndex}`;
+    const counter = document.querySelector(
+        `[data-counter="${counterKey}"]`
+    );
+    const limit = element.dataset.extensionIndex === undefined
+        ? pageWordLimits[key] || 80
+        : getContinuationLimit(key);
+    const count = countWords(element.value);
+
+    const pill = document.querySelector(`[data-pill-counter="${counterKey}"]`);
+    if (pill) {
+        const isMax = count >= limit;
+        pill.classList.toggle("is-max", isMax);
+        pill.textContent = `${count} / ${limit} kata`;
+    }
+    const addBtn = document.querySelector(`.add-page-button[onclick*="'${key}'"]`);
+    if (addBtn) addBtn.classList.toggle("is-highlighted", count >= limit);
+
+    if(!counter) return;
+
+    counter.textContent =
+        `${count} / ${limit} kata di halaman ini.`;
+
+    counter.classList.toggle(
+        "over-limit",
+        count > limit
+    );
+
+    element.classList.toggle(
+        "is-full",
+        count >= limit
+    );
+
+    element.setAttribute(
+        "aria-label",
+        count >= limit
+        ? `Batas ${limit} kata tercapai`
+        : "Kolom cerita"
+    );
+
+}
+
+
+function isTextAdditionBlocked(event){
+    return false;
+}
+
+function fitTextareaToPage(element, key){
+    const preview = document.getElementById("previewPage");
+    if (!preview || !element.matches("textarea")) return false;
+    const isExt = element.dataset.extensionIndex !== undefined;
+    const startExtIdx = isExt ? Number(element.dataset.extensionIndex) : -1;
+    const fullText = element.value || "";
+
+    const getSlotLimit = (extIdx) => extIdx < 0
+        ? (pageWordLimits[key] || TITLE_PAGE_WORD_LIMIT)
+        : getContinuationLimit(key);
+
+    const setSlotVal = (extIdx, val) => {
+        if (extIdx < 0) {
+            currentBook[key] = val;
+        } else {
+            currentBook.pageExtensions = currentBook.pageExtensions || {};
+            currentBook.pageExtensions[key] = currentBook.pageExtensions[key] || [];
+            currentBook.pageExtensions[key][extIdx] = val;
+        }
+    };
+
+    const getStepBasePageIdx = () => {
+        const allPages = getPages();
+        const stepLabels = [
+            currentBook.coverLabel || "OUR STORY",
+            currentBook.aboutLabel || "THIS IS US",
+            currentBook.firstMeetLabel || "HOW WE MET",
+            currentBook.becameUsLabel || "WHEN IT BECAME US",
+            currentBook.memoryLabel || "FAVORITE MEMORY",
+            currentBook.littleThingsLabel || "LITTLE THINGS",
+            currentBook.journeyLabel || "OUR JOURNEY",
+            currentBook.letterLabel || "A LETTER FOR YOU"
+        ];
+        const idx = allPages.findIndex(p => (p.label || "") === stepLabels[currentStep]);
+        return idx >= 0 ? idx : Math.min(currentStep, Math.max(0, allPages.length - 1));
+    };
+
+    const previewSlot = (extIdx) => {
+        const base = getStepBasePageIdx();
+        const allPages = getPages();
+        previewPageIndex = Math.min(allPages.length - 1, Math.max(0, base + (extIdx < 0 ? 0 : extIdx + 1)));
+        updatePreview();
+    };
+
+    const safeMaxH = preview.clientHeight - 70;
+    const fitsInCurrentSlot = (extIdx, cand) => {
+        if (countWords(cand) > getSlotLimit(extIdx)) return false;
+        setSlotVal(extIdx, cand);
+        previewSlot(extIdx);
+        const curInner = preview.querySelector(".paper-inner");
+        return !curInner || curInner.offsetHeight <= safeMaxH;
+    };
+
+    // Quick check: if current text already fits both word limit & visual height, do nothing!
+    if (fitsInCurrentSlot(startExtIdx, fullText)) {
+        return false;
+    }
+
+    // Word-style automatic spillover across as many new pages as needed!
+    let curExtIdx = startExtIdx;
+    let remaining = fullText;
+    let lastTouchedExtIdx = startExtIdx;
+    let guard = 0;
+
+    while (remaining && guard < 12) {
+        guard++;
+        const tokens = remaining.match(/\S+\s*|\s+/g) || [];
+        let lo = 0, hi = tokens.length;
+        while (lo < hi) {
+            const mid = Math.ceil((lo + hi) / 2);
+            const cand = tokens.slice(0, mid).join("").trimEnd();
+            if (fitsInCurrentSlot(curExtIdx, cand)) {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        // Prevent infinite loop if a single super-long token couldn't fit
+        if (lo === 0 && tokens.length > 0) lo = 1;
+
+        const fitted = tokens.slice(0, lo).join("").trimEnd();
+        const overflow = tokens.slice(lo).join("").trimStart();
+        setSlotVal(curExtIdx, fitted);
+        lastTouchedExtIdx = curExtIdx;
+
+        if (!overflow) {
+            remaining = "";
+            break;
+        }
+
+        const nextExtIdx = curExtIdx < 0 ? 0 : curExtIdx + 1;
+        currentBook.pageExtensions = currentBook.pageExtensions || {};
+        currentBook.pageExtensions[key] = currentBook.pageExtensions[key] || [];
+        const existingNext = (currentBook.pageExtensions[key][nextExtIdx] || "").trim();
+        remaining = existingNext ? (overflow + "\n" + existingNext) : overflow;
+        curExtIdx = nextExtIdx;
+        // Reserve the next slot so getPages() sees it immediately
+        currentBook.pageExtensions[key][curExtIdx] = remaining;
+    }
+
+    renderEditor();
+    previewSlot(lastTouchedExtIdx);
+
+    const targetSelector = lastTouchedExtIdx < 0
+        ? `textarea[data-key="${key}"]`
+        : `textarea[data-page-key="${key}"][data-extension-index="${lastTouchedExtIdx}"]`;
+    const targetEl = document.querySelector(targetSelector);
+    if (targetEl) {
+        targetEl.focus();
+        const len = targetEl.value.length;
+        targetEl.setSelectionRange(len, len);
+    }
+    return true;
+}
+
+function applyTextFormat(slotKey, type){
+    const ta = document.querySelector(`textarea[data-slot-key="${slotKey}"]`);
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const val = ta.value;
+    const selected = val.slice(start, end) || (type === "bold" ? "teks tebal" : "teks miring");
+    const marker = type === "bold" ? "**" : "*";
+    const wrapped = marker + selected + marker;
+    ta.value = val.slice(0, start) + wrapped + val.slice(end);
+    ta.focus();
+    ta.setSelectionRange(start + marker.length, start + marker.length + selected.length);
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function applyListFormat(slotKey, listType){
+    const ta = document.querySelector(`textarea[data-slot-key="${slotKey}"]`);
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const val = ta.value;
+    if (start === end) {
+        const before = val.slice(0, start);
+        const after = val.slice(end);
+        const prefix = (before && !before.endsWith("\n")) ? "\n" : "";
+        let marker = "• ";
+        if (listType === "number") {
+            const matches = before.match(/^\d+\.\s/gm);
+            const nextNum = matches ? matches.length + 1 : 1;
+            marker = nextNum + ". ";
+        }
+        ta.value = before + prefix + marker + after;
+        const pos = (before + prefix + marker).length;
+        ta.focus();
+        ta.setSelectionRange(pos, pos);
+    } else {
+        const selected = val.slice(start, end);
+        const lines = selected.split("\n");
+        const formatted = lines.map((line, i) => {
+            const clean = line.replace(/^(\s*)(•\s+|-\s+|\d+\.\s+)/, "$1");
+            return listType === "number" ? `${i + 1}. ${clean}` : `• ${clean}`;
+        }).join("\n");
+        ta.value = val.slice(0, start) + formatted + val.slice(end);
+        ta.focus();
+        ta.setSelectionRange(start, start + formatted.length);
+    }
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function handlePagePhotoUpload(slotKey, event){
+    const file = event.target && event.target.files && event.target.files[0];
+    if (!file || !currentBook) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        currentBook.pagePhotos = currentBook.pagePhotos || {};
+        currentBook.pagePhotos[slotKey] = {
+            src: e.target.result,
+            size: (currentBook.pagePhotos[slotKey] && currentBook.pagePhotos[slotKey].size) || 75
+        };
+        renderEditor();
+        updatePreview();
+        const ta = document.querySelector(`textarea[data-slot-key="${slotKey}"]`);
+        if (ta) {
+            const key = ta.dataset.key || ta.dataset.pageKey;
+            fitTextareaToPage(ta, key);
+        }
+    };
+    reader.readAsDataURL(file);
+}
+
+function setPagePhotoSize(slotKey, sizeVal){
+    if (!currentBook || !currentBook.pagePhotos || !currentBook.pagePhotos[slotKey]) return;
+    currentBook.pagePhotos[slotKey].size = Number(sizeVal) || 75;
+    updatePreview();
+}
+
+function setPagePhotoPos(slotKey, posVal, btn){
+    if (!currentBook || !currentBook.pagePhotos || !currentBook.pagePhotos[slotKey]) return;
+    currentBook.pagePhotos[slotKey].pos = posVal;
+    const grp = btn ? btn.closest(".ll-photo-pos-group") : null;
+    if (grp) {
+        grp.querySelectorAll(".ll-pos-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+    }
+    updatePreview();
+}
+
+function removePagePhoto(slotKey){
+    if (!currentBook || !currentBook.pagePhotos) return;
+    delete currentBook.pagePhotos[slotKey];
+    renderEditor();
+    updatePreview();
+}
+
+function setPageAlign(slotKey, align, btn){
+    if (!currentBook) return;
+    currentBook.pageAligns = currentBook.pageAligns || {};
+    currentBook.pageAligns[slotKey] = align;
+    const bar = btn ? btn.closest(".ll-fmt-toolbar") : null;
+    if (bar) {
+        bar.querySelectorAll(".ll-fmt-btn").forEach(b => {
+            const ic = b.querySelector("i");
+            if (ic && ic.className.includes("fa-align-")) b.classList.remove("active");
+        });
+        btn.classList.add("active");
+    }
+    updatePreview();
+}
+
+
+function categoryField(){
+
+    const categories = [
+
+        "Love Story",
+        "Anniversary",
+        "Birthday",
+        "Couple Growth",
+        ...(typeof getCustomCategories === "function" ? getCustomCategories() : [])
+
+    ];
+
+
+    return `
+
+        <div class="form-group">
+
+            <label class="form-label">
+                Kategori Book
+            </label>
+
+            <select
+                class="select"
+                data-key="category">
+
+                ${
+                    categories
+                    .map(category=>`
+
+                        <option
+                            value="${category}"
+                            ${
+                                currentBook.category === category
+                                ? "selected"
+                                : ""
+                            }
+                        >
+                            ${category}
+                        </option>
+
+                    `)
+                    .join("")
+                }
+
+            </select>
+
+        </div>
+
+    `;
+
+}
+
+
+function sizeField(){
+
+    return `
+
+        <div class="form-group">
+
+            <label class="form-label">
+                Ukuran Book
+            </label>
+
+            <div class="size-options">
+
+
+                <label class="size-option">
+
+                    <input
+                        type="radio"
+                        name="bookSize"
+                        value="portrait"
+                        data-size="portrait"
+                        ${
+                            currentBook.size === "portrait"
+                            ? "checked"
+                            : ""
+                        }
+                    >
+
+                    <div class="size-card">
+
+                        <div class="size-visual"></div>
+
+                        <div>
+
+                            <strong>
+                                A5 Portrait
+                            </strong>
+
+                            <span>
+                                148 × 210 mm
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </label>
+
+
+                <label class="size-option">
+
+                    <input
+                        type="radio"
+                        name="bookSize"
+                        value="landscape"
+                        data-size="landscape"
+                        ${
+                            currentBook.size === "landscape"
+                            ? "checked"
+                            : ""
+                        }
+                    >
+
+                    <div class="size-card">
+
+                        <div class="size-visual landscape"></div>
+
+                        <div>
+
+                            <strong>
+                                A5 Landscape
+                            </strong>
+
+                            <span>
+                                210 × 148 mm
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </label>
+
+
+            </div>
+
+
+            <div class="helper">
+                Pilih orientasi buku sebelum mulai
+                menyusun cerita.
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+function themeField(){
+
+    return `
+
+        <div class="form-group">
+
+            <label class="form-label">
+                Tema Kertas &amp; Halaman
+            </label>
+
+            <select
+                class="select"
+                data-key="theme">
+
+                <option
+                    value="classic"
+                    ${
+                        currentBook.theme === "classic"
+                        ? "selected"
+                        : ""
+                    }>
+                    Classic
+                </option>
+
+                <option
+                    value="rose"
+                    ${
+                        currentBook.theme === "rose"
+                        ? "selected"
+                        : ""
+                    }>
+                    Romantic Rose
+                </option>
+
+                <option
+                    value="sage"
+                    ${
+                        currentBook.theme === "sage"
+                        ? "selected"
+                        : ""
+                    }>
+                    Sage Garden
+                </option>
+
+                <option
+                    value="night"
+                    ${
+                        currentBook.theme === "night"
+                        ? "selected"
+                        : ""
+                    }>
+                    Midnight
+                </option>
+
+                <option
+                    value="cream"
+                    ${
+                        currentBook.theme === "cream"
+                        ? "selected"
+                        : ""
+                    }>
+                    Warm Cream
+                </option>
+
+            </select>
+
+        </div>
+
+    `;
+
+}
+
+
+function coverUpload(){
+
+    return `
+
+        <div class="form-group">
+
+            <label class="form-label">
+                Foto Cover
+            </label>
+
+            <label class="photo-upload">
+
+                <input
+                    type="file"
+                    accept="image/*"
+                    onchange="handleCoverPhoto(event)"
+                >
+
+                <i
+                    data-lucide="image-plus"
+                    class="icon-large">
+                </i>
+
+                <br>
+
+                Klik untuk menambahkan foto
+
+                <small>
+                    <br>
+                    Pilih foto yang paling menggambarkan
+                    cerita kalian.
+                </small>
+
+            </label>
+
+
+            ${
+                currentBook.coverImage
+                ?
+                `
+                    <img
+                        class="photo-preview"
+                        src="${currentBook.coverImage}"
+                    >
+                `
+                :
+                ""
+            }
+
+        </div>
+
+    `;
+
+}
+
+
+
+/* =====================================================
+   INPUT BINDING
+====================================================== */
+
+function bindInputs(){
+
+    document
+        .querySelectorAll(
+            "[data-key], [data-page-key]"
+        )
+        .forEach(
+            element=>{
+
+                if(element.matches("textarea")){
+
+                    element.addEventListener(
+                        "beforeinput",
+                        event=>{
+                            if(
+                                isTextAdditionBlocked(event) &&
+                                event.inputType !== "deleteContentBackward" &&
+                                event.inputType !== "deleteContentForward"
+                            ){
+                                event.preventDefault();
+                            }
+                        }
+                    );
+
+                    element.addEventListener(
+                        "paste",
+                        event=>{
+                            if(isTextAdditionBlocked(event)){
+                                event.preventDefault();
+                            }
+                        }
+                    );
+
+                    element.addEventListener(
+                        "drop",
+                        event=>{
+                            if(isTextAdditionBlocked(event)){
+                                event.preventDefault();
+                            }
+                        }
+                    );
+
+                }
+
+                element.addEventListener(
+                    "input",
+                    ()=>{
+                        const key =
+                            element.dataset.key ||
+                            element.dataset.pageKey;
+
+                        const limit =
+                            element.dataset.extensionIndex === undefined
+                            ? pageWordLimits[key]
+                            : getContinuationLimit(key);
+
+                        const rawValue = element.value || "";
+
+                        if(element.dataset.extensionIndex === undefined){
+                            currentBook[key] = rawValue;
+                        }else{
+                            currentBook.pageExtensions =
+                                currentBook.pageExtensions || {};
+                            currentBook.pageExtensions[key] =
+                                currentBook.pageExtensions[key] || [];
+                            currentBook.pageExtensions[key][
+                                Number(element.dataset.extensionIndex)
+                            ] = rawValue;
+                        }
+
+                        if(element.matches("textarea")){
+                            updateWordCounter(element);
+                        }
+
+                        if (key === "category") {
+                            renderStepList();
+                            updatePreview();
+                        }
+                        updateMiniCover();
+                        updatePreview();
+
+                        if (element.matches("textarea")) {
+                            fitTextareaToPage(element, key);
+                        }
+                    }
+                );
+
+
+                element.addEventListener(
+                    "change",
+                    ()=>{
+                        element.dispatchEvent(
+                            new Event("input", { bubbles: true })
+                        );
+
+                        if (key === "category") {
+                            renderStepList();
+                            updatePreview();
+                        }
+                        updateMiniCover();
+                        updatePreview();
+                    }
+                );
+
+                if(element.matches("textarea")){
+                    updateWordCounter(element);
+                }
+
+            }
+        );
+
+
+    document
+        .querySelectorAll(
+            "[data-size]"
+        )
+        .forEach(
+            element=>{
+
+                element.addEventListener(
+                    "change",
+                    ()=>{
+                        currentBook.size =
+                            element.value;
+
+                        updatePreview();
+                    }
+                );
+
+            }
+        );
+
+}
+
+
+
+/* =====================================================
+   PHOTO
+====================================================== */
+
+function handleCoverPhoto(event){
+
+    const file =
+        event.target.files[0];
+
+
+    if(!file) return;
+
+
+    const reader =
+        new FileReader();
+
+
+    reader.onload =
+        function(e){
+
+            currentBook.coverImage =
+                e.target.result;
+
+            renderEditor();
+
+            updatePreview();
+
+        };
+
+
+    reader.readAsDataURL(
+        file
+    );
+
+}
+
+
+
+/* =====================================================
+   MINI COVER
+====================================================== */
+
+function updateMiniCover(){
+
+    const cover =
+        document.getElementById(
+            "miniCover"
+        );
+
+
+    cover.className =
+        "mini-cover";
+
+
+    const theme =
+        currentBook.theme ||
+        "classic";
+
+
+    cover.classList.add(
+        `cover-${theme}`
+    );
+
+
+    document
+        .getElementById("miniTitle")
+        .textContent =
+        currentBook.title ||
+        "Our Little Story";
+
+
+    document
+        .getElementById("miniNames")
+        .textContent =
+        currentBook.names ||
+        "Nama Kalian";
+
+}
+
+
+
+/* =====================================================
+   PREVIEW
+====================================================== */
+
+function updatePreview(){
+
+    const book =
+        document.getElementById(
+            "previewBook"
+        );
+
+
+    if(!book) return;
+
+
+    if(
+        currentBook.size ===
+        "landscape"
+    ){
+
+        book.classList.add(
+            "landscape"
+        );
+
+    }else{
+
+        book.classList.remove(
+            "landscape"
+        );
+
+    }
+
+
+    const preview =
+        document.getElementById(
+            "previewPage"
+        );
+    const adjBar = document.getElementById("photoAdjustBar");
+
+    if (adjBar) {
+        if (currentStep === 0 && currentBook.coverImage) {
+            adjBar.classList.remove("hidden");
+            const adj = currentBook.coverAdjust || { x: 50, y: 50, zoom: 100 };
+            const zEl = document.getElementById("adjZoom");
+            const xEl = document.getElementById("adjPosX");
+            const yEl = document.getElementById("adjPosY");
+            if (zEl) zEl.value = adj.zoom ?? 100;
+            if (xEl) xEl.value = adj.x ?? 50;
+            if (yEl) yEl.value = adj.y ?? 50;
+        } else {
+            adjBar.classList.add("hidden");
+        }
+    }
+
+    const pages = getPages();
+    if (typeof previewPageIndex !== "number" || previewPageIndex < 0) previewPageIndex = 0;
+    if (previewPageIndex >= pages.length) previewPageIndex = pages.length - 1;
+
+    const page = pages[previewPageIndex] || pages[0] || {
+        label: steps[currentStep]?.label || "OUR STORY",
+        title: currentBook.title || "Our Little Story",
+        text: ""
+    };
+
+    renderPaperContent(preview, page);
+    preview.setAttribute("data-page-num", (previewPageIndex + 1) + " / " + pages.length);
+    fitCanonicalBook(book, document.querySelector(".live-preview"), 104);
+
+    const prevBtn = document.getElementById("previousButton");
+    const nextBtn = document.getElementById("nextButton");
+    const counterEl = document.getElementById("previewPageCounter");
+    if (counterEl) counterEl.textContent = (previewPageIndex + 1) + " / " + pages.length;
+    if (prevBtn) prevBtn.disabled = previewPageIndex <= 0;
+    if (nextBtn) nextBtn.disabled = previewPageIndex >= pages.length - 1;
+
+}
+
+
+
+/* =====================================================
+   COLLECT
+====================================================== */
+
+function collectInputs(){
+
+    document
+        .querySelectorAll(
+            "[data-key]"
+        )
+        .forEach(
+            element=>{
+
+                currentBook[
+                    element.dataset.key
+                ] =
+                    element.value;
+
+            }
+        );
+
+
+    const size =
+        document.querySelector(
+            "[data-size]:checked"
+        );
+
+
+    if(size){
+
+        currentBook.size =
+            size.value;
+
+    }
+
+}
+
+
+
+/* =====================================================
+   NEXT / PREVIOUS
+====================================================== */
+
+function nextStep(){
+
+    collectInputs();
+
+
+    if(
+        currentStep <
+        steps.length - 1
+    ){
+
+        currentStep++;
+
+        renderBuilder();
+
+    }else{
+
+        saveBook();
+
+    }
+
+}
+
+
+function previousStep(){
+
+    collectInputs();
+
+
+    if(currentStep > 0){
+
+        currentStep--;
+
+        renderBuilder();
+
+    }
+
+}
+
+
+
+/* =====================================================
+   SAVE BOOK
+====================================================== */
+
+function saveBook(){
+
+    collectInputs();
+
+
+    if(
+        !currentBook.title
+    ){
+
+        currentBook.title =
+            "Our Little Story";
+
+    }
+
+
+    if(
+        !currentBook.names
+    ){
+
+        currentBook.names =
+            `${
+                currentBook.yourName ||
+                "Kamu"
+            } & ${
+                currentBook.partnerName ||
+                "Pasangan"
+            }`;
+
+    }
+
+
+    currentBook.updatedAt =
+        new Date().toISOString();
+
+
+    const index =
+        books.findIndex(
+            book =>
+            book.id ===
+            currentBook.id
+        );
+
+
+    if(index >= 0){
+
+        books[index] =
+            currentBook;
+
+    }else{
+
+        books.unshift(
+            currentBook
+        );
+
+    }
+
+
+    saveStorage();
+
+
+    showToast(
+        "Book berhasil disimpan"
+    );
+
+
+    setTimeout(
+        ()=>{
+            backToLibrary();
+        },
+        600
+    );
+
+}
+
+
+
+/* =====================================================
+   LIBRARY RENDER
+====================================================== */
+
+function renderLibrary(){
+
+    const grid =
+        document.getElementById(
+            "bookGrid"
+        );
+
+
+    const empty =
+        document.getElementById(
+            "emptyLibrary"
+        );
+
+
+    let filtered =
+        books;
+
+
+    if(
+        currentFilter !==
+        "all"
+    ){
+
+        filtered =
+            books.filter(
+                book =>
+                book.category ===
+                currentFilter
+            );
+
+    }
+
+
+    grid.innerHTML =
+        "";
+
+
+    if(
+        filtered.length === 0
+    ){
+
+        empty.classList.remove(
+            "hidden"
+        );
+
+
+        if(
+            books.length > 0
+        ){
+
+            empty.querySelector(
+                "h2"
+            ).textContent =
+                "Belum ada Book di kategori ini";
+
+
+            empty.querySelector(
+                "p"
+            ).textContent =
+                "Coba pilih kategori lainnya.";
+
+        }
+
+        lucide.createIcons();
+
+        return;
+
+    }
+
+
+    empty.classList.add(
+        "hidden"
+    );
+
+
+    filtered.forEach(
+        book=>{
+
+            const card =
+                document.createElement(
+                    "div"
+                );
+
+
+            card.className =
+                "book-card";
+
+
+            const theme =
+                book.theme ||
+                "classic";
+
+
+            card.innerHTML = `
+
+                <div
+                    class="
+                        book-cover
+                        cover-${theme}
+                        ${
+                            book.coverImage
+                            ? "has-image"
+                            : ""
+                        }
+                    "
+                >
+
+                    <div
+                        class="cover-content">
+
+                        <small>
+                            OUR STORY
+                        </small>
+
+                        <h3>
+                            ${escapeHTML(
+                                book.title ||
+                                "Our Little Story"
+                            )}
+                        </h3>
+
+                        <span>
+                            ${escapeHTML(
+                                book.names ||
+                                "Nama Kalian"
+                            )}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="book-info">
+
+                    <div class="book-info-title">
+
+                        ${escapeHTML(
+                            book.title ||
+                            "Our Little Story"
+                        )}
+
+                    </div>
+
+
+                    <div class="book-info-meta">
+
+                        ${escapeHTML(
+                            book.category ||
+                            "Love Story"
+                        )}
+
+                        ${
+                            book.date
+                            ?
+                            " · " +
+                            escapeHTML(book.date)
+                            :
+                            ""
+                        }
+
+                    </div>
+
+
+                    <div class="book-actions">
+
+
+                        <button
+                            class="open-book"
+                            onclick="openReader('${book.id}')">
+
+                            <i
+                                data-lucide="book-open"
+                                class="icon-small">
+                            </i>
+
+                            Buka
+
+                        </button>
+
+
+                        <button
+                            class="edit-book"
+                            onclick="editBook('${book.id}')">
+
+                            <i
+                                data-lucide="pencil"
+                                class="icon-small">
+                            </i>
+
+                            Edit
+
+                        </button>
+
+
+                        <button
+                            class="delete-book"
+                            onclick="openDeleteModal('${book.id}')">
+
+                            <i
+                                data-lucide="trash-2"
+                                class="icon-small">
+                            </i>
+
+                        </button>
+
+
+                    </div>
+
+                </div>
+
+            `;
+
+
+            grid.appendChild(
+                card
+            );
+
+            if(book.coverImage){
+
+                card.querySelector(
+                    ".book-cover"
+                ).style.backgroundImage =
+                    `url("${book.coverImage}")`;
+
+            }
+
+        }
+    );
+
+
+    lucide.createIcons();
+
+}
+
+
+
+/* =====================================================
+   FILTER
+====================================================== */
+
+function setFilter(
+    filter,
+    button
+){
+
+    currentFilter =
+        filter;
+
+
+    document
+        .querySelectorAll(
+            ".filter"
+        )
+        .forEach(
+            item =>
+            item.classList.remove(
+                "active"
+            )
+        );
+
+
+    button.classList.add(
+        "active"
+    );
+
+
+    renderLibrary();
+
+}
+
+
+
+/* =====================================================
+   PAGES
+====================================================== */
+
+function getPages(){
+
+    const preset = getCategoryPreset();
+    const pages = [
+
+        {
+            label:
+                currentBook.coverLabel ||
+                preset.coverLabel,
+
+            title:
+                currentBook.title ||
+                "Our Little Story",
+
+            text:
+                currentBook.names ||
+                "A little story about us.",
+
+            date:
+                currentBook.date ||
+                "",
+
+            photo:
+                currentBook.coverImage ||
+                "",
+
+            centered:
+                true
+
+        },
+
+
+        {
+            label:
+                currentBook.aboutLabel ||
+                preset.aboutLabel,
+
+            title:
+                `${
+                    currentBook.yourName ||
+                    "Kamu"
+                } & ${
+                    currentBook.partnerName ||
+                    "Pasangan"
+                }`,
+
+            text:
+                [
+                    currentBook.yourNickname,
+                    currentBook.partnerNickname
+                ]
+                .filter(Boolean)
+                .join("  ·  "),
+
+            centered:
+                true
+
+        },
+
+
+        {
+            label:
+                currentBook.firstMeetLabel ||
+                preset.firstMeet.label,
+
+            sourceKeys:
+                ["firstMeet", "firstMeetFeeling"],
+
+            title:
+                currentBook.firstMeetTitle ||
+                preset.firstMeet.title,
+
+            text:
+                [
+                    limitWords(
+                        currentBook.firstMeet,
+                        pageWordLimits.firstMeet
+                    ),
+                    currentBook.firstMeetFeeling
+                    ? `Kesan pertama: ${limitWords(
+                        currentBook.firstMeetFeeling,
+                        pageWordLimits.firstMeetFeeling
+                    )}`
+                    : ""
+                ]
+                .filter(Boolean)
+                .join("\n") ||
+                preset.firstMeet.ph
+
+        },
+
+
+        {
+            label:
+                currentBook.becameUsLabel ||
+                preset.becameUs.label,
+
+            sourceKeys:
+                ["becameUs"],
+
+            title:
+                currentBook.becameUsTitle ||
+                preset.becameUs.title,
+
+            text:
+                limitWords(
+                    currentBook.becameUs ||
+                    preset.becameUs.ph,
+                    pageWordLimits.becameUs
+                ) ||
+                preset.becameUs.ph
+
+        },
+
+
+        {
+            label:
+                currentBook.memoryLabel ||
+                preset.memory.label,
+
+            sourceKeys:
+                ["favoriteMemory"],
+
+            title:
+                currentBook.memoryTitle ||
+                preset.memory.title,
+
+            text:
+                limitWords(
+                    currentBook.favoriteMemory ||
+                    preset.memory.ph,
+                    pageWordLimits.favoriteMemory
+                )
+
+        },
+
+
+        {
+            label:
+                currentBook.littleThingsLabel ||
+                preset.littleThings.label,
+
+            sourceKeys:
+                ["littleThings"],
+
+            title:
+                currentBook.littleThingsTitle ||
+                preset.littleThings.title,
+
+            text:
+                limitWords(
+                    currentBook.littleThings ||
+                    preset.littleThings.ph,
+                    pageWordLimits.littleThings
+                )
+
+        },
+
+
+        {
+            label:
+                currentBook.journeyLabel ||
+                preset.journey.label,
+
+            sourceKeys:
+                ["journey"],
+
+            title:
+                currentBook.journeyTitle ||
+                preset.journey.title,
+
+            text:
+                limitWords(
+                    currentBook.journey ||
+                    preset.journey.ph,
+                    pageWordLimits.journey
+                )
+
+        },
+
+
+        {
+            label:
+                currentBook.letterLabel ||
+                preset.letter.label,
+
+            sourceKeys:
+                ["letter"],
+
+            title:
+                currentBook.letterTitle ||
+                preset.letter.title,
+
+            text:
+                limitWords(
+                    currentBook.letter ||
+                    preset.letter.ph,
+                    pageWordLimits.letter
+                )
+
+        }
+
+    ];
+
+    return pages.flatMap(
+        page => [
+            page,
+            ...(page.sourceKeys || []).flatMap(
+                key => (currentBook.pageExtensions?.[key] || [])
+                    .filter(text => text.trim())
+                    .map((text, extIdx) => ({
+                        ...page,
+                        text:
+                            limitWords(
+                                text,
+                                getContinuationLimit(key)
+                            ),
+                        alignKey: `${key}-${extIdx}`,
+                        label:
+                            "",
+                        title:
+                            "",
+                        sourceKeys:
+                            []
+                    }))
+            )
+        ]
+    );
+
+}
+
+
+
+/* =====================================================
+   OPEN READER
+====================================================== */
+
+function openReader(id){
+
+    const book =
+        books.find(
+            item =>
+            item.id === id
+        );
+
+
+    if(!book) return;
+
+
+    currentBook =
+        book;
+
+
+    currentReaderPage =
+        0;
+
+
+    document
+        .getElementById(
+            "libraryPage"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+
+    document
+        .getElementById(
+            "readerPage"
+        )
+        .classList.remove(
+            "hidden"
+        );
+
+
+    document
+        .getElementById(
+            "readerTitle"
+        )
+        .textContent =
+        currentBook.title ||
+        "Our Little Story";
+
+
+    const readerBook =
+        document.getElementById(
+            "readerBook"
+        );
+
+
+    if(
+        currentBook.size ===
+        "landscape"
+    ){
+
+        readerBook.classList.add(
+            "landscape"
+        );
+
+    }else{
+
+        readerBook.classList.remove(
+            "landscape"
+        );
+
+    }
+
+
+    fitReaderBook();
+
+
+    renderReader();
+
+}
+
+
+function fitCanonicalBook(bookEl, hostEl, reserveH){
+    if (!bookEl || !hostEl) return;
+    const isLand = bookEl.classList.contains("landscape");
+    const baseW = isLand ? 560 : 396;
+    const baseH = isLand ? 396 : 560;
+    const availW = Math.max(180, hostEl.clientWidth - 28);
+    const availH = Math.max(180, hostEl.clientHeight - reserveH);
+    const scale = Math.min(availW / baseW, availH / baseH, 1.35);
+    bookEl.style.width = baseW + "px";
+    bookEl.style.height = baseH + "px";
+    bookEl.style.setProperty("--ll-book-scale", scale.toFixed(4));
+    bookEl.style.margin = `${-((baseH * (1 - scale)) / 2)}px ${-((baseW * (1 - scale)) / 2)}px`;
+}
+
+function fitReaderBook(){
+
+    const stage = document.querySelector(
+        ".reader-stage"
+    );
+    const readerBook = document.getElementById(
+        "readerBook"
+    );
+
+    if(!stage || !readerBook){
+        return;
+    }
+
+    const isLand = readerBook.classList.contains("landscape");
+    const baseW = isLand ? 560 : 396;
+    const baseH = isLand ? 396 : 560;
+    const availW = Math.max(220, window.innerWidth - 220);
+    const availH = Math.max(240, window.innerHeight - 48);
+    const scale = Math.min(availW / baseW, availH / baseH, 1.45);
+    readerBook.style.width = baseW + "px";
+    readerBook.style.height = baseH + "px";
+    readerBook.style.setProperty("--ll-book-scale", scale.toFixed(4));
+    readerBook.style.margin = `${-((baseH * (1 - scale)) / 2)}px ${-((baseW * (1 - scale)) / 2)}px`;
+
+}
+
+window.addEventListener("resize", () => {
+    const pb = document.getElementById("previewBook");
+    if (pb) fitCanonicalBook(pb, document.querySelector(".live-preview"), 104);
+});
+
+
+window.addEventListener(
+    "resize",
+    fitReaderBook
+);
+
+
+
+/* =====================================================
+   RENDER READER
+====================================================== */
+
+function renderReader(){
+
+    const pages =
+        getPages();
+
+
+    const page =
+        pages[
+            currentReaderPage
+        ];
+
+
+    document
+        .getElementById(
+            "readerCurrent"
+        );
+
+
+    const paperEl = document.getElementById("paperContent");
+    renderPaperContent(
+        paperEl,
+        page
+    );
+    if (paperEl) {
+        paperEl.setAttribute("data-page-num", (currentReaderPage + 1) + " / " + pages.length);
+    }
+
+    renderReaderDots();
+
+}
+
+
+
+/* =====================================================
+   RENDER PAPER CONTENT
+====================================================== */
+
+function renderPaperContent(
+    paperContent,
+    page
+){
+
+    paperContent.className =
+        page.photo
+        ? "paper-page cover-page centered-page"
+        : page.centered
+        ? "paper-page centered-page"
+        : "paper-page";
+    paperContent.setAttribute("data-paper-theme", (currentBook && currentBook.theme) || "classic");
+
+    const adj = (currentBook && currentBook.coverAdjust) || { x: 50, y: 50, zoom: 100 };
+    const photoLayer = page.photo
+        ? `<img class="ll-cover-photo-layer" src="${page.photo}" alt="" style="object-position:${adj.x ?? 50}% ${adj.y ?? 50}%;transform:scale(${(Number(adj.zoom) || 100) / 100});" />`
+        : "";
+
+    function renderInlineRichText(str){
+        let safe = escapeHTML(str);
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        safe = safe.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return safe;
+    }
+
+    const alignSlot = page.alignKey || (page.sourceKeys && page.sourceKeys[0]) || "";
+    const pageAlign = page.centered
+        ? "center"
+        : ((currentBook && currentBook.pageAligns && alignSlot && currentBook.pageAligns[alignSlot]) || "justify");
+    const inlinePhoto = (!page.photo && currentBook && currentBook.pagePhotos && alignSlot)
+        ? currentBook.pagePhotos[alignSlot]
+        : null;
+    const inlinePhotoHtml = (inlinePhoto && inlinePhoto.src)
+        ? `<div class="ll-inline-page-photo"><img src="${inlinePhoto.src}" alt="Foto halaman" style="width:${inlinePhoto.size || 75}%;max-height:${Math.round((inlinePhoto.size || 75) * 2.1)}px;" /></div>`
+        : "";
+
+    const inlinePhotoPos = (inlinePhoto && inlinePhoto.pos) || "top";
+
+    const rawText = (page.text || "").trim();
+    const paragraphList = rawText
+        ? rawText
+            .split(/\n+/)
+            .map(line => line.trim())
+            .filter(Boolean)
+            .map(line => {
+                if (/^(•|-)\s+/.test(line)) {
+                    const body = line.replace(/^(•|-)\s+/, "");
+                    return `<p class="ll-list-item ll-bullet-item" style="text-align:${pageAlign} !important;"><span class="ll-list-mark">•</span><span>${renderInlineRichText(body)}</span></p>`;
+                }
+                const numMatch = line.match(/^(\d+\.)\s+(.*)$/);
+                if (numMatch) {
+                    return `<p class="ll-list-item ll-num-item" style="text-align:${pageAlign} !important;"><span class="ll-list-mark">${numMatch[1]}</span><span>${renderInlineRichText(numMatch[2])}</span></p>`;
+                }
+                return `<p style="text-align:${pageAlign} !important;">${renderInlineRichText(line)}</p>`;
+            })
+        : [];
+
+    let bodyWithPhotoHtml = "";
+    if (!inlinePhotoHtml) {
+        bodyWithPhotoHtml = paragraphList.length ? paragraphList.join("") : "<p></p>";
+    } else if (inlinePhotoPos === "bottom") {
+        bodyWithPhotoHtml = paragraphList.join("") + inlinePhotoHtml;
+    } else if (inlinePhotoPos === "middle") {
+        const mid = Math.max(1, Math.ceil(paragraphList.length / 2));
+        bodyWithPhotoHtml = paragraphList.slice(0, mid).join("") + inlinePhotoHtml + paragraphList.slice(mid).join("");
+    } else {
+        bodyWithPhotoHtml = inlinePhotoHtml + paragraphList.join("");
+    }
+
+    paperContent.innerHTML = `
+            ${photoLayer}
+            <div class="paper-inner">
+
+                ${
+                    page.label
+                    ?
+                    `
+                        <small>
+                            ${page.label}
+                        </small>
+                    `
+                    :
+                    ""
+                }
+
+                ${
+                    page.title
+                    ?
+                    `
+                        <h2>
+                            ${escapeHTML(
+                                page.title
+                            )}
+                        </h2>
+                    `
+                    :
+                    ""
+                }
+
+                ${bodyWithPhotoHtml}
+
+                ${
+                    page.date
+                    ?
+                    `
+                        <span
+                            class="paper-date">
+                            ${escapeHTML(
+                                page.date
+                            )}
+                        </span>
+                    `
+                    :
+                    ""
+                }
+
+            </div>
+
+        `;
+
+    paperContent.style.backgroundImage = "";
+    paperContent.style.backgroundPosition = "";
+    paperContent.style.backgroundSize = "";
+
+
+    renderReaderDots();
+
+}
+
+
+
+/* =====================================================
+   NEXT PAGE
+====================================================== */
+
+function nextPage(){
+
+    const pages =
+        getPages();
+
+
+    if(
+        currentReaderPage >=
+        pages.length - 1
+    ){
+
+        return;
+
+    }
+
+
+    if(isFlipping)
+        return;
+
+
+    isFlipping =
+        true;
+
+
+    const paper =
+        document.getElementById(
+            "paper"
+        );
+
+
+    paper.classList.remove(
+        "flip-prev",
+        "flip-next"
+    );
+
+
+    void paper.offsetWidth;
+
+
+    paper.classList.add(
+        "flip-next"
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            currentReaderPage++;
+
+            renderReader();
+
+        },
+        400
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            paper.classList.remove(
+                "flip-next"
+            );
+
+            isFlipping =
+                false;
+
+        },
+        850
+    );
+
+}
+
+
+
+/* =====================================================
+   PREVIOUS PAGE
+====================================================== */
+
+function previousPage(){
+
+    if(
+        currentReaderPage <= 0
+    ){
+
+        return;
+
+    }
+
+
+    if(isFlipping)
+        return;
+
+
+    isFlipping =
+        true;
+
+
+    const paper =
+        document.getElementById(
+            "paper"
+        );
+
+
+    paper.classList.remove(
+        "flip-next",
+        "flip-prev"
+    );
+
+
+    void paper.offsetWidth;
+
+
+    paper.classList.add(
+        "flip-prev"
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            currentReaderPage--;
+
+            renderReader();
+
+        },
+        400
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            paper.classList.remove(
+                "flip-prev"
+            );
+
+            isFlipping =
+                false;
+
+        },
+        850
+    );
+
+}
+
+
+
+/* =====================================================
+   DOTS
+====================================================== */
+
+function renderReaderDots(){
+
+    const container =
+        document.getElementById(
+            "readerDots"
+        );
+
+
+    const pages =
+        getPages();
+
+
+    container.innerHTML =
+        "";
+
+
+    pages.forEach(
+        (_,index)=>{
+
+            const dot =
+                document.createElement(
+                    "span"
+                );
+
+
+            dot.className =
+                "reader-dot " +
+                (
+                    index ===
+                    currentReaderPage
+                    ? "active"
+                    : ""
+                );
+
+
+            container.appendChild(
+                dot
+            );
+
+        }
+    );
+
+}
+
+
+
+/* =====================================================
+   CLOSE READER
+====================================================== */
+
+function closeReader(){
+
+    document
+        .getElementById(
+            "readerPage"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+
+    document
+        .getElementById(
+            "libraryPage"
+        )
+        .classList.remove(
+            "hidden"
+        );
+
+    document
+        .getElementById(
+            "welcomePage"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+
+    renderLibrary();
+
+}
+
+
+
+/* =====================================================
+   DELETE
+====================================================== */
+
+function openDeleteModal(id){
+
+    deleteTarget =
+        id;
+
+
+    document
+        .getElementById(
+            "deleteModal"
+        )
+        .classList.add(
+            "show"
+        );
+
+
+    lucide.createIcons();
+
+}
+
+
+function closeDeleteModal(){
+
+    deleteTarget =
+        null;
+
+
+    document
+        .getElementById(
+            "deleteModal"
+        )
+        .classList.remove(
+            "show"
+        );
+
+}
+
+
+function confirmDelete(){
+
+    if(!deleteTarget)
+        return;
+
+
+    books =
+        books.filter(
+            book =>
+            book.id !==
+            deleteTarget
+        );
+
+
+    saveStorage();
+
+
+    closeDeleteModal();
+
+
+    renderLibrary();
+
+
+    showToast(
+        "Book berhasil dihapus"
+    );
+
+}
+
+
+
+/* =====================================================
+   BACK LIBRARY
+====================================================== */
+
+function backToLibrary(){
+
+    currentBook =
+        null;
+
+
+    document
+        .getElementById(
+            "builderPage"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+
+    document
+        .getElementById(
+            "libraryPage"
+        )
+        .classList.remove(
+            "hidden"
+        );
+
+    document
+        .getElementById(
+            "welcomePage"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+
+    renderLibrary();
+
+}
+
+
+
+/* =====================================================
+   DOWNLOAD PDF
+====================================================== */
+
+async function createBookPDF(){
+
+    if(!currentBook)
+        return null;
+
+
+    const pages =
+        getPages();
+
+
+    const {
+        jsPDF
+    } =
+    window.jspdf;
+
+
+    const orientation =
+        currentBook.size ===
+        "landscape"
+        ? "landscape"
+        : "portrait";
+
+
+    const pdf =
+        new jsPDF({
+
+            orientation:
+                orientation,
+
+            unit:
+                "mm",
+
+            format:
+                "a5"
+
+        });
+
+
+    const temp =
+        document.createElement(
+            "div"
+        );
+
+
+    temp.style.position =
+        "fixed";
+
+    temp.style.left =
+        "-10000px";
+
+    temp.style.top =
+        "0";
+
+    temp.className =
+        "paper";
+
+    temp.style.background =
+        "#fffdf9";
+
+    temp.style.position =
+        "fixed";
+
+
+    const width =
+        currentBook.size ===
+        "landscape"
+        ? 560
+        : 396;
+
+
+    const height =
+        currentBook.size ===
+        "landscape"
+        ? 396
+        : 560;
+
+
+    temp.style.width =
+        width + "px";
+
+    temp.style.height =
+        height + "px";
+
+
+    document.body.appendChild(
+        temp
+    );
+
+
+    for(
+        let i=0;
+        i<pages.length;
+        i++
+    ){
+
+        const page =
+            pages[i];
+
+        temp.innerHTML =
+            `<div class="paper-page"></div>`;
+
+        renderPaperContent(
+            temp.firstElementChild,
+            page
+        );
+
+
+        const canvas =
+            await html2canvas(
+                temp,
+                {
+                    scale:2,
+
+                    backgroundColor:
+                        "#fffdf9"
+                }
+            );
+
+
+        const image =
+            canvas.toDataURL(
+                "image/jpeg",
+                .92
+            );
+
+
+        if(i>0){
+
+            pdf.addPage();
+
+        }
+
+
+        pdf.addImage(
+            image,
+            "JPEG",
+            0,
+            0,
+            orientation ===
+            "landscape"
+            ? 210
+            : 148,
+
+            orientation ===
+            "landscape"
+            ? 148
+            : 210
+        );
+
+    }
+
+
+    document.body.removeChild(
+        temp
+    );
+
+
+    const safeTitle =
+        (
+            currentBook.title ||
+            "our-little-story"
+        )
+        .replace(
+            /[^a-z0-9]+/gi,
+            "-"
+        )
+        .toLowerCase();
+
+
+    return {
+        pdf,
+        filename:
+            safeTitle +
+            ".pdf"
+    };
+
+}
+
+
+async function downloadPDF(){
+
+    showToast(
+        "Menyiapkan PDF..."
+    );
+
+    const result =
+        await createBookPDF();
+
+    if(!result) return;
+
+    result.pdf.save(
+        result.filename
+    );
+
+    showToast(
+        "PDF berhasil dibuat"
+    );
+
+}
+
+
+
+/* =====================================================
+   WHATSAPP SHARE
+====================================================== */
+
+async function shareWhatsApp(){
+
+    if(!currentBook)
+        return;
+
+
+    const title =
+        currentBook.title ||
+        "Our Little Story";
+
+    const result =
+        await createBookPDF();
+
+    if(result){
+
+        const file = new File(
+            [result.pdf.output("blob")],
+            result.filename,
+            { type: "application/pdf" }
+        );
+
+        if(
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({ files:[file] })
+        ){
+
+            await navigator.share({
+                files:
+                    [file],
+                title:
+                    title,
+                text:
+                    "Book kami"
+            });
+
+            return;
+
+        }
+
+        result.pdf.save(
+            result.filename
+        );
+
+    }
+
+
+    const names =
+        currentBook.names ||
+        "kami";
+
+
+    const message =
+        `Aku baru selesai membuat book tentang perjalanan ${names}. ` +
+        `Namanya "${title}". ` +
+        "PDF dengan tampilan lengkap sudah diunduh.";
+
+
+    const encoded =
+        encodeURIComponent(
+            message
+        );
+
+
+    const whatsappURL =
+        `https://wa.me/?text=${encoded}`;
+
+
+    window.open(
+        whatsappURL,
+        "_blank"
+    );
+
+}
+
+
+
+/* =====================================================
+   TOAST
+====================================================== */
+
+function showToast(
+    message
+){
+
+    const toast =
+        document.getElementById(
+            "toast"
+        );
+
+
+    toast.textContent =
+        message;
+
+
+    toast.classList.add(
+        "show"
+    );
+
+
+    setTimeout(
+        ()=>{
+            toast.classList.remove(
+                "show"
+            );
+        },
+        2200
+    );
+
+}
+
+
+
+/* =====================================================
+   ESCAPE
+====================================================== */
+
+function escapeHTML(
+    value
+){
+
+    return String(
+        value || ""
+    )
+
+    .replace(
+        /&/g,
+        "&amp;"
+    )
+
+    .replace(
+        /</g,
+        "&lt;"
+    )
+
+    .replace(
+        />/g,
+        "&gt;"
+    )
+
+    .replace(
+        /"/g,
+        "&quot;"
+    )
+
+    .replace(
+        /'/g,
+        "&#039;"
+    );
+
+}
+
+
+function escapeAttribute(
+    value
+){
+
+    return escapeHTML(
+        value
+    );
+
+}
+
+
+
+/* =====================================================
+   KEYBOARD
+====================================================== */
+
+document.addEventListener(
+    "keydown",
+    event=>{
+
+        const reader =
+            !document
+            .getElementById(
+                "readerPage"
+            )
+            .classList
+            .contains(
+                "hidden"
+            );
+
+
+        if(!reader)
+            return;
+
+
+        if(
+            event.key ===
+            "ArrowRight"
+        ){
+
+            nextPage();
+
+        }
+
+
+        if(
+            event.key ===
+            "ArrowLeft"
+        ){
+
+            previousPage();
+
+        }
+
+
+        if(
+            event.key ===
+            "Escape"
+        ){
+
+            closeReader();
+
+        }
+
+    }
+);
+
+
+
+/* =====================================================
+   INITIALIZE
+====================================================== */
+
+lucide.createIcons();
+
+renderLibrary();
+
+/* ===== PER-GAME SAVE / RESTORE / RESET (Couple Book) ===== */
+const BOOK_DRAFT_KEY = "lovalove_book_draft";
+function saveBookProgress(){
+    try {
+        if (typeof saveBooks === "function") saveBooks();
+        if (currentBook) {
+            localStorage.setItem(BOOK_DRAFT_KEY, JSON.stringify({ currentBook, currentStep }));
+        }
+    } catch (e) {}
+}
+function restoreBookProgress(){
+    try {
+        const raw = localStorage.getItem(BOOK_DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d && d.currentBook && typeof renderBuilder === "function") {
+            currentBook = d.currentBook;
+            currentStep = typeof d.currentStep === "number" ? d.currentStep : 0;
+            if (typeof showPage === "function") showPage("builderPage");
+            renderBuilder();
+        }
+    } catch (e) {}
+}
+function resetBookProgress(){
+    if (!confirm("Reset draft buku yang sedang dibuat? (Buku lain yang sudah jadi tetap aman)")) return;
+    localStorage.removeItem(BOOK_DRAFT_KEY);
+    currentBook = null;
+    currentStep = 0;
+    if (typeof showPage === "function") showPage("libraryPage");
+    renderLibrary();
+}
+window.LovaGameStorage = { save: saveBookProgress, reset: resetBookProgress };
+restoreBookProgress();
+
+/* ===== CUSTOM LIBRARY CATEGORIES (MAX 2) ===== */
+const BOOK_CUSTOM_CAT_KEY = "lovalove_book_custom_categories";
+function getCustomCategories(){
+    try {
+        const arr = JSON.parse(localStorage.getItem(BOOK_CUSTOM_CAT_KEY) || "[]");
+        return Array.isArray(arr) ? arr.slice(0, 2) : [];
+    } catch (e) { return []; }
+}
+function setCustomCategories(arr){
+    localStorage.setItem(BOOK_CUSTOM_CAT_KEY, JSON.stringify(arr.slice(0, 2)));
+}
+function renderCustomCategories(){
+    const wrap = document.getElementById("customCategoryPills");
+    const addBtn = document.getElementById("addCustomCatBtn");
+    const cnt = document.getElementById("customCatCount");
+    if (!wrap) return;
+    const cats = getCustomCategories();
+    if (cnt) cnt.textContent = String(cats.length);
+    if (addBtn) {
+        addBtn.disabled = cats.length >= 2;
+        addBtn.style.opacity = cats.length >= 2 ? "0.55" : "1";
+    }
+    wrap.innerHTML = "";
+    cats.forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter ll-custom-cat-pill" + (currentFilter === name ? " active" : "");
+        btn.innerHTML = '<span>' + name.replace(/</g, "&lt;") + '</span><span class="ll-cat-del" title="Hapus kategori">&times;</span>';
+        btn.addEventListener("click", (ev) => {
+            if (ev.target && ev.target.classList.contains("ll-cat-del")) {
+                ev.stopPropagation();
+                deleteCustomCategory(name);
+                return;
+            }
+            setFilter(name, btn);
+        });
+        wrap.appendChild(btn);
+    });
+}
+function openCustomCatModal(){
+    if (getCustomCategories().length >= 2) return;
+    const m = document.getElementById("customCatModal");
+    const inp = document.getElementById("customCatInput");
+    if (m) m.classList.remove("hidden");
+    if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 60); }
+}
+function closeCustomCatModal(){
+    const m = document.getElementById("customCatModal");
+    if (m) m.classList.add("hidden");
+}
+function saveCustomCategory(){
+    const inp = document.getElementById("customCatInput");
+    const val = (inp ? inp.value : "").trim();
+    if (!val) return;
+    const cats = getCustomCategories();
+    if (cats.length >= 2) { closeCustomCatModal(); return; }
+    const builtins = ["Love Story", "Anniversary", "Birthday", "Couple Growth"];
+    if ([...builtins, ...cats].some(c => c.toLowerCase() === val.toLowerCase())) {
+        alert("Kategori sudah ada, pilih nama lain ya!");
+        return;
+    }
+    cats.push(val);
+    setCustomCategories(cats);
+    closeCustomCatModal();
+    renderCustomCategories();
+}
+function deleteCustomCategory(name){
+    const cats = getCustomCategories().filter(c => c !== name);
+    setCustomCategories(cats);
+    if (currentFilter === name) {
+        const allBtn = document.querySelector("#libraryFilters .filter");
+        setFilter("all", allBtn);
+    }
+    renderCustomCategories();
+}
+const customCatInputEl = document.getElementById("customCatInput");
+if (customCatInputEl) {
+    customCatInputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") saveCustomCategory();
+        if (e.key === "Escape") closeCustomCatModal();
+    });
+}
+renderCustomCategories();
+
+/* ===== REAL-TIME LIVE PREVIEW SYNC WHILE TYPING + PAGE FLIP ===== */
+let previewPageIndex = 0;
+function syncPreviewToStep(){
+    if (!currentBook) return;
+    const pages = getPages();
+    const preset = getCategoryPreset();
+    const stepLabels = [
+        currentBook.coverLabel || preset.coverLabel,
+        currentBook.aboutLabel || preset.aboutLabel,
+        currentBook.firstMeetLabel || preset.firstMeet.label,
+        currentBook.becameUsLabel || preset.becameUs.label,
+        currentBook.memoryLabel || preset.memory.label,
+        currentBook.littleThingsLabel || preset.littleThings.label,
+        currentBook.journeyLabel || preset.journey.label,
+        currentBook.letterLabel || preset.letter.label
+    ];
+    const targetLabel = stepLabels[currentStep] || "";
+    const idx = pages.findIndex(p => (p.label || "") === targetLabel);
+    previewPageIndex = idx >= 0 ? idx : Math.min(currentStep, Math.max(0, pages.length - 1));
+}
+function previewPrevPage(){
+    if (!currentBook) return;
+    collectInputs();
+    if (previewPageIndex > 0) {
+        previewPageIndex--;
+        updatePreview();
+    }
+}
+function previewNextPage(){
+    if (!currentBook) return;
+    collectInputs();
+    const pages = getPages();
+    if (previewPageIndex < pages.length - 1) {
+        previewPageIndex++;
+        updatePreview();
+    }
+}
+const liveEditorEl = document.getElementById("editorContent");
+if (liveEditorEl) {
+    const syncLive = () => {
+        if (!currentBook) return;
+        collectInputs();
+        updatePreview();
+    };
+    liveEditorEl.addEventListener("input", syncLive);
+    liveEditorEl.addEventListener("change", syncLive);
+}
+
+/* ===== LIVE PHOTO POSITION & ZOOM ADJUSTER ===== */
+const adjZoomEl = document.getElementById("adjZoom");
+const adjPosXEl = document.getElementById("adjPosX");
+const adjPosYEl = document.getElementById("adjPosY");
+const adjResetBtn = document.getElementById("adjResetBtn");
+function updatePhotoAdjust(){
+    if (!currentBook) return;
+    currentBook.coverAdjust = {
+        zoom: Number(adjZoomEl ? adjZoomEl.value : 100),
+        x: Number(adjPosXEl ? adjPosXEl.value : 50),
+        y: Number(adjPosYEl ? adjPosYEl.value : 50)
+    };
+    updatePreview();
+}
+[adjZoomEl, adjPosXEl, adjPosYEl].forEach(el => {
+    if (el) el.addEventListener("input", updatePhotoAdjust);
+});
+if (adjResetBtn) {
+    adjResetBtn.addEventListener("click", () => {
+        if (adjZoomEl) adjZoomEl.value = 100;
+        if (adjPosXEl) adjPosXEl.value = 50;
+        if (adjPosYEl) adjPosYEl.value = 50;
+        updatePhotoAdjust();
+    });
+}
+
+</script>
+
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "book",
+    title: "Couple Book",
+    buttonContainerSelector: ".ll-intro-actions",
+    onStart: () => {
+        document.getElementById("llIntroGate")?.classList.add("hidden");
+        if (typeof openLibrary === "function") openLibrary();
+    },
+    getState: () => ({
+        topButtons: [
+            { id: "close_reader", label: "Tutup Book", icon: "fa-book-open", hostOnly: true }
+        ],
+        buttons: [
+            { id: "prev_page", label: "Halaman Sebelumnya", icon: "fa-chevron-left", tone: "soft" },
+            { id: "next_page", label: "Halaman Berikutnya", icon: "fa-chevron-right", tone: "pink" }
+        ]
+    }),
+    onAction: (id) => {
+        if (id === "prev_page") {
+            const btn = document.querySelector("#readerPage .reader-prev, #prevPageBtn, .preview-nav button:first-child");
+            if (btn) btn.click();
+            else if (typeof prevSpread === "function") prevSpread();
+        } else if (id === "next_page") {
+            const btn = document.querySelector("#readerPage .reader-next, #nextPageBtn, .preview-nav button:last-child");
+            if (btn) btn.click();
+            else if (typeof nextSpread === "function") nextSpread();
+        } else if (id === "close_reader") {
+            if (typeof window.closeReader === "function") window.closeReader();
+        }
+    },
+    onSave: () => { window.LovaGameStorage?.save?.(); },
+    onReset: () => { window.LovaGameStorage?.reset?.(); }
+});
+</script>
+</body>
+</html>

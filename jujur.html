@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jar Perasaan Couple: Pink & Blue Edition ❤️💙</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at center, #2d0a14 0%, #0d0205 100%);
+            --panel-bg: rgba(255, 240, 243, 0.98);
+            --red-primary: #d6335c;
+            --red-dark: #8b1e3a;
+            --blue-liquid: #3a86ff;
+            --pink-liquid: #ff758c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: #333333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--panel-bg);
+            justify-content: center;
+            padding: clamp(20px, 4vw, 48px);
+            border-radius: 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(214, 51, 92, 0.2);
+            border: 0;
+            min-height: 100vh;
+            width: 100%;
+            max-width: none;
+            text-align: center;
+        }
+
+        .title-box h1 { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--red-dark); }
+        .title-box p { font-size: 0.8rem; color: #7a3a4b; margin-top: 3px; margin-bottom: 15px; }
+
+        /* LAYOUT DUA SISI (KIRI & KANAN) */
+        .dual-sides {
+            display: flex;
+            justify-content: space-between;
+            width: min(1200px, 100%);
+            gap: clamp(14px, 2vw, 24px);
+        }
+
+        .turn-status {
+            margin: 4px 0 18px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: #fff0f3;
+            color: var(--red-dark);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .player-side {
+            flex: 1;
+            background: #ffffff;
+            border: 2px solid rgba(214, 51, 92, 0.2);
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 8px 20px rgba(214, 51, 92, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+            transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .player-side.active-turn {
+            border-color: var(--red-primary);
+            box-shadow: 0 8px 24px rgba(214, 51, 92, 0.18);
+        }
+
+        .player-side.waiting-turn {
+            opacity: 0.58;
+        }
+
+        .player-side.waiting-turn .jar-container {
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            width: 100%;
+            justify-content: center;
+            border-bottom: 2px dashed #fce4ec;
+            padding-bottom: 10px;
+        }
+
+        .player-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--red-primary);
+        }
+
+        .player-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--red-dark);
+        }
+
+        /* GRID JAR / BOTOL (4x2) */
+        .jars-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: clamp(6px, 1vw, 10px);
+            width: 100%;
+            min-width: 0;
+        }
+
+        .jar-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fff8f9;
+            padding: 8px 4px;
+            min-width: 0;
+            border-radius: 12px;
+            border: 1px solid #ffd1dc;
+            transition: 0.2s;
+        }
+
+        .jar-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(214, 51, 92, 0.15);
+        }
+
+        .jar-card.current-bottle {
+            border: 2px solid var(--red-primary);
+            box-shadow: 0 4px 14px rgba(214, 51, 92, 0.2);
+        }
+
+        .jar-card:not(.current-bottle) .jar-container {
+            pointer-events: none;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .jar-container {
+            width: 55px;
+            height: 80px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .jar-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .jar-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--red-dark);
+            margin-top: 4px;
+            text-transform: capitalize;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .jar-level-text {
+            font-size: 0.62rem;
+            color: #666;
+            margin-top: 1px;
+        }
+
+        /* TOMBOL SELESAI */
+        .btn-action {
+            background: linear-gradient(135deg, #e63963 0%, #b81d45 100%);
+            color: white; border: none; padding: 10px 24px; border-radius: 14px;
+            font-weight: 700; font-size: 0.85rem; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(214, 51, 92, 0.4);
+            transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            margin-top: 20px;
+        }
+        .btn-action:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+        /* MODAL CATATAN KEJUJURAN */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            align-items: center; justify-content: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 2px solid var(--red-primary);
+        }
+        .modal-content h3 { font-size: 1rem; color: var(--red-dark); margin-bottom: 10px; }
+        .modal-content textarea {
+            width: 100%; height: 80px; padding: 8px; border-radius: 10px;
+            border: 1px solid #ccc; font-family: inherit; font-size: 0.8rem;
+            resize: none; margin-bottom: 10px;
+        }
+        .modal-btn {
+            background: var(--red-primary); color: white; border: none;
+            padding: 6px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;
+        }
+
+        .bottom-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .bottom-controls #finishTurnBtn { margin-top: 0; }
+
+        .mini-action {
+            border: none;
+            background: linear-gradient(135deg, #ff7a9b, #d6335c);
+            color: #fff;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(214, 51, 92, 0.25);
+        }
+
+        .message-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(13, 2, 5, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .message-card {
+            width: min(420px, 92vw);
+            background: rgba(255,255,255,0.97);
+            border-radius: 20px;
+            padding: 24px 22px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+            text-align: center;
+            border: 2px solid rgba(214, 51, 92, 0.25);
+        }
+
+        .message-card h3 {
+            color: var(--red-dark);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .message-card p {
+            color: #4d4d4d;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .message-card button {
+            background: linear-gradient(135deg, #e63963 0%, #b81d45 100%);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media(max-width: 850px) {
+            .dual-sides { flex-direction: column; }
+            .jar-container { width: 50px; height: 75px; }
+            .game-container {
+                justify-content: flex-start;
+                padding-bottom: 150px;
+            }
+            .bottom-controls {
+                position: fixed;
+                left: 50%;
+                bottom: 14px;
+                z-index: 49;
+                margin: 0;
+                padding: 5px 8px;
+                border-radius: 999px;
+                background: rgba(255, 240, 243, 0.96);
+                box-shadow: 0 4px 14px rgba(13, 2, 5, 0.16);
+                transform: translateX(-50%);
+                flex-wrap: nowrap;
+                width: calc(100% - 20px);
+                gap: 5px;
+            }
+            .bottom-controls .mini-action {
+                flex: 0.8;
+                min-width: 0;
+                height: 32px;
+                padding: 8px 5px;
+                font-size: 0.68rem;
+                white-space: nowrap;
+            }
+            #finishTurnBtn {
+                flex: 1.6;
+                min-width: 0;
+                height: 32px;
+                padding: 9px 5px;
+                font-size: 0.7rem;
+                margin: 0;
+                white-space: nowrap;
+            }
+            #finishTurnBtn:hover { transform: translateY(-2px); }
+        }
+
+        @media(max-width: 480px) {
+            .game-container { padding: 20px 10px; }
+            .title-box { padding: 18px 34px 0; }
+            .title-box h1 { font-size: 1.3rem; }
+            .dual-sides { gap: 14px; }
+            .player-side { padding: 8px 6px; }
+            .player-header { margin-bottom: 10px; }
+            .jars-grid { gap: 5px; }
+            .jar-card { padding: 4px 2px; }
+            .jar-container { width: 38px; height: 52px; }
+            .jar-label { font-size: 0.55rem; }
+            .jar-level-text { font-size: 0.52rem; }
+            body > a[aria-label="Kembali ke katalog"] {
+                top: 10px !important;
+                left: 10px !important;
+                width: 36px !important;
+                height: 36px !important;
+            }
+        }
+    
+/* OPENING */
+.opening-screen{position:fixed;inset:0;z-index:5000;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(255,117,140,.22),transparent 30%),linear-gradient(145deg,#090205,#270a16 52%,#0b0205);color:#fff;text-align:center;transition:.45s;overflow:hidden}
+.opening-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.opening-content{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;margin:auto}
+.opening-icon{width:76px;height:76px;display:grid;place-items:center;border-radius:24px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#ff9bb0;font-size:28px;margin-bottom:21px;box-shadow:0 0 45px rgba(214,51,92,.18)}
+.opening-kicker{font-size:.66rem;font-weight:800;letter-spacing:4px;color:#eab6c2;margin-bottom:12px}
+.opening-title{font-family:'Cinzel',serif;font-size:clamp(2.7rem,8vw,5rem);line-height:.96;color:#fff;margin:0}
+.opening-title span{color:#ff91aa}
+.opening-subtitle{max-width:470px;margin:18px auto 29px;color:#f3dce2;font-size:.94rem;line-height:1.65}
+.opening-actions{width:min(310px,100%);display:flex;flex-direction:column;gap:10px}
+.opening-btn{width:100%;min-height:50px;border-radius:15px;font:800 .82rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:.2s}
+.opening-btn:hover{transform:translateY(-2px)}
+.opening-btn.primary{border:0;color:#fff;background:linear-gradient(135deg,#ed5578,#a91e45);box-shadow:0 15px 34px rgba(214,51,92,.3)}
+.opening-btn.secondary{border:1px solid rgba(255,255,255,.2);color:#f7dce2;background:rgba(255,255,255,.06)}
+.opening-btn i{margin-right:7px}
+.howto-modal{display:none;position:fixed;inset:0;z-index:5100;align-items:center;justify-content:center;padding:20px;background:rgba(8,2,5,.78);backdrop-filter:blur(10px)}
+.howto-modal.active{display:flex}
+.howto-card{width:min(430px,100%);padding:27px 24px;border-radius:24px;background:#fffafb;box-shadow:0 30px 80px rgba(0,0,0,.48);text-align:left}
+.howto-card h2{font-family:'Cinzel',serif;color:#8b1e3a;margin-bottom:8px}
+.howto-card>p{color:#795d66;font-size:.82rem;line-height:1.55;margin-bottom:16px}
+.howto-step{display:flex;gap:10px;padding:10px 11px;margin:8px 0;border-radius:13px;background:#fff1f4;color:#5d4049;font-size:.77rem;line-height:1.45}
+.step-number{flex:0 0 25px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#d6335c;color:#fff;font-weight:800}
+.howto-close{width:100%;margin-top:10px;border:0;border-radius:13px;padding:12px;background:linear-gradient(135deg,#e63963,#b81d45);color:#fff;font-weight:800;cursor:pointer}
+.profile-modal{display:none;position:fixed;inset:0;z-index:5200;align-items:center;justify-content:center;padding:20px;background:rgba(8,2,5,.82);backdrop-filter:blur(10px)}
+.profile-modal.active{display:flex}
+.profile-modal-card{width:min(460px,100%);padding:27px 24px;border-radius:24px;background:#fffafb;box-shadow:0 30px 80px rgba(0,0,0,.48);text-align:center}
+.profile-modal-card h2{font-family:'Cinzel',serif;color:#8b1e3a;margin:8px 0}
+.profile-modal-card p{color:#795d66;font-size:.82rem;line-height:1.55}
+.profile-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.profile-choice{display:grid;gap:8px;text-align:left;color:#795d66;font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.profile-choice select{width:100%;padding:11px;border:1px solid #ead6d9;border-radius:11px;background:#fff;color:#321c24;font:inherit;font-size:11px}
+.profile-preview{display:none;width:58px;height:58px;object-fit:cover;border-radius:50%;margin:0 auto 4px;border:2px solid #d94770}
+.profile-modal-actions{display:flex;gap:9px}.profile-modal-actions button{flex:1}
+.room-setup{display:none;position:fixed;inset:0;z-index:5300;align-items:center;justify-content:center;padding:20px;background:rgba(8,2,5,.86);backdrop-filter:blur(10px)}
+.room-setup.active{display:flex}.room-setup .hidden{display:none!important}.room-setup-card{width:min(430px,100%);padding:26px 22px;border-radius:24px;background:#241321;color:#fff;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.room-actions{display:grid;gap:10px;margin-top:18px}.room-code{margin:16px 0 8px;padding:12px;border:1px dashed #ffe082;border-radius:12px;color:#ffe082;font-weight:800;letter-spacing:4px}.copy-room-code{border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px 14px;color:#f8dfe7;background:rgba(255,255,255,.07);font:700 .72rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}.room-input{width:100%;padding:12px;border:1px solid rgba(243,166,184,.3);border-radius:11px;background:#180d19;color:#fff;text-align:center;font:inherit;text-transform:uppercase}.room-status{min-height:20px;margin-top:12px;color:#f3a6b8;font-size:.74rem}.room-back{margin-top:16px;border:0;background:transparent;color:#f3cdd7;cursor:pointer}
+body.opening-active{overflow:hidden}
+@media(max-width:480px){.opening-screen{padding:18px}.opening-icon{width:64px;height:64px}.opening-kicker{font-size:.56rem;letter-spacing:3px}.opening-title{font-size:clamp(2.4rem,13vw,3.5rem)}.opening-subtitle{font-size:.83rem;margin:15px auto 24px}}
+
+</style>
+<link rel="stylesheet" href="asset/lovalove-premium.css">
+<script src="asset/lovalove-fx.js" defer></script>
+</head>
+<body class="opening-active" data-ll-game="jujur" data-ll-family="classic">
+
+<section class="opening-screen" id="openingScreen">
+  <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+  <div class="opening-content ll-unified-splash">
+    <div class="ll-splash-art">
+      <img src="asset/botolperasaan.png" alt="Botol Perasaan Couple Game">
+    </div>
+    <div class="opening-icon"><i class="fa-solid fa-bottle-droplet"></i></div>
+    <div class="opening-kicker">COUPLE FEELING GAME</div>
+    <h1 class="opening-title">BOTOL <span>PERASAAN</span></h1>
+    <p class="opening-subtitle">Seberapa penuh perasaanmu untuk pasangan? Isi setiap botol dengan jujur, lalu lihat seberapa baik kalian saling mengenal.</p>
+    <div class="opening-actions">
+      <button class="opening-btn primary" id="openingPlayBtn" type="button"><i class="fa-solid fa-play"></i> MULAI GAMES</button>
+      <button class="opening-btn secondary" id="openingHowBtn" type="button"><i class="fa-regular fa-circle-question"></i> CARA MAIN</button>
+    </div>
+  </div>
+</section>
+<div class="howto-modal" id="howtoModal">
+  <div class="howto-card">
+    <h2>Cara Main</h2>
+    <p>Isi botol secara bergantian berdasarkan penilaian jujur kalian terhadap satu sama lain.</p>
+    <div class="howto-step"><span class="step-number">1</span><div><b>Ikuti giliran.</b><br>Mulai dari pemain aktif dan botol yang sedang ditandai.</div></div>
+    <div class="howto-step"><span class="step-number">2</span><div><b>Isi botol.</b><br>Klik botol untuk menentukan level perasaan dari 0 sampai 4.</div></div>
+    <div class="howto-step"><span class="step-number">3</span><div><b>Selesai giliran.</b><br>Tekan Selesai Giliran, lalu pasangan mengisi botol yang sama.</div></div>
+    <div class="howto-step"><span class="step-number">4</span><div><b>Selesaikan semua.</b><br>Lanjutkan sampai seluruh kategori botol selesai diisi oleh kalian berdua.</div></div>
+    <button class="howto-close" id="howtoCloseBtn" type="button">MENGERTI, KEMBALI</button>
+  </div>
+</div>
+
+<div class="profile-modal" id="profileSetup">
+    <div class="profile-modal-card">
+        <div class="opening-kicker">PILIH PEMAIN</div>
+        <h2>Siapa yang bermain?</h2>
+        <p>Pilih profil tersimpan. Nama dan foto akan otomatis terhubung ke permainan.</p>
+        <div class="profile-setup-grid">
+            <label class="profile-choice">
+                <img id="profilePreview1" class="profile-preview" alt="Foto Player 1">
+                Player 1
+                <select id="name1Select" aria-label="Pilih profil Player 1"></select>
+            </label>
+            <label class="profile-choice">
+                <img id="profilePreview2" class="profile-preview" alt="Foto Player 2">
+                Player 2
+                <select id="name2Select" aria-label="Pilih profil Player 2"></select>
+            </label>
+        </div>
+        <div class="profile-modal-actions">
+            <button class="opening-btn secondary" id="profileCancelBtn" type="button">Batal</button>
+            <button class="opening-btn primary" id="profileStartBtn" type="button">Mulai Bermain</button>
+        </div>
+    </div>
+</div>
+
+<div class="room-setup" id="roomSetup">
+    <div class="room-setup-card">
+        <div class="opening-kicker">MODE PERMAINAN</div>
+        <h2 id="roomTitle">Pilih cara bermain</h2>
+        <p class="opening-subtitle">Pilih satu device atau bermain live bersama pasangan.</p>
+        <div class="room-actions" id="roomActions">
+            <button class="opening-btn primary" id="localRoomBtn" type="button">SATU DEVICE</button>
+            <button class="opening-btn secondary" id="onlineCoupleBtn" type="button">DEVICE BERBEDA / ONLINE</button>
+        </div>
+        <div id="roomJoinArea" class="hidden">
+            <input id="roomCodeInput" class="room-input" maxlength="6" placeholder="KODE ROOM">
+            <button class="opening-btn primary" id="joinRoomConfirmBtn" type="button" style="margin-top:10px;width:100%">GABUNG SEKARANG</button>
+        </div>
+        <div id="roomCode" class="room-code hidden"></div>
+        <button id="copyRoomCodeBtn" class="copy-room-code hidden" type="button">Salin Kode Room</button>
+        <div id="roomStatus" class="room-status" role="status"></div>
+        <button id="roomBackBtn" class="room-back hidden" type="button">&larr; Kembali pilih mode</button>
+    </div>
+</div>
+
+    <div class="game-container">
+        <div class="title-box">
+            <h1>BOTOL PERASAAN 💖</h1>
+            <p>Buat takaran perasaanmu untuk pasangan satu sama lain</p>
+        </div>
+
+        <div class="turn-status" id="turnStatus" aria-live="polite">Giliran Aku</div>
+
+        <div class="dual-sides">
+            <!-- SISI KIRI: PEMAIN 1 (CAIRAN PINK) -->
+            <div class="player-side">
+                <div class="player-header">
+                    <img src="../FOTO/cowo.jpg" alt="Player 1" class="player-avatar" onerror="this.src='https://via.placeholder.com/50?text=P1'">
+                    <div class="player-title">Aku</div>
+                </div>
+                <div class="jars-grid" id="gridPlayer1"></div>
+                <button class="btn-action ll-jujur-finish-btn ll-jujur-p1" type="button" onclick="var b=document.getElementById('finishTurnBtn'); if(b && !b.disabled) b.click();">
+                    <i class="fa-solid fa-arrow-right"></i> Selesai Giliran
+                </button>
+            </div>
+
+            <!-- SISI KANAN: PEMAIN 2 (CAIRAN BIRU) -->
+            <div class="player-side">
+                <div class="player-header">
+                    <img src="../FOTO/cewe.jpg" alt="Player 2" class="player-avatar" onerror="this.src='https://via.placeholder.com/50?text=P2'">
+                    <div class="player-title">Kamu</div>
+                </div>
+                <div class="jars-grid" id="gridPlayer2"></div>
+                <button class="btn-action ll-jujur-finish-btn ll-jujur-p2" type="button" onclick="var b=document.getElementById('finishTurnBtn'); if(b && !b.disabled) b.click();">
+                    <i class="fa-solid fa-arrow-right"></i> Selesai Giliran
+                </button>
+            </div>
+        </div>
+
+        <div class="bottom-controls">
+            <button class="btn-action" id="finishTurnBtn" type="button">
+                <i class="fa-solid fa-arrow-right"></i> Selesai Giliran
+            </button>
+            <button id="saveProgressBtn" class="mini-action" type="button">Simpan</button>
+            <button id="resetProgressBtn" class="mini-action" type="button">Reset</button>
+        </div>
+    </div>
+
+    <!-- MODAL CATATAN -->
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Catatan Kejujuran</h3>
+            <textarea id="modalNoteInput" placeholder="Tulis alasan atau cerita singkat kenapa botol ini diisi segini..."></textarea>
+            <button class="modal-btn" onclick="saveNote()">Simpan Catatan</button>
+        </div>
+    </div>
+
+    <div class="message-modal" id="messageModal">
+        <div class="message-card">
+            <h3 id="messageTitle">Pesan</h3>
+            <p id="messageText">Pesan akan muncul di sini.</p>
+            <button type="button" onclick="closeMessageModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+
+const openingScreen=document.getElementById('openingScreen');
+let pendingJujurRoom = null;
+let jujurGameStarted = false;
+document.getElementById('openingPlayBtn').addEventListener('click',()=>{
+    document.getElementById('roomSetup').classList.add('active');
+});
+
+function startJujurGame(resumeState=null){
+    if (jujurGameStarted) return;
+    if (!resumeState && window.JujurRoom?.id === 'local') {
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+            if (saved?.dataP1 && saved?.dataP2) resumeState = saved;
+        } catch (e) {}
+    }
+    jujurGameStarted = true;
+    document.getElementById('profileSetup').classList.remove('active');
+    document.getElementById('roomSetup').classList.remove('active');
+    const assigned=window.LovaAssignedProfiles;
+    const player1=assigned?.player1||window.LovaProfile?.getPlayer(document.getElementById('name1Select').value)||{name:'Player 1',photo:''};
+    const player2=assigned?.player2||window.LovaProfile?.getPlayer(document.getElementById('name2Select').value)||{name:'Player 2',photo:''};
+    const titles=document.querySelectorAll('.player-title');
+    const images=document.querySelectorAll('.player-avatar');
+    titles[0].textContent=player1.name;
+    titles[1].textContent=player2.name;
+    if(player1.photo){images[0].src=player1.photo;images[0].alt='Foto '+player1.name;}
+    if(player2.photo){images[1].src=player2.photo;images[1].alt='Foto '+player2.name;}
+
+    if (!resumeState) {
+        dataP1 = categories.map(cat => ({ name: cat, level: 0, note: "" }));
+        dataP2 = categories.map(cat => ({ name: cat, level: 0, note: "" }));
+        currentPlayer = 1;
+        currentBottleIndex = 0;
+        gameComplete = false;
+        activeTarget = null;
+    }
+    renderJars();
+
+        document.getElementById('roomSetup').classList.remove('active');
+  openingScreen.classList.add('hidden');
+  document.body.classList.remove('opening-active');
+    setTimeout(()=>openingScreen.style.display='none',480);
+    if (resumeState) {
+        dataP1 = resumeState.dataP1;
+        dataP2 = resumeState.dataP2;
+        currentPlayer = resumeState.currentPlayer === 2 ? 2 : 1;
+        currentBottleIndex = Number(resumeState.currentBottleIndex) || 0;
+        gameComplete = resumeState.gameComplete === true;
+        renderJars();
+    }
+}
+function configureOnlineProfiles(){
+        const host=window.JujurRoomRole==='host';
+    const onlineCouple=window.JujurRoom?.id?.startsWith('couple:');
+    document.getElementById('name1Select').disabled=onlineCouple;
+    document.getElementById('name2Select').disabled=onlineCouple;
+    document.getElementById('profileStartBtn').disabled=false;
+    const instruction=document.querySelector('#profileSetup .profile-modal-card > p');
+    if(instruction) instruction.textContent=onlineCouple
+        ? 'Konfirmasi profil pemain di device ini sebelum mulai.'
+        : (host?'Pilih Player 1 dan Player 2. Pilihan ini akan tersambung ke device pasangan.':'Menunggu Player 1 memilih profil pemain bersama.');
+}
+function applyOnlineProfiles(profiles, role){
+    window.LovaAssignedProfiles=profiles;
+    window.JujurOnlineRole=role;
+    const selects=[document.getElementById('name1Select'),document.getElementById('name2Select')];
+    [profiles.player1,profiles.player2].forEach((player,index)=>{
+        const select=selects[index];
+        if(!select||!player)return;
+        select.innerHTML='';
+        const option=document.createElement('option');
+        option.value=String(index+1);
+        option.textContent=player.name;
+        select.appendChild(option);
+        select.value=String(index+1);
+        select.disabled=true;
+    });
+    const titles=document.querySelectorAll('.player-title');
+    const images=document.querySelectorAll('.player-avatar');
+    [profiles.player1,profiles.player2].forEach((player,index)=>{
+        if (titles[index]) titles[index].textContent=player?.name||'Player';
+        if (images[index] && player?.photo) {
+            images[index].src=player.photo;
+            images[index].alt='Foto '+(player.name||'Player');
+        }
+    });
+    const instruction=document.querySelector('#profileSetup .profile-modal-card > p');
+    if(instruction) instruction.textContent=`Kamu terhubung sebagai ${role==='host'?'Player 1':'Player 2'}: ${role==='host'?profiles.player1.name:profiles.player2.name}. Pasangan: ${role==='host'?profiles.player2.name:profiles.player1.name}.`;
+}
+document.getElementById('profileStartBtn').addEventListener('click',()=>{
+    const player1=window.LovaProfile?.getPlayer(document.getElementById('name1Select').value)||{name:'Player 1',photo:''};
+    const player2=window.LovaProfile?.getPlayer(document.getElementById('name2Select').value)||{name:'Player 2',photo:''};
+    window.LovaRoomProfiles={player1,player2};
+    document.getElementById('profileSetup').classList.remove('active');
+    if (pendingJujurRoom) {
+        const roomProfiles={player1,player2};
+        window.LovaAssignedProfiles=roomProfiles;
+        if(window.JujurRoom?.id?.startsWith('couple:')){
+            startJujurGame();
+            pendingJujurRoom=null;
+        } else {
+            window.JujurRoom?.assignProfiles(roomProfiles);
+            if(window.JujurRoomRole==='host'){
+                startJujurGame();
+                pendingJujurRoom=null;
+            }
+        }
+    } else {
+        window.dispatchEvent(new CustomEvent('lovalove:jujur-profile-ready'));
+    }
+});
+window.addEventListener('lovalove:jujur-room-mode',event=>{
+    if(event.detail!=='local') return;
+    document.getElementById('roomSetup').classList.remove('active');
+    document.getElementById('profileSetup').classList.add('active');
+});
+document.getElementById('profileCancelBtn').addEventListener('click',()=>document.getElementById('profileSetup').classList.remove('active'));
+const howtoModal=document.getElementById('howtoModal');
+document.getElementById('openingHowBtn').addEventListener('click',()=>howtoModal.classList.add('active'));
+document.getElementById('howtoCloseBtn').addEventListener('click',()=>howtoModal.classList.remove('active'));
+howtoModal.addEventListener('click',e=>{if(e.target===howtoModal)howtoModal.classList.remove('active')});
+
+        const categories = ["Cantik/ganteng", "Baik", "Cuek", "Peka", "Romantis", "Pemaaf", "Ngambekan", "Lucu"];
+        const STORAGE_KEY = "jarPerasaanLoveData";
+
+        let dataP1 = categories.map(cat => ({ name: cat, level: 0, note: "" }));
+        let dataP2 = categories.map(cat => ({ name: cat, level: 0, note: "" }));
+        let currentPlayer = 1;
+        let currentBottleIndex = 0;
+        let gameComplete = false;
+        let applyingRemoteState = false;
+
+        let activeTarget = null;
+
+        const gridP1 = document.getElementById("gridPlayer1");
+        const gridP2 = document.getElementById("gridPlayer2");
+        const modal = document.getElementById("noteModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalNoteInput = document.getElementById("modalNoteInput");
+        const messageModal = document.getElementById("messageModal");
+        const messageTitle = document.getElementById("messageTitle");
+        const messageText = document.getElementById("messageText");
+        let audioContext = null;
+
+        function playTone(frequency, duration, type = "sine", volume = .05) {
+            try {
+                const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtor) return;
+                audioContext = audioContext || new AudioCtor();
+                if (audioContext.state === "suspended") audioContext.resume();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                const now = audioContext.currentTime;
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(frequency, now);
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+                oscillator.connect(gain);
+                gain.connect(audioContext.destination);
+                oscillator.start(now);
+                oscillator.stop(now + duration);
+            } catch (error) {}
+        }
+
+        function playBottlePressSound() { playTone(300, .08, "triangle", .045); }
+        function playBottleOpenSound() { playTone(440, .12, "sine", .055); setTimeout(() => playTone(660, .18, "sine", .04), 70); }
+        function playAnswerSound() { playTone(660, .1, "triangle", .05); setTimeout(() => playTone(880, .16, "triangle", .035), 70); }
+        function playPopupSound() { playTone(520, .12, "sine", .04); setTimeout(() => playTone(760, .16, "sine", .03), 55); }
+        function playTurnSound() { playTone(520, .12, "sine", .04); setTimeout(() => playTone(780, .16, "sine", .03), 75); }
+
+        function showMessage(title, text) {
+            messageTitle.textContent = title;
+            messageText.textContent = text;
+            messageModal.style.display = "flex";
+            playPopupSound();
+        }
+
+        function closeMessageModal() {
+            messageModal.style.display = "none";
+        }
+
+        function saveProgress() {
+            try {
+                const payload = { dataP1, dataP2, currentPlayer, currentBottleIndex, gameComplete, savedAt: Date.now() };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                showMessage("Data berhasil disimpan", "Progress jar kejujuran kamu aman dan akan muncul saat dibuka kembali.");
+            } catch (error) {
+                showMessage("Gagal menyimpan", "Browser tidak bisa menyimpan data di perangkat ini. Coba lagi nanti.");
+            }
+        }
+
+        function resetProgress() {
+            playTone(330, .12, "triangle", .05);
+            setTimeout(() => playTone(220, .16, "triangle", .035), 70);
+            localStorage.removeItem(STORAGE_KEY);
+            dataP1 = categories.map(cat => ({ name: cat, level: 0, note: "" }));
+            dataP2 = categories.map(cat => ({ name: cat, level: 0, note: "" }));
+            currentPlayer = 1;
+            currentBottleIndex = 0;
+            gameComplete = false;
+            renderJars();
+            showMessage("Data berhasil direset", "Semua Tangki Cinta telah dikembalikan ke awal.");
+        }
+
+        function persistProgress() {
+            try {
+                const payload = { dataP1, dataP2, currentPlayer, currentBottleIndex, gameComplete, savedAt: Date.now() };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (error) {}
+            if (!applyingRemoteState) window.JujurRoom?.publishState({ dataP1, dataP2, currentPlayer, currentBottleIndex, gameComplete });
+        }
+
+        function restoreProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) return;
+                const parsed = JSON.parse(saved);
+                if (parsed && Array.isArray(parsed.dataP1) && Array.isArray(parsed.dataP2)) {
+                    dataP1 = parsed.dataP1.map((item, index) => ({
+                        name: categories[index] || item.name,
+                        level: Number(item.level) || 0,
+                        note: item.note || ""
+                    }));
+                    dataP2 = parsed.dataP2.map((item, index) => ({
+                        name: categories[index] || item.name,
+                        level: Number(item.level) || 0,
+                        note: item.note || ""
+                    }));
+                    currentPlayer = parsed.currentPlayer === 2 ? 2 : 1;
+                    currentBottleIndex = Number.isInteger(parsed.currentBottleIndex) && parsed.currentBottleIndex >= 0 && parsed.currentBottleIndex < categories.length ? parsed.currentBottleIndex : 0;
+                    gameComplete = parsed.gameComplete === true;
+                }
+            } catch (error) {}
+        }
+
+        function renderJars() {
+            gridP1.innerHTML = "";
+            gridP2.innerHTML = "";
+
+            const playerSides = document.querySelectorAll('.player-side');
+            playerSides[0].classList.toggle('active-turn', currentPlayer === 1);
+            playerSides[0].classList.toggle('waiting-turn', currentPlayer !== 1);
+            playerSides[1].classList.toggle('active-turn', currentPlayer === 2);
+            playerSides[1].classList.toggle('waiting-turn', currentPlayer !== 2);
+            document.getElementById('turnStatus').textContent = gameComplete
+                ? 'Semua botol sudah selesai diisi'
+                : `Giliran ${currentPlayer === 1 ? 'Aku' : 'Kamu'} - Botol ${currentBottleIndex + 1}: ${categories[currentBottleIndex]}`;
+            const finishTurnButton = document.getElementById('finishTurnBtn');
+            finishTurnButton.disabled = false;
+            finishTurnButton.innerHTML = gameComplete
+                ? '<i class="fa-solid fa-heart-circle-check"></i> Selesai Di Isi Semua'
+                : '<i class="fa-solid fa-arrow-right"></i> Selesai Giliran';
+            finishTurnButton.onclick = gameComplete ? finishGame : finishTurn;
+
+            dataP1.forEach((item, index) => {
+                gridP1.appendChild(createJarCard(item, 1, index, "#ff758c"));
+            });
+
+            dataP2.forEach((item, index) => {
+                gridP2.appendChild(createJarCard(item, 2, index, "#3a86ff"));
+            });
+        }
+
+        function createJarCard(item, player, index, liquidColor) {
+            const card = document.createElement("div");
+            card.classList.add("jar-card");
+            if (player === currentPlayer && index === currentBottleIndex && !gameComplete) {
+                card.classList.add("current-bottle");
+            }
+
+            let liquidHeight = item.level * 22.5; 
+            let liquidY = 110 - liquidHeight;
+
+            card.innerHTML = `
+                <div class="jar-container" onclick="openJarModal(${player}, ${index})">
+                    <svg class="jar-svg" viewBox="0 0 60 120">
+                        <rect x="18" y="5" width="24" height="10" rx="3" fill="#333" />
+                        <rect x="15" y="12" width="30" height="6" rx="2" fill="#555" />
+                        <path d="M20,18 C15,18 12,22 12,30 L12,105 C12,113 18,118 30,118 C42,118 48,113 48,105 L48,30 C48,22 45,18 40,18 Z" 
+                              fill="#ffffff" stroke="#444" stroke-width="3" />
+                        ${item.level > 0 ? `<path d="M13,${liquidY} L47,${liquidY} L47,105 C47,112 42,116 30,116 C18,116 13,112 13,105 Z" fill="${liquidColor}" opacity="0.85" />` : ''}
+                        <path d="M16,35 L16,90" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7" />
+                    </svg>
+                </div>
+                <div class="jar-label">${item.name}</div>
+                <div class="jar-level-text">${item.level}/4</div>
+            `;
+            return card;
+        }
+
+        function openJarModal(player, index) {
+            if (gameComplete || player !== currentPlayer || index !== currentBottleIndex) return;
+            if ((window.JujurRoomRole === 'host' && currentPlayer !== 1) || (window.JujurRoomRole === 'guest' && currentPlayer !== 2)) return;
+
+            playBottlePressSound();
+            activeTarget = { player, index };
+            let item = player === 1 ? dataP1[index] : dataP2[index];
+            
+            item.level = (item.level + 1) % 5;
+            playBottleOpenSound();
+            persistProgress();
+            
+            renderJars();
+            window.JujurRoom?.publishState({ dataP1, dataP2, currentPlayer, currentBottleIndex, gameComplete });
+        }
+
+        function finishTurn() {
+            if (gameComplete) return;
+            if ((window.JujurRoomRole === 'host' && currentPlayer !== 1) || (window.JujurRoomRole === 'guest' && currentPlayer !== 2)) return;
+
+            if (currentPlayer === 1) {
+                currentPlayer = 2;
+            } else {
+                currentPlayer = 1;
+                currentBottleIndex += 1;
+                if (currentBottleIndex >= categories.length) {
+                    currentBottleIndex = categories.length - 1;
+                    gameComplete = true;
+                }
+            }
+
+            playTurnSound();
+            persistProgress();
+            renderJars();
+            window.JujurRoom?.publishState({ dataP1, dataP2, currentPlayer, currentBottleIndex, gameComplete });
+        }
+
+        function saveNote() {
+            if (activeTarget) {
+                let { player, index } = activeTarget;
+                if (player === 1) {
+                    dataP1[index].note = modalNoteInput.value;
+                } else {
+                    dataP2[index].note = modalNoteInput.value;
+                }
+                playAnswerSound();
+                persistProgress();
+                showMessage("Catatan berhasil disimpan", "Isi catatan kejujuran kamu sudah tersimpan di browser.");
+            }
+            modal.style.display = "none";
+            renderJars();
+        }
+
+        function finishGame() {
+            confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 } });
+            showMessage("Terima kasih!", "kalian sudah mengisi botol kejujuran dan perasaan masing-masing! Semoga hubungan kalian tumbuh makin besar satu sama lain ya!");
+        }
+
+        document.getElementById("saveProgressBtn").addEventListener("click", saveProgress);
+        document.getElementById("resetProgressBtn").addEventListener("click", resetProgress);
+
+        window.onclick = function(event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+            if (event.target === messageModal) {
+                closeMessageModal();
+            }
+        }
+
+        window.onload = function() {
+            restoreProgress();
+            renderJars();
+        };
+
+        window.addEventListener('lovalove:jujur-room-ready', event => {
+            if (event.detail.room?.mode === 'local') {
+                startJujurGame();
+                return;
+            }
+            pendingJujurRoom = event.detail;
+            document.getElementById('roomSetup').classList.remove('active');
+            document.getElementById('profileSetup').classList.add('active');
+            configureOnlineProfiles();
+        });
+        window.addEventListener('lovalove:jujur-room-profiles-ready', event => {
+            applyOnlineProfiles(event.detail.profiles,event.detail.role);
+            pendingJujurRoom = event.detail;
+            startJujurGame(event.detail.state || null);
+        });
+        window.addEventListener('lovalove:jujur-room-state', event => {
+            const state = event.detail;
+            if (!state || !Array.isArray(state.dataP1) || !Array.isArray(state.dataP2)) return;
+            applyingRemoteState = true;
+            dataP1 = state.dataP1;
+            dataP2 = state.dataP2;
+            currentPlayer = state.currentPlayer === 2 ? 2 : 1;
+            currentBottleIndex = Number(state.currentBottleIndex) || 0;
+            gameComplete = state.gameComplete === true;
+            renderJars();
+            applyingRemoteState = false;
+        });
+    </script>
+<script src="asset/custom-profile.js"></script>
+<script type="module" src="asset/firebase-jujur-room.js"></script>
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "jujur",
+    title: "Botol Perasaan",
+    buttonContainerSelector: ".opening-actions",
+    onStart: ({ p1, p2 }) => {
+        document.getElementById("roomSetup")?.classList.remove("show");
+        document.getElementById("profileSetup")?.classList.remove("show");
+        const os = document.getElementById("openingScreen");
+        if (os) { os.classList.add("hidden"); os.style.display = "none"; }
+        document.body.classList.remove("opening-active");
+        document.body.classList.add("game-started");
+        const titles = document.querySelectorAll(".player-title");
+        if (titles[0] && p1?.name) titles[0].textContent = p1.name;
+        if (titles[1] && p2?.name) titles[1].textContent = p2.name;
+        if (typeof renderJars === "function") renderJars();
+    },
+    getState: () => {
+        const activeSlot = (typeof currentPlayer !== "undefined" && currentPlayer === 2) ? "p2" : "p1";
+        const topButtons = [{ id: "reset", command: "reset", label: "Main Ulang", icon: "fa-rotate-right", hostOnly: true }];
+        const noteModal = document.getElementById("noteModal");
+        if (noteModal && (noteModal.style.display === "flex" || noteModal.classList.contains("show") || noteModal.classList.contains("active"))) {
+            return {
+                topButtons,
+                buttons: [{ id: "close_note", label: "Tutup & Lanjut", icon: "fa-check", tone: "green", activeSlot }]
+            };
+        }
+        return {
+            topButtons,
+            buttons: [
+                { id: "open_jar", label: "Buka Botol Perasaan", icon: "fa-jar", tone: activeSlot === "p1" ? "pink" : "blue", activeSlot },
+                { id: "finish_turn", label: "Selesai Giliran", icon: "fa-arrow-right", tone: "gold", activeSlot }
+            ]
+        };
+    },
+    onAction: (id) => {
+        if (id === "open_jar") {
+            const p = (typeof currentPlayer !== "undefined" && currentPlayer === 2) ? 2 : 1;
+            const idx = typeof currentBottleIndex === "number" ? currentBottleIndex : 0;
+            if (typeof openJarModal === "function") openJarModal(p, idx);
+        } else if (id === "close_note") {
+            const btn = document.querySelector("#noteModal button");
+            if (btn) btn.click();
+            else if (typeof closeModal === "function") closeModal();
+        } else if (id === "finish_turn") {
+            document.getElementById("finishTurnBtn")?.click();
+        }
+    },
+    onSave: () => { document.getElementById("saveProgressBtn")?.click(); },
+    onReset: () => { document.getElementById("resetProgressBtn")?.click(); }
+});
+</script>
+</body>
+</html>

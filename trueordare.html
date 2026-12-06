@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin Wheel: Truth or Dare - Perfect Sync ❤️</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at center, #2d0a14 0%, #0d0205 100%);
+            --panel-bg: rgba(255, 240, 243, 0.98);
+            --red-primary: #d6335c;
+            --red-dark: #8b1e3a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { overflow-x: hidden; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: #333333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--panel-bg);
+            padding: clamp(24px, 4vw, 48px);
+            border-radius: 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(214, 51, 92, 0.2);
+            border: 0;
+            min-height: 100vh;
+            max-width: none;
+            width: 100%;
+            text-align: center;
+        }
+
+        .title-box h1 { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--red-dark); }
+        .title-box p { font-size: 0.78rem; color: #7a3a4b; margin-top: 4px; margin-bottom: 28px; }
+
+        /* RODA SPIN CANVAS */
+        .wheel-container {
+            position: relative;
+            width: min(520px, 60vw, 62vh, 100%);
+            aspect-ratio: 1;
+            margin: 0 auto 15px;
+        }
+
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid var(--red-dark);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: transform 4s cubic-bezier(0.15, 0.85, 0.15, 1);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0; 
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 24px solid var(--red-dark);
+            z-index: 10;
+        }
+
+        .wheel-center-btn {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 65px; height: 65px;
+            background: white; border: 4px solid var(--red-dark);
+            border-radius: 50%; font-weight: bold; font-size: 0.75rem;
+            color: var(--red-dark); cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.2s; z-index: 5;
+        }
+        .wheel-center-btn:hover:not(:disabled) { background: #fff0f3; transform: translate(-50%, -50%) scale(1.05); }
+        .wheel-center-btn:disabled { background: #ddd; color: #888; cursor: not-allowed; }
+
+        /* KARTU HASIL */
+        .result-card {
+            background: #ffffff;
+            border: 2px dashed var(--red-primary);
+            border-radius: 18px;
+            padding: 15px;
+            width: 100%;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 10px rgba(214, 51, 92, 0.05);
+            margin-bottom: 15px;
+        }
+        .result-card h3 { color: var(--red-dark); font-size: 1rem; margin-bottom: 6px; font-family: 'Cinzel', serif; }
+        .result-card p { font-size: 0.85rem; color: #444; line-height: 1.4; font-weight: 500; }
+
+        /* INDIKATOR NOMOR 1-12 */
+        .numbers-grid {
+            display: none;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+            margin-bottom: 12px;
+            max-width: 450px;
+        }
+        .num-badge {
+            width: 28px; height: 28px;
+            background: #fff;
+            border: 2px solid var(--red-primary);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: bold; color: var(--red-dark);
+            transition: 0.3s;
+        }
+        .num-badge.used {
+            background: #ddd;
+            border-color: #bbb;
+            color: #777;
+            text-decoration: line-through;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #e63963 0%, #b81d45 100%);
+            color: white; border: none; padding: 10px 20px; border-radius: 14px;
+            font-weight: 700; font-size: 0.82rem; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(214, 51, 92, 0.4);
+            transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn-action:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
+        .btn-action:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+
+        .game-controls {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid var(--red-primary);
+            color: var(--red-dark);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+            white-space: nowrap;
+        }
+
+        .reset-btn:hover { background: #fff0f3; }
+
+        .save-btn {
+            background: #fff0f3;
+            border: 1px solid var(--red-primary);
+            color: var(--red-dark);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+            white-space: nowrap;
+        }
+
+        .save-btn:hover { background: #ffdce5; }
+
+        .save-status {
+            flex-basis: 100%;
+            min-height: 18px;
+            color: #7a3a4b;
+            font-size: 0.7rem;
+            text-align: center;
+        }
+
+        .result-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(13, 2, 5, 0.72);
+            backdrop-filter: blur(6px);
+        }
+
+        .result-modal.is-visible { display: flex; }
+
+        .result-modal-card {
+            width: min(420px, 100%);
+            padding: 26px 22px 22px;
+            background: #fff;
+            border: 3px solid var(--red-primary);
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: resultModalIn 0.25s ease-out;
+        }
+
+        .result-modal-card h2 {
+            margin-bottom: 10px;
+            color: var(--red-dark);
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+        }
+
+        .result-modal-card p {
+            margin-bottom: 20px;
+            color: #444;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .result-modal-card .btn-action { width: 100%; }
+
+        @keyframes resultModalIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+
+            .game-container {
+                padding: 18px 12px;
+                min-height: 100vh;
+            }
+
+            .title-box h1 { font-size: 1.25rem; }
+            .title-box p { font-size: 0.72rem; }
+
+            .numbers-grid {
+                gap: 4px;
+                max-width: 280px;
+            }
+
+            .wheel-container { width: min(320px, 100%); }
+
+            .num-badge {
+                width: 26px;
+                height: 26px;
+            }
+
+            .btn-action { width: 100%; }
+
+            .result-modal { padding: 14px; }
+            .result-modal-card { padding: 22px 16px 16px; }
+            .result-modal-card h2 { font-size: 1.1rem; }
+            .result-modal-card p { font-size: 0.85rem; }
+        }
+
+        /* =========================
+           HALAMAN AWAL — ADD-ON ONLY
+           Game di bawah tidak diubah.
+        ========================== */
+        body.opening-active {
+            overflow: hidden !important;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .opening-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 40%, rgba(214,51,92,.20), transparent 42%),
+                radial-gradient(circle at 20% 85%, rgba(255,112,143,.10), transparent 32%),
+                #090204;
+            color: #fff;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity .55s ease, visibility .55s ease, transform .65s ease;
+        }
+
+        .opening-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.02);
+        }
+
+        .opening-content {
+            position: relative;
+            z-index: 2;
+            width: min(580px, calc(100vw - 32px));
+            padding: 28px 20px;
+            text-align: center;
+            animation: openingIn .8s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .opening-icon {
+            width: 74px;
+            height: 74px;
+            margin: 0 auto 23px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,.16);
+            border-radius: 50%;
+            background: rgba(255,255,255,.045);
+            box-shadow:
+                0 0 0 8px rgba(214,51,92,.035),
+                0 0 55px rgba(214,51,92,.20);
+        }
+
+        .opening-icon i {
+            color: #ff708f;
+            font-size: 26px;
+            filter: drop-shadow(0 0 12px rgba(255,112,143,.4));
+        }
+
+        .opening-kicker {
+            margin-bottom: 14px;
+            color: rgba(255,255,255,.52);
+            font-size: .65rem;
+            font-weight: 700;
+            letter-spacing: .30em;
+        }
+
+        .opening-title {
+            margin: 0;
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 6vw, 4.1rem);
+            line-height: 1.08;
+            letter-spacing: .07em;
+            color: #fff;
+            text-shadow: 0 12px 35px rgba(0,0,0,.45);
+        }
+
+        .opening-title span {
+            color: #ff708f;
+        }
+
+        .opening-subtitle {
+            max-width: 510px;
+            margin: 17px auto 27px;
+            color: rgba(255,255,255,.64);
+            font-size: clamp(.77rem, 2vw, .91rem);
+            line-height: 1.75;
+        }
+
+        .opening-divider {
+            width: 55px;
+            height: 1px;
+            margin: 0 auto 27px;
+            background: linear-gradient(90deg, transparent, #ff708f, transparent);
+        }
+
+        .opening-actions {
+            display: flex;
+            justify-content: center;
+            gap: 11px;
+            flex-wrap: wrap;
+        }
+
+        .opening-primary,
+        .opening-secondary {
+            min-width: 185px;
+            min-height: 48px;
+            padding: 13px 21px;
+            border-radius: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: .74rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            cursor: pointer;
+            transition: .25s ease;
+        }
+
+        .opening-primary {
+            border: 1px solid rgba(255,255,255,.08);
+            color: #fff;
+            background: linear-gradient(135deg, #e63963, #a91840);
+            box-shadow: 0 12px 30px rgba(214,51,92,.28);
+        }
+
+        .opening-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 34px rgba(214,51,92,.40);
+        }
+
+        .opening-secondary {
+            color: rgba(255,255,255,.82);
+            border: 1px solid rgba(255,255,255,.17);
+            background: rgba(255,255,255,.045);
+            backdrop-filter: blur(12px);
+        }
+
+        .opening-secondary:hover {
+            transform: translateY(-3px);
+            background: rgba(255,255,255,.08);
+            border-color: rgba(255,112,143,.42);
+        }
+
+        .opening-note {
+            margin-top: 21px;
+            color: rgba(255,255,255,.30);
+            font-size: .61rem;
+            letter-spacing: .10em;
+        }
+
+        .opening-howto {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(5,1,3,.78);
+            backdrop-filter: blur(12px);
+        }
+
+        .opening-howto.show {
+            display: flex;
+        }
+
+        .opening-card {
+            width: min(430px, 100%);
+            padding: 27px 23px 21px;
+            border: 1px solid rgba(214,51,92,.34);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(40,8,18,.98), rgba(17,3,8,.98));
+            box-shadow: 0 25px 80px rgba(0,0,0,.55);
+            animation: howtoIn .25s ease-out;
+        }
+
+        .opening-card h2 {
+            margin-bottom: 16px;
+            color: #ff708f;
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            text-align: center;
+        }
+
+        .opening-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+
+        .opening-step:last-of-type {
+            border-bottom: 0;
+        }
+
+        .opening-step-icon {
+            flex: 0 0 31px;
+            width: 31px;
+            height: 31px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: rgba(214,51,92,.13);
+            color: #ff708f;
+            font-size: .75rem;
+        }
+
+        .opening-step p {
+            margin: 0;
+            color: rgba(255,255,255,.66);
+            font-size: .74rem;
+            line-height: 1.6;
+        }
+
+        .opening-close {
+            width: 100%;
+            margin-top: 17px;
+            padding: 11px;
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 12px;
+            background: rgba(255,255,255,.055);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .opening-close:hover {
+            background: rgba(255,255,255,.09);
+        }
+
+        @keyframes openingIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes howtoIn {
+            from { opacity: 0; transform: translateY(12px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (max-width: 480px) {
+            .opening-content { padding: 22px 12px; }
+            .opening-icon { width: 64px; height: 64px; margin-bottom: 19px; }
+            .opening-icon i { font-size: 22px; }
+            .opening-kicker { font-size: .57rem; letter-spacing: .22em; }
+            .opening-actions { flex-direction: column; }
+            .opening-primary, .opening-secondary { width: 100%; }
+            .opening-card { padding: 23px 18px 18px; }
+        }
+
+    </style>
+    <link rel="stylesheet" href="asset/lovalove-premium.css">
+    <script src="asset/lovalove-fx.js" defer></script>
+</head>
+<body class="opening-active" data-ll-game="trueordare" data-ll-family="classic">
+    <!-- HALAMAN AWAL SAJA -->
+    <div class="opening-screen" id="openingScreen">
+        <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+        <div class="opening-content ll-unified-splash">
+            <div class="ll-splash-art">
+                <img src="asset/truthordare.png" alt="Truth or Dare Couple Game">
+            </div>
+            <div class="opening-icon">
+                <i class="fa-solid fa-heart"></i>
+            </div>
+
+            <div class="opening-kicker">COUPLE GAME EXPERIENCE</div>
+
+            <h1 class="opening-title">TRUTH <span>OR</span> DARE</h1>
+
+            <p class="opening-subtitle">
+                Dua pilihan, satu putaran, dan banyak cerita yang mungkin belum pernah kalian ungkapkan.
+                Siap jujur atau berani?
+            </p>
+
+            <div class="opening-divider"></div>
+
+            <div class="opening-actions">
+                <button class="opening-primary" id="openingStartBtn" type="button">
+                    <i class="fa-solid fa-play"></i>&nbsp; MULAI GAMES
+                </button>
+
+                <button class="opening-secondary" id="openingHowToBtn" type="button">
+                    <i class="fa-regular fa-circle-question"></i>&nbsp; CARA MAIN
+                </button>
+            </div>
+
+            <div class="opening-note">A LITTLE TRUTH · A LITTLE DARE · A LOT OF US</div>
+        </div>
+    </div>
+
+    <div class="opening-howto" id="openingHowTo">
+        <div class="opening-card">
+            <h2>CARA MAIN</h2>
+
+            <div class="opening-step">
+                <div class="opening-step-icon"><i class="fa-solid fa-rotate"></i></div>
+                <p>Tekan <strong>SPIN!</strong> untuk memutar roda dan mendapatkan pertanyaan atau tantangan.</p>
+            </div>
+
+            <div class="opening-step">
+                <div class="opening-step-icon"><i class="fa-solid fa-comments"></i></div>
+                <p>Jika mendapat <strong>TRUTH</strong>, jawab pertanyaannya dengan jujur.</p>
+            </div>
+
+            <div class="opening-step">
+                <div class="opening-step-icon"><i class="fa-solid fa-bolt"></i></div>
+                <p>Jika mendapat <strong>DARE</strong>, lakukan tantangan yang muncul bersama pasangan.</p>
+            </div>
+
+            <div class="opening-step">
+                <div class="opening-step-icon"><i class="fa-solid fa-shuffle"></i></div>
+                <p>Setiap nomor hanya muncul sekali, jadi lanjutkan sampai semua pertanyaan dan tantangan selesai.</p>
+            </div>
+
+            <button class="opening-close" id="openingCloseHowTo" type="button">MENGERTI</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="title-box">
+            <h1>TRUTH OR DARE</h1>
+            <p>Edisi Main Jujur & Lakukan Tantangan ❤️</p>
+        </div>
+
+        <!-- INDIKATOR NOMOR -->
+        <div class="numbers-grid" id="numbersGrid"></div>
+
+        <!-- RODA SPIN CANVAS -->
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+            <button class="wheel-center-btn" onclick="spinWheel()" id="spinBtnText">SPIN!</button>
+        </div>
+
+        <div class="game-controls">
+            <button class="save-btn" id="saveGameBtn" onclick="saveAndContinueLater()">
+                <i class="fa-solid fa-bookmark"></i> Lanjutkan Nanti
+            </button>
+            <button class="reset-btn" id="resetGameBtn" onclick="resetGame()">Ulangi dari Awal</button>
+            <p class="save-status" id="saveStatus" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <div class="result-modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultText">
+        <div class="result-modal-card">
+            <h2 id="resultTitle">Hasil Spin</h2>
+            <p id="resultText"></p>
+            <button class="btn-action" onclick="closeResultModal()">Selesai</button>
+        </div>
+    </div>
+
+    <script>
+
+        // Opening screen only — tidak menyentuh gameplay.
+        const openingScreen = document.getElementById("openingScreen");
+        const openingStartBtn = document.getElementById("openingStartBtn");
+        const openingHowToBtn = document.getElementById("openingHowToBtn");
+        const openingHowTo = document.getElementById("openingHowTo");
+        const openingCloseHowTo = document.getElementById("openingCloseHowTo");
+
+        openingStartBtn.addEventListener("click", () => {
+            playStartSound();
+            openingHowTo.classList.remove("show");
+            openingScreen.classList.add("hide");
+            document.body.classList.remove("opening-active");
+            window.scrollTo(0, 0);
+        });
+
+        openingHowToBtn.addEventListener("click", () => {
+            playPopupSound();
+            openingHowTo.classList.add("show");
+        });
+
+        openingCloseHowTo.addEventListener("click", () => {
+            openingHowTo.classList.remove("show");
+        });
+
+        openingHowTo.addEventListener("click", (event) => {
+            if (event.target === openingHowTo) {
+                openingHowTo.classList.remove("show");
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                openingHowTo.classList.remove("show");
+            }
+        });
+        const wheelData = [
+            { type: "TRUTH", text: "Apa hal pertama yang ada di pikiranmu saat pertama kali melihatku?" },
+            { type: "DARE", text: "Berikan tatapan paling romantis ke mata pasanganmu selama 30 detik tanpa tertawa." },
+            { type: "TRUTH", text: "Apa momen paling berkesan atau lucu kalau kita lagi bareng?" },
+            { type: "DARE", text: "Kirimkan chat gombalan paling alay tapi manis ke WhatsApp pasangan sekarang." },
+            { type: "TRUTH", text: "Lagu apa yang paling mengingatkanmu pada kita berdua?" },
+            { type: "DARE", text: "Biarkan pasanganmu menata rambutmu sesuka hatinya selama 1 menit." },
+            { type: "TRUTH", text: "Apa sifat kecilku yang diam-diam paling kamu sukai?" },
+            { type: "DARE", text: "Nyanyikan 1 bait lagu romantis untuk pasangan dengan suara berbisik." },
+            { type: "TRUTH", text: "Apa rahasia kecil yang belum pernah kamu ceritakan padaku?" },
+            { type: "DARE", text: "Peragakan ulang ekspresi lucu atau ngambekku yang paling berkesan." },
+            { type: "TRUTH", text: "Apa pujian dariku yang paling membekas di hatimu?" },
+            { type: "DARE", text: "Pijat pundak pasanganmu selama 1 menit penuh sambil mendengarkan keluh kesahnya hari ini." },
+            { type: "TRUTH", text: "Apa kebiasaan kecilku yang selalu membuatmu tersenyum?" },
+            { type: "DARE", text: "Buatkan satu kalimat gombal spontan untuk pasanganmu." },
+            { type: "TRUTH", text: "Kapan kamu merasa paling dekat denganku?" },
+            { type: "DARE", text: "Tirukan gaya bicara pasanganmu selama 30 detik." },
+            { type: "TRUTH", text: "Apa impian sederhana yang ingin kamu wujudkan bersama pasangan?" },
+            { type: "DARE", text: "Berikan pelukan hangat selama 20 detik tanpa berkata apa-apa." },
+            { type: "TRUTH", text: "Apa hal yang paling kamu syukuri dari hubungan kita?" },
+            { type: "DARE", text: "Pilih satu lagu dan nyanyikan bagian favoritmu bersama pasangan." },
+            { type: "TRUTH", text: "Apa kejutan romantis yang ingin kamu dapatkan suatu hari nanti?" },
+            { type: "DARE", text: "Katakan tiga hal yang kamu sukai dari pasanganmu." },
+            { type: "TRUTH", text: "Apa kenangan kecil bersama pasangan yang ingin kamu ulangi?" },
+            { type: "DARE", text: "Buat pose foto pasangan yang paling lucu dalam 10 detik." },
+            { type: "TRUTH", text: "Apa alasan utama kamu tetap memilih pasanganmu sampai hari ini?" }
+        ];
+
+        let usedSectors = [];
+        let currentRotation = 0;
+        let isSpinning = false;
+        const STORAGE_KEY = 'lovalove-truth-or-dare-progress';
+        const numSectors = wheelData.length;
+        const arc = (2 * Math.PI) / numSectors;
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        let audioContext = null;
+
+        function playTone(frequency, duration, type = 'sine', volume = .05) {
+            try {
+                const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtor) return;
+                audioContext = audioContext || new AudioCtor();
+                if (audioContext.state === 'suspended') audioContext.resume();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                const now = audioContext.currentTime;
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(frequency, now);
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+                oscillator.connect(gain);
+                gain.connect(audioContext.destination);
+                oscillator.start(now);
+                oscillator.stop(now + duration);
+            } catch (error) {}
+        }
+
+        function playStartSound() { playTone(392, .12, 'triangle'); setTimeout(() => playTone(587, .2, 'triangle', .04), 80); }
+        function playSpinTick() { playTone(620, .06, 'square', .025); }
+        function playWheelStopSound() { playTone(740, .14, 'sine', .06); setTimeout(() => playTone(988, .22, 'sine', .05), 70); }
+        function playTruthSound() { playTone(660, .16, 'sine', .06); setTimeout(() => playTone(880, .2, 'sine', .04), 80); }
+        function playDareSound() { playTone(260, .12, 'square', .045); setTimeout(() => playTone(520, .2, 'sawtooth', .035), 90); }
+        function playPopupSound() { playTone(520, .12, 'sine', .04); setTimeout(() => playTone(760, .16, 'sine', .03), 55); }
+        function playSaveSound() { playTone(660, .1); setTimeout(() => playTone(880, .14, 'sine', .035), 65); }
+        function playResetSound() { playTone(330, .12, 'triangle'); setTimeout(() => playTone(220, .16, 'triangle', .035), 70); }
+
+        function drawWheel() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const radius = canvas.width / 2;
+            ctx.save();
+            ctx.translate(radius, radius);
+
+            // Putar canvas -90 derajat agar elemen pertama (index 0 / Nomor 1) pas berada di posisi paling atas (posisi jarum)
+            ctx.rotate(-Math.PI / 2);
+
+            for (let i = 0; i < numSectors; i++) {
+                const angleStart = i * arc;
+                const angleEnd = (i + 1) * arc;
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, radius - 4, angleStart, angleEnd);
+                ctx.closePath();
+
+                if (usedSectors.includes(i)) {
+                    ctx.fillStyle = "#e0e0e0"; 
+                } else {
+                    ctx.fillStyle = i % 2 === 0 ? "#d6335c" : "#ff708f";
+                }
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "#8b1e3a";
+                ctx.stroke();
+
+                ctx.save();
+                ctx.rotate(angleStart + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = usedSectors.includes(i) ? "#888" : "#ffffff";
+                const labelFontSize = numSectors > 20 ? 9 : 13;
+                ctx.font = `bold ${labelFontSize}px 'Plus Jakarta Sans', sans-serif`;
+                ctx.fillText(`${wheelData[i].type} ${i + 1}`, radius - 25, 5);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        function renderNumberGrid() {
+            const grid = document.getElementById('numbersGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < numSectors; i++) {
+                let badge = document.createElement('div');
+                badge.className = `num-badge ${usedSectors.includes(i) ? 'used' : ''}`;
+                badge.innerText = i + 1;
+                grid.appendChild(badge);
+            }
+        }
+
+        function saveGameState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    usedSectors,
+                    currentRotation
+                }));
+            } catch (error) {
+                console.warn('Progres permainan tidak dapat disimpan:', error);
+            }
+        }
+
+        function loadGameState() {
+            try {
+                const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (!savedState || !Array.isArray(savedState.usedSectors)) return;
+
+                const validSectors = savedState.usedSectors.filter(index => Number.isInteger(index) && index >= 0 && index < numSectors);
+                usedSectors = [...new Set(validSectors)];
+                currentRotation = Number.isFinite(savedState.currentRotation) ? savedState.currentRotation : 0;
+                canvas.style.transform = `rotate(${currentRotation}deg)`;
+            } catch (error) {
+                localStorage.removeItem(STORAGE_KEY);
+            }
+        }
+
+        function resetGame() {
+            if (isSpinning) return;
+            if (!confirm('Ulangi permainan dari awal? Progres yang tersimpan akan dihapus.')) return;
+
+            playResetSound();
+
+            localStorage.removeItem(STORAGE_KEY);
+            usedSectors = [];
+            currentRotation = 0;
+            canvas.style.transform = 'rotate(0deg)';
+            document.getElementById('spinBtnText').innerText = 'SPIN!';
+            document.getElementById('spinBtnText').disabled = false;
+            document.getElementById('saveStatus').innerText = '';
+            closeResultModal();
+            drawWheel();
+            renderNumberGrid();
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+
+            if (usedSectors.length >= numSectors) {
+                alert("Semua tantangan dan pertanyaan sudah selesai. Tekan 'Ulangi dari Awal' untuk bermain lagi.");
+                return;
+            }
+
+            isSpinning = true;
+            document.getElementById('spinBtnText').innerText = "...";
+
+            // Pilih secara acak indeks target yang BELUM TERPAKAI
+            let availableSectors = [];
+            for (let i = 0; i < numSectors; i++) {
+                if (!usedSectors.includes(i)) availableSectors.push(i);
+            }
+            let targetIndex = availableSectors[Math.floor(Math.random() * availableSectors.length)];
+
+            // Hitung derajat presisi berdasarkan urutan searah jarum jam
+            const sectorAngleDeg = 360 / numSectors;
+            let targetCenterDeg = targetIndex * sectorAngleDeg + (sectorAngleDeg / 2);
+            
+            // Rumus rotasi akhir agar tepat di tengah jarum atas
+            let exactStopDeg = (360 - targetCenterDeg) % 360;
+            
+            const extraSpins = 360 * 5;
+            currentRotation = Math.floor(currentRotation / 360) * 360 + extraSpins + exactStopDeg;
+
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+            playStartSound();
+            const spinSoundTimer = setInterval(playSpinTick, 180);
+
+            setTimeout(() => {
+                clearInterval(spinSoundTimer);
+                isSpinning = false;
+                document.getElementById('spinBtnText').innerText = "SPIN!";
+                playWheelStopSound();
+                
+                usedSectors.push(targetIndex);
+                saveGameState();
+                drawWheel();
+                renderNumberGrid();
+
+                let data = wheelData[targetIndex];
+                document.getElementById('resultTitle').innerText = `${data.type} (Nomor ${targetIndex + 1})`;
+                document.getElementById('resultText').innerText = data.text;
+                document.getElementById('resultModal').classList.add('is-visible');
+                playPopupSound();
+
+                if (data.type === "TRUTH") {
+                    playTruthSound();
+                    confetti({ particleCount: 25, spread: 40, origin: { y: 0.7 } });
+                } else {
+                    playDareSound();
+                    confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 } });
+                }
+
+                if (usedSectors.length >= numSectors) {
+                    document.getElementById('spinBtnText').innerText = "HABIS";
+                    document.getElementById('spinBtnText').disabled = true;
+                }
+            }, 4000);
+        }
+
+        function saveAndContinueLater() {
+            saveGameState();
+            playSaveSound();
+            document.getElementById('saveStatus').innerText = 'Progres tersimpan. Bisa dilanjutkan nanti.';
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').classList.remove('is-visible');
+        }
+
+        window.onload = () => {
+            loadGameState();
+            drawWheel();
+            renderNumberGrid();
+
+            if (usedSectors.length >= numSectors) {
+                document.getElementById('spinBtnText').innerText = 'HABIS';
+                document.getElementById('spinBtnText').disabled = true;
+            }
+        };
+    </script>
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "trueordare",
+    title: "Truth or Dare",
+    buttonContainerSelector: ".opening-actions",
+    onStart: () => {
+        document.getElementById("openingStartBtn")?.click();
+    },
+    getState: () => {
+        const topButtons = [{ id: "reset", command: "reset", label: "Main Ulang", icon: "fa-rotate-right", hostOnly: true }];
+        const modal = document.getElementById("resultModal");
+        if (modal && modal.classList.contains("is-visible")) {
+            return {
+                topButtons,
+                buttons: [{ id: "close_result", label: "Selesai & Tutup Kartu", icon: "fa-check", tone: "green" }]
+            };
+        }
+        const spinDisabled = document.getElementById("spinBtnText")?.disabled;
+        return {
+            topButtons,
+            buttons: [{ id: "spin", label: spinDisabled ? "Roda Berputar..." : "Putar Roda Truth or Dare", icon: "fa-rotate", tone: "pink", disabled: spinDisabled }]
+        };
+    },
+    onAction: (id) => {
+        if (id === "spin") {
+            if (typeof spinWheel === "function") spinWheel();
+            else document.getElementById("spinBtnText")?.click();
+        } else if (id === "close_result") {
+            if (typeof closeResultModal === "function") closeResultModal();
+        }
+    },
+    onSave: () => { if (typeof saveAndContinueLater === "function") saveAndContinueLater(); },
+    onReset: () => { if (typeof resetGame === "function") resetGame(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LovePolly — Couple Board Game</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at center, #2d0a14 0%, #0d0205 100%);
+            --panel-bg: rgba(255, 240, 243, 0.98);
+            --red-primary: #d6335c;
+            --red-dark: #8b1e3a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: #333333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(8px, 1.5vw, 24px);
+            user-select: none;
+            perspective: 1200px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            gap: clamp(12px, 1.5vw, 24px);
+            background: var(--panel-bg);
+            padding: clamp(12px, 1.5vw, 24px);
+            border-radius: 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 35px rgba(214, 51, 92, 0.25);
+            border: 2px solid rgba(214, 51, 92, 0.3);
+            max-width: 1600px;
+            width: 100%;
+            min-height: calc(100vh - 2 * clamp(8px, 1.5vw, 24px));
+            align-items: stretch;
+        }
+
+        /* PANEL KIRI */
+        .left-panel {
+            flex: 1 1 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 18px;
+            background: #fff0f3;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #f8c2cb;
+            min-width: 0;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.6);
+        }
+
+        .title-box { text-align: center; margin-bottom: 10px; }
+        .title-box h1 { font-family: 'Cinzel', serif; font-size: 1.3rem; color: var(--red-dark); text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+        .title-box p { font-size: 0.72rem; color: #7a3a4b; margin-top: 4px; }
+
+        .players-list { display: flex; flex-direction: column; gap: 12px; margin: 10px 0; }
+        .player-card {
+            background: #ffffff;
+            border: 2px solid #f3b3c0;
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        .player-card.active {
+            border-color: var(--red-primary);
+            box-shadow: 0 6px 20px rgba(214, 51, 92, 0.3);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .avatar-img {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--red-primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .player-info h4 { font-size: 0.88rem; color: #333; font-weight: 700; }
+        .player-info p { font-size: 0.76rem; color: #666; margin-top: 2px; }
+        .status-badge { font-size: 0.68rem; color: var(--red-primary); font-weight: bold; margin-top: 3px; }
+
+        .dice-area { text-align: center; }
+        .dice-stage {
+            width: 145px; height: 145px; margin: 0 auto 12px; border-radius: 30px;
+            display: grid; place-items: center;
+            background: radial-gradient(circle at 30% 25%, #fff, #ffe7ec 50%, #f4ccd5);
+            border: 1px solid #efc8d0;
+            box-shadow: inset 0 0 28px #fff, 0 14px 30px rgba(141,41,71,.18);
+        }
+        .dice-display {
+            width: 92px; height: 92px; border-radius: 20px; background: #fff;
+            display: grid; place-items: center; position: relative;
+            box-shadow: 0 12px 22px rgba(65,25,36,.18), inset 0 0 0 2px #f3e3e4;
+            transform: rotate(-3deg); transition: transform .2s;
+        }
+        .dice-display:hover { transform: rotate(0deg) scale(1.05); }
+        .die-face { width: 66px; height: 66px; display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); gap: 5px; padding: 4px; }
+        .pip { width: 12px; height: 12px; background: var(--red-dark); border-radius: 50%; align-self: center; justify-self: center; opacity: 0; }
+        .pip.on { opacity: 1; }
+        .dice-display.rolling { animation: diceShake .12s infinite; }
+        @keyframes diceShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(6deg) translate(2px,-2px)} 75%{transform:rotate(-6deg) translate(-2px,2px)} }
+
+        .btn-action {
+            width: 100%;
+            background: linear-gradient(135deg, #e63963 0%, #b81d45 100%);
+            color: white; border: none; padding: 12px; border-radius: 14px;
+            font-weight: 700; font-size: 0.82rem; cursor: pointer;
+            box-shadow: 0 6px 18px rgba(214, 51, 92, 0.4), inset 0 1px 2px rgba(255,255,255,0.4);
+            transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-action:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 8px 22px rgba(214, 51, 92, 0.5); }
+        .btn-action:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+
+        .challenge-area { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
+        .challenge-area h3 { font-size: 0.9rem; color: var(--red-dark); letter-spacing: 1px; text-align: center; text-transform: uppercase; }
+        .challenge-area > p { font-size: 0.72rem; color: #666; text-align: center; }
+
+        /* PANEL TENGAH: PAPAN 11x11 */
+        .board-panel {
+            flex: 2.5 1 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(0px, 1vw, 10px);
+            min-width: 0;
+        }
+
+        .monopoly-board {
+            width: min(100%, 780px);
+            height: auto;
+            aspect-ratio: 1;
+            background: #fffdfd;
+            border: 6px solid #631227;
+            border-radius: 16px;
+            display: grid;
+            grid-template-columns: repeat(11, 1fr);
+            grid-template-rows: repeat(11, 1fr);
+            position: relative;
+            box-shadow: 
+                0 10px 0 #4a0d1d,
+                0 20px 0 #310813,
+                0 30px 40px rgba(0,0,0,0.5),
+                inset 0 0 20px rgba(0,0,0,0.05);
+            transform: rotateX(5deg) rotateY(-3deg);
+            transition: transform 0.4s ease;
+        }
+        .monopoly-board:hover {
+            transform: rotateX(0deg) rotateY(0deg);
+        }
+
+        .m-cell {
+            border: 1px solid #e0c2cb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.46rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 2px;
+            position: relative;
+            background: #fff;
+            transition: all 0.2s;
+        }
+        .m-cell:hover {
+            filter: brightness(0.95);
+            z-index: 5;
+            transform: scale(1.03);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .m-cell i { font-size: 0.68rem; margin-bottom: 2px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1)); }
+        .m-cell span { line-height: 1.1; color: #222; }
+
+        /* KELOMPOK WARNA KOTAK PAPAN */
+        .m-cell.col-pink { background: #ffe6ec; color: #8b1e3a; }
+        .m-cell.col-pink i { color: #d6335c; }
+        .m-cell.col-blue { background: #e3f2fd; color: #0d47a1; }
+        .m-cell.col-blue i { color: #1976d2; }
+        .m-cell.col-purple { background: #f3e5f5; color: #4a148c; }
+        .m-cell.col-purple i { color: #7b1fa2; }
+        .m-cell.col-green { background: #e8f5e9; color: #1b5e20; }
+        .m-cell.col-green i { color: #388e3c; }
+        .m-cell.col-orange { background: #fff3e0; color: #e65100; }
+        .m-cell.col-orange i { color: #f57c00; }
+        .m-cell.col-yellow { background: #fffde7; color: #f57f17; }
+        .m-cell.col-yellow i { color: #fbc02d; }
+        .m-cell.col-special { background: #fce4ec; color: #ad1457; font-weight: 800; }
+        .m-cell.col-special i { color: #c2185b; }
+
+        /* AREA TENGAH DENGAN FOTO BESAR & JELAS */
+        .center-logo {
+            grid-column: 2 / 11;
+            grid-row: 2 / 11;
+            background: linear-gradient(135deg, #7a0e27 0%, #520919 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #f3b3c0;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .center-logo::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1) 0%, transparent 60%),
+                linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.05) 41%, rgba(255,255,255,0.05) 43%, transparent 44%);
+            pointer-events: none;
+        }
+
+        .center-photo-circle {
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            border: 5px solid #f3b3c0;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            background: #fff;
+            transition: transform 0.3s ease;
+        }
+        .center-photo-circle:hover {
+            transform: scale(1.06);
+            z-index: 10;
+        }
+        .center-photo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .circle-1 { top: 15px; left: 20px; }
+        .circle-2 { bottom: 15px; right: 20px; }
+
+        .center-title-text {
+            font-family: 'Cinzel', serif;
+            width: auto;
+            max-width: 86%;
+            text-align: center;
+            font-size: clamp(1.35rem, 3vw, 1.9rem);
+            color: #f7d6df;
+            letter-spacing: 3px;
+            transform: rotate(-15deg) scale(.88);
+            transform-origin: center;
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.7), -1px -1px 0 rgba(0,0,0,0.3);
+            z-index: 5;
+            pointer-events: none;
+            white-space: nowrap;
+            opacity: 0.95;
+        }
+
+        /* PION FOTO PEMAIN DI PAPAN */
+        .pion-container {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            pointer-events: none;
+            z-index: 20;
+        }
+        .pion-foto {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2.5px solid #fff;
+            object-fit: cover;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+            background: #fff;
+            transition: transform 0.2s ease;
+        }
+        .pion-foto.p1 { border-color: #ff527b; }
+        .pion-foto.p2 { border-color: #333333; }
+
+        /* PANEL KANAN */
+        .right-panel {
+            flex: 1 1 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #fff0f3;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #f8c2cb;
+            min-width: 0;
+            text-align: center;
+            box-shadow: inset 0 2px 5px rgba(255,255,255,0.6);
+        }
+        .right-panel h3 { font-size: 0.9rem; color: var(--red-dark); letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
+        
+        .info-card {
+            background: #ffffff;
+            border: 2px dashed var(--red-primary);
+            border-radius: 18px;
+            padding: 15px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 10px rgba(214, 51, 92, 0.05), 0 4px 10px rgba(0,0,0,0.02);
+            margin-bottom: 12px;
+        }
+        .info-card i { font-size: 1.6rem; color: var(--red-primary); margin-bottom: 8px; filter: drop-shadow(0 2px 4px rgba(214,51,92,0.3)); }
+        .info-card p { font-size: 0.8rem; line-height: 1.4; color: #444; font-weight: 500; }
+
+        /* MODAL POPUP */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.65); backdrop-filter: blur(6px);
+            z-index: 999; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: #fff; border: 3px solid var(--red-primary);
+            border-radius: 22px; padding: 25px; max-width: 320px; width: 90%; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(214,51,92,0.2);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-box h3 { color: var(--red-dark); font-family: 'Cinzel', serif; margin-bottom: 10px; }
+        .modal-box p { font-size: 0.88rem; color: #444; margin-bottom: 20px; line-height: 1.5; }
+
+        /* OPENING SCREEN — alignment only, content/design tetap */
+        .start-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(24px, env(safe-area-inset-top))
+                     max(24px, env(safe-area-inset-right))
+                     max(24px, env(safe-area-inset-bottom))
+                     max(24px, env(safe-area-inset-left));
+            color: #fff;
+            text-align: center;
+            overflow-y: auto;
+            background: radial-gradient(circle at 50% 35%, rgba(214,51,92,.3), transparent 32%), var(--bg-gradient);
+            transition: opacity .45s ease, visibility .45s ease;
+        }
+
+        .start-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 1;
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Opening adalah layar sendiri. Game TIDAK berada di bawahnya dan TIDAK perlu di-scroll. */
+        .game-container.start-hidden {
+            display: none !important;
+        }
+
+        body.starting {
+            overflow: hidden !important;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .start-content {
+            width: min(560px, calc(100vw - 32px));
+            max-width: 560px;
+            min-width: 0;
+            margin-inline: auto;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            left: auto;
+            right: auto;
+            transform: none;
+        }
+
+        .start-symbol {
+            width: 76px;
+            height: 76px;
+            flex: 0 0 auto;
+            margin: 0 auto 20px;
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            align-self: center;
+            color: #ff9eb5;
+            font-size: 30px;
+            background: rgba(255,255,255,.08);
+            box-shadow: 0 0 45px rgba(214,51,92,.25);
+        }
+
+        .start-kicker {
+            width: 100%;
+            margin-inline: auto;
+            text-align: center;
+            font-size: .72rem;
+            letter-spacing: 4px;
+            font-weight: 800;
+            color: #eab7c3;
+        }
+
+        /* JUDUL OPENING — benar-benar berada di tengah viewport */
+        .start-content h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: center;
+            width: max-content;
+            max-width: 100%;
+            min-width: 0;
+            margin: 12px auto 10px;
+            padding: 0;
+            text-align: center;
+            white-space: nowrap;
+            font: 700 clamp(3.2rem, 10vw, 6.5rem)/1 'Cinzel', serif;
+            letter-spacing: 1px;
+            color: #fff;
+            text-shadow: 0 8px 25px rgba(0,0,0,.35);
+            position: static;
+            left: auto;
+            transform: none;
+        }
+
+        .start-content h1 span {
+            display: inline;
+            margin: 0;
+            padding: 0;
+        }
+
+        .start-content h1 span {
+            color: #ff9eb5;
+        }
+
+        .start-subtitle {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto 28px;
+            padding: 0;
+            color: #f7dce2;
+            font-size: 1rem;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .start-actions {
+            width: 100%;
+            margin-inline: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .start-actions button {
+            width: min(300px, 100%);
+            margin-inline: auto;
+        }
+        .start-primary { border: 0; border-radius: 14px; padding: 14px 18px; color: #fff; background: linear-gradient(135deg, #e63963, #8b1e3a); font-weight: 800; cursor: pointer; box-shadow: 0 14px 30px rgba(214,51,92,.3); }
+        .start-secondary { border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 13px 18px; color: #f7dce2; background: rgba(255,255,255,.07); font-weight: 700; cursor: pointer; }
+        .start-primary:hover, .start-secondary:hover { transform: translateY(-2px); }
+        .profile-modal { z-index: 2300; }
+        .profile-modal .modal-box { max-width: 480px; text-align: center; }
+        .profile-setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .profile-choice { display: grid; gap: 8px; text-align: left; color: #8d7279; font-size: .7rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+        .profile-choice select { width: 100%; padding: 11px; border: 1px solid #ead6d9; border-radius: 11px; background: #fff; color: #321c24; font: inherit; font-size: 11px; }
+        .monopoly-profile-preview { display: none; width: 58px; height: 58px; object-fit: cover; border-radius: 50%; margin: 0 auto 4px; border: 2px solid var(--rose); }
+        .profile-modal-actions { display: flex; gap: 9px; }
+        .profile-modal-actions button { flex: 1; }
+        .rules-modal { z-index: 2100; }
+        .rules-modal .modal-box { max-height: calc(100vh - 40px); overflow-y: auto; text-align: left; }
+        .rules-modal h3 { text-align: center; }
+        .rules-list { color: #444; font-size: .82rem; line-height: 1.55; }
+        .rules-list p { margin: 0 0 12px; }
+        .dice-modal-box { max-width: 460px; padding: 28px 24px 24px; }
+        .dice-modal-kicker { color: #a14d67; font-size: .72rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+        .dice-modal-box h3 { font-size: 1.5rem; margin: 8px 0 4px; }
+        .dice-modal-box .dice-stage { width: 250px; height: 250px; margin: 20px auto; border-radius: 48px; }
+        .dice-modal-box .dice-display { width: 156px; height: 156px; border-radius: 32px; }
+        .dice-modal-box .die-face { width: 112px; height: 112px; gap: 8px; padding: 7px; }
+        .dice-modal-box .pip { width: 21px; height: 21px; }
+        .dice-modal-box p { margin-bottom: 16px; }
+        .dice-modal-box .btn-action:disabled { opacity: .55; }
+
+        .bottom-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .mini-action {
+            background: linear-gradient(135deg, #e63963 0%, #b81d45 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(214, 51, 92, 0.28), inset 0 1px 1px rgba(255,255,255,0.4);
+            transition: 0.2s;
+        }
+        .mini-action:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+        @media (min-width: 1025px) {
+            .game-container { display: grid; grid-template-columns: minmax(300px, 340px) minmax(0, 1fr); }
+            .board-panel { padding: 0 10px; }
+        }
+
+        @media (min-width: 1025px) and (max-height: 900px) {
+            body { padding: 8px; }
+            .game-container {
+                height: calc(100dvh - 16px);
+                min-height: 0;
+                overflow: hidden;
+                gap: 12px;
+                padding: 12px;
+            }
+            .left-panel {
+                min-height: 0;
+                overflow-y: auto;
+                padding: 14px;
+                gap: 12px;
+            }
+            .board-panel {
+                min-height: 0;
+                overflow: hidden;
+                padding: 0 6px;
+            }
+            .monopoly-board {
+                width: min(100%, calc(100dvh - 62px));
+                max-height: calc(100dvh - 62px);
+            }
+            .dice-stage { width: 118px; height: 118px; }
+            .dice-display { width: 78px; height: 78px; }
+            .die-face { width: 56px; height: 56px; }
+            .pip { width: 10px; height: 10px; }
+            .avatar-img { width: 58px; height: 58px; }
+        }
+
+        @media (max-width: 1024px) {
+            body { align-items: flex-start; }
+            .game-container { flex-direction: column; align-items: stretch; }
+            .left-panel, .board-panel, .right-panel { width: 100%; }
+            .board-panel { order: 1; }
+            .left-panel { order: 2; }
+            .monopoly-board { width: min(100%, 680px); transform: none; }
+            .left-panel, .right-panel { padding: 16px; }
+            .avatar-img { width: 66px; height: 66px; }
+            .center-photo-circle { width: clamp(120px, 20vw, 170px); height: clamp(120px, 20vw, 170px); }
+            .center-title-text { font-size: clamp(1.2rem, 3.5vw, 1.7rem); letter-spacing: 2px; transform: rotate(-12deg) scale(.86); }
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 0; }
+            .game-container { border-radius: 0; border-left: 0; border-right: 0; padding: 10px; gap: 10px; min-height: 100vh; }
+            .start-screen { padding: 20px 16px; }
+            .start-content { width: min(560px, calc(100vw - 32px)); }
+            .start-symbol { width: 62px; height: 62px; margin: 0 auto 16px; font-size: 24px; border-radius: 20px; }
+            .start-kicker { font-size: .6rem; letter-spacing: 2.5px; }
+            .start-content h1 { margin: 10px 0 8px; font-size: clamp(2.35rem, 14vw, 4.2rem); letter-spacing: 0; }
+            .start-subtitle { font-size: .86rem; line-height: 1.5; margin-bottom: 22px; }
+            .start-actions button { padding: 13px 16px; }
+            .left-panel, .right-panel { padding: 12px; border-radius: 16px; }
+            .players-list { gap: 8px; }
+            .player-card { padding: 10px; gap: 10px; }
+            .avatar-img { width: 56px; height: 56px; }
+            .player-info h4 { font-size: .8rem; }
+            .player-info p { font-size: .7rem; }
+            .status-badge { font-size: .62rem; }
+            .dice-stage { width: 120px; height: 120px; border-radius: 24px; }
+            .dice-display { width: 78px; height: 78px; border-radius: 17px; }
+            .die-face { width: 56px; height: 56px; gap: 4px; }
+            .pip { width: 10px; height: 10px; }
+            .btn-action { padding: 11px 10px; font-size: .76rem; }
+            .challenge-area { margin-top: 0; }
+            .info-card { min-height: 130px; padding: 12px; }
+            .bottom-controls { gap: 8px; margin-top: 10px; }
+            .mini-action { flex: 1 1 0; padding: 9px 10px; font-size: .72rem; }
+            .m-cell { font-size: clamp(.31rem, 1.6vw, .46rem); }
+            .m-cell i { font-size: clamp(.45rem, 2.2vw, .68rem); }
+            .center-title-text { font-size: clamp(1rem, 5vw, 1.35rem); letter-spacing: 1px; transform: rotate(-8deg) scale(.82); }
+            .center-photo-circle { width: clamp(82px, 25vw, 120px); height: clamp(82px, 25vw, 120px); border-width: 3px; }
+            .circle-1 { top: 10px; left: 12px; }
+            .circle-2 { bottom: 10px; right: 12px; }
+        }
+    </style>
+    <link rel="stylesheet" href="asset/lovalove-premium.css">
+    <script src="asset/lovalove-fx.js" defer></script>
+</head>
+<body class="starting" data-ll-game="monopoli" data-ll-family="classic">
+    <!-- WAJIB PUTAR LAYAR (MOBILE PORTRAIT GUARD) -->
+    <div class="ll-rotate-guard" aria-live="polite">
+        <div class="ll-rotate-card">
+            <div class="ll-rotate-phone" aria-hidden="true">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <div class="ll-rotate-kicker">MODE LANDSCAPE</div>
+            <h2>Putar Layar HP-mu!</h2>
+            <p>Ubah posisi HP menjadi mendatar (landscape) agar tampilan papan <b>LovePolly</b> luas, rapi, dan sama seperti versi Desktop.</p>
+            <button type="button" class="ll-rotate-btn" onclick="(function(){try{if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){});}if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}}catch(e){}})()">
+                <i class="fa-solid fa-expand"></i> Aktifkan Fullscreen Landscape
+            </button>
+        </div>
+    </div>
+
+    <header class="ll-game-hud ll-hud-vertical" aria-label="Navigasi Game">
+        <button type="button" class="ll-hud-orb ll-orb-blue" id="openSettingsBtn" onclick="document.getElementById('settingsModal').classList.add('active')" title="Pengaturan" aria-label="Pengaturan"><i class="fa-solid fa-gear"></i></button>
+        <button type="button" class="ll-hud-orb ll-orb-gold" data-ll-sfx-btn aria-pressed="true" title="Musik" aria-label="Musik"><i class="fa-solid fa-music"></i></button>
+        <button type="button" class="ll-hud-orb ll-orb-pink" onclick="document.getElementById('showRulesBtn').click()" title="Cara Main" aria-label="Cara Main"><i class="fa-solid fa-question"></i></button>
+    </header>
+
+    <!-- MODAL POPUP PENGATURAN -->
+    <div class="modal-overlay" id="settingsModal" onclick="if(event.target===this) this.classList.remove('active')">
+        <div class="modal-box ll-settings-box">
+            <div class="dice-modal-kicker">PENGATURAN</div>
+            <h3><i class="fa-solid fa-gear"></i> Menu Game</h3>
+            <div class="ll-settings-grid">
+                <button id="saveProgressBtn" class="ll-set-btn ll-set-green" type="button"><i class="fa-solid fa-floppy-disk"></i><span>Simpan</span></button>
+                <button id="resetProgressBtn" class="ll-set-btn ll-set-pink" type="button"><i class="fa-solid fa-rotate-left"></i><span>Reset</span></button>
+                <button type="button" class="ll-set-btn ll-set-gold" data-ll-sfx-btn aria-pressed="true"><i class="fa-solid fa-music"></i><span>Musik</span></button>
+                <a href="index.html" class="ll-set-btn ll-set-blue"><i class="fa-solid fa-house"></i><span>Home</span></a>
+            </div>
+            <button class="mini-action ll-settings-close" type="button" onclick="document.getElementById('settingsModal').classList.remove('active')">Tutup</button>
+        </div>
+    </div>
+
+    <div class="start-screen" id="startScreen">
+        <a href="index.html" class="ll-hud-btn ll-splash-back"><i class="fa-solid fa-arrow-left"></i><span>Kembali ke Lobby</span></a>
+        <div class="start-content ll-monopoli-splash">
+            <div class="ll-splash-art">
+                <img src="asset/lovepolly.png" alt="LovePolly Couple Board Game">
+            </div>
+            <h1>LOVE<span>POLLY</span></h1>
+            <p class="start-subtitle">Lempar dadu, jalani tantangan seru, dan bikin momen makin dekat di setiap langkah!</p>
+            <div class="start-actions">
+                <button class="start-primary" id="startGameBtn" type="button"><i class="fa-solid fa-play"></i> MULAI MAIN</button>
+                <button class="start-secondary" id="showRulesBtn" type="button"><i class="fa-regular fa-circle-question"></i> CARA MAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay rules-modal" id="rulesModal">
+        <div class="modal-box">
+            <h3>Cara Main</h3>
+            <div class="rules-list">
+                <p><b>1. Lempar dadu</b><br>Tekan tombol Lempar Dadu. Hasilnya akan muncul dalam popup besar.</p>
+                <p><b>2. Gerakkan pion</b><br>Setelah hasil dadu keluar, tekan Maju 1 secara manual untuk setiap langkah.</p>
+                <p><b>3. Ikuti tantangan</b><br>Saat berhenti di kotak tertentu, lakukan tantangan atau aksi yang muncul.</p>
+                <p><b>4. Lanjutkan giliran</b><br>Setelah tantangan selesai, tekan Selesai &amp; Lanjut Giliran.</p>
+                <p><b>5. Nikmati perjalanan</b><br>Tujuan permainan ini adalah menciptakan momen menyenangkan bersama.</p>
+            </div>
+            <button class="btn-action" id="closeRulesBtn" type="button">MENGERTI</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay profile-modal" id="profileSetup">
+        <div class="modal-box">
+            <h3>Pilih Profil Pemain</h3>
+            <p>Pilih nama dari data profil. Foto akan otomatis mengikuti pilihan.</p>
+            <div class="profile-setup-grid">
+                <label class="profile-choice">
+                    <img id="profilePreview1" class="monopoly-profile-preview" alt="Foto Player 1">
+                    Player 1
+                    <select id="name1Select" aria-label="Pilih profil Player 1"></select>
+                </label>
+                <label class="profile-choice">
+                    <img id="profilePreview2" class="monopoly-profile-preview" alt="Foto Player 2">
+                    Player 2
+                    <select id="name2Select" aria-label="Pilih profil Player 2"></select>
+                </label>
+            </div>
+            <div class="profile-modal-actions">
+                <button class="btn-action" id="profileCancelBtn" type="button">Batal</button>
+                <button class="btn-action" id="profileStartBtn" type="button">Mulai Permainan</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-container start-hidden">
+        <!-- ARENA PENUH: PAPAN 11x11 -->
+        <div class="board-panel">
+            <div class="monopoly-board" id="monopolyBoard">
+                <div class="center-logo ll-arena-2col">
+                    <!-- KIRI: PEMAIN 1, PEMAIN 2, LALU DADU 3D DI BAWAHNYA -->
+                    <div class="ll-arena-left-col">
+                        <div class="arena-top-bar players-list ll-arena-players ll-players-stack">
+                            <div class="arena-player-slot slot-p1">
+                                <div class="center-photo-circle circle-1">
+                                    <img src="FOTO/cowo.jpg" alt="Foto Kamu" onerror="this.src='https://via.placeholder.com/145?text=Kamu'">
+                                </div>
+                                <div class="player-card active" id="p1Card">
+                                    <img src="FOTO/cowo.jpg" alt="Player 1" class="avatar-img" onerror="this.src='https://via.placeholder.com/60'">
+                                    <div class="player-info">
+                                        <h4>Kamu</h4>
+                                        <p class="ll-hidden-pos">Posisi : <b id="posP1">1</b> (<span class="status-badge" id="statusP1">Aman</span>)</p>
+                                        <button class="btn-action ll-player-step-btn" id="stepBtnP1" type="button" onclick="if(turn===1) manualStep()" disabled><i class="fa-solid fa-forward-step"></i> Maju 1</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="arena-player-slot slot-p2">
+                                <div class="center-photo-circle circle-2">
+                                    <img src="FOTO/cewe.jpg" alt="Foto Aku" onerror="this.src='https://via.placeholder.com/145?text=Aku'">
+                                </div>
+                                <div class="player-card" id="p2Card">
+                                    <img src="FOTO/cewe.jpg" alt="Player 2" class="avatar-img" onerror="this.src='https://via.placeholder.com/60'">
+                                    <div class="player-info">
+                                        <h4>Aku</h4>
+                                        <p class="ll-hidden-pos">Posisi : <b id="posP2">1</b> (<span class="status-badge" id="statusP2">Aman</span>)</p>
+                                        <button class="btn-action ll-player-step-btn" id="stepBtnP2" type="button" onclick="if(turn===2) manualStep()" disabled><i class="fa-solid fa-forward-step"></i> Maju 1</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DADU 3D TRANSPARAN LEBIH BESAR DI BAWAH NAMA PEMAIN -->
+                        <div class="dice-area arena-dice-zone">
+                            <div class="arena-zone-label ll-hidden-label" id="diceStatusLabel" aria-hidden="true"></div>
+                            <div class="dice-stage ll-clickable-dice" role="button" tabindex="0" title="Klik dadu untuk melempar!" onclick="var rb=document.getElementById('rollBtn'); if(!rb || !rb.disabled) rollDice();" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); var rb=document.getElementById('rollBtn'); if(!rb || !rb.disabled) rollDice();}">
+                                <img src="asset/dice3d.png" alt="Dadu 3D LovePolly" class="ll-dice-3d-img">
+                                <div class="dice-display" id="diceDisplay" data-value="1" style="display:none"><div class="die-face" id="dieFace"></div></div>
+                            </div>
+                            <div class="arena-dice-btns ll-hidden-dice-btns">
+                                <button class="btn-action ll-hidden-roll-btn" id="rollBtn" type="button" onclick="rollDice()" aria-hidden="true" tabindex="-1"><i class="fa-solid fa-dice"></i> Lempar Dadu</button>
+                                <button class="btn-action ll-hidden-roll-btn" id="stepBtn" type="button" onclick="manualStep()" disabled aria-hidden="true" tabindex="-1"><i class="fa-solid fa-forward-step"></i> Maju 1</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KANAN: KARTU TANTANGAN LEBIH LEBAR -->
+                    <div class="challenge-area arena-challenge-zone ll-deal-card ll-deal-mini" id="arenaChallengeCard" data-card-theme="action" onclick="openSavedChallenge()">
+                        <div class="ll-deal-inner">
+                            <span class="ll-deal-corner tl"><i class="fa-solid fa-heart"></i></span>
+                            <span class="ll-deal-corner br"><i class="fa-solid fa-heart"></i></span>
+                            <h3 class="ll-deal-kicker" id="arenaCardKicker"></h3>
+                            <div class="info-card" title="Kartu Tantangan LovePolly">
+                                <div class="ll-deal-circle">
+                                    <i class="fa-solid fa-heart" id="infoIcon"></i>
+                                    <span class="ll-deal-circle-title" id="arenaCardTitle">LOVEPOLLY</span>
+                                </div>
+                                <p id="infoText"></p>
+                            </div>
+                            <button class="btn-action ll-hidden-next-btn" id="nextTurnBtn" type="button" onclick="nextTurn()" disabled aria-hidden="true" tabindex="-1">
+                                <i class="fa-solid fa-arrow-right"></i> Selesai & Lanjut Giliran
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="diceModal">
+        <div class="modal-box dice-modal-box">
+            <div class="dice-modal-kicker">Giliran Dadu</div>
+            <h3>Lempar Dadu</h3>
+            <p id="diceModalText">Mengocok keberuntungan...</p>
+            <div class="dice-stage">
+                <div class="dice-display" id="dicePopupDisplay" data-value="1" aria-label="Hasil dadu">
+                    <div class="die-face" id="dicePopupFace"></div>
+                </div>
+            </div>
+            <button class="btn-action" id="closeDiceBtn" type="button" onclick="closeDicePopup()" disabled>Gunakan Hasil</button>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP TANTANGAN (MONOPOLY DEAL ACTION CARD) -->
+    <div class="modal-overlay" id="actionModal">
+        <div class="modal-box ll-deal-card ll-deal-popup" data-card-theme="action">
+            <div class="ll-deal-inner">
+                <span class="ll-deal-corner tl"><i class="fa-solid fa-heart"></i></span>
+                <span class="ll-deal-corner br"><i class="fa-solid fa-heart"></i></span>
+                <div class="ll-deal-kicker">ACTION CARD</div>
+                <div class="ll-deal-circle ll-deal-circle-lg">
+                    <h3 id="modalTitle"><i class="fa-solid fa-envelope-open-text"></i> Tantangan Rumah</h3>
+                </div>
+                <p id="modalText">Isi tantangan...</p>
+                <div class="ll-deal-modal-actions">
+                    <button class="btn-action" id="modalCloseBtn" type="button" onclick="closeModal()"><i class="fa-solid fa-circle-check"></i> Selesai</button>
+                    <button class="mini-action ll-later-btn" id="modalLaterBtn" type="button" onclick="saveChallengeForLater()"><i class="fa-solid fa-clock"></i> Nanti</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL_CELLS = 36;
+        const STORAGE_KEY = 'monopolyLoveProgress';
+        let turn = 1;
+        let posP1 = 1;
+        let posP2 = 1;
+        let jailP1 = 0; 
+        let jailP2 = 0;
+        let isRolling = false;
+        let stepsLeft = 0;
+        let waitingAction = false;
+        let playerName1 = localStorage.getItem('lovalove_p1') || 'Player 1';
+        let playerName2 = localStorage.getItem('lovalove_p2') || 'Player 2';
+        let playerPhoto1 = localStorage.getItem('lovalove_photo_p1') || localStorage.getItem('lovalove_photo') || 'FOTO/cowo.jpg';
+        let playerPhoto2 = localStorage.getItem('lovalove_photo_p2') || 'FOTO/cewe.jpg';
+
+        // Web Audio API untuk efek suara langkah dan pop-up
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playStepSound() {
+            try {
+                initAudio();
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.08);
+                
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch (e) {}
+        }
+
+        // Efek suara khusus saat pop-up kartu/tantangan muncul
+        function playPopupSound() {
+            try {
+                initAudio();
+                let now = audioCtx.currentTime;
+                
+                // Nada ganda ceria (Chime / Pop-up)
+                let osc1 = audioCtx.createOscillator();
+                let osc2 = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+
+                osc1.type = 'triangle';
+                osc2.type = 'sine';
+
+                osc1.frequency.setValueAtTime(587.33, now); // D5
+                osc1.frequency.setValueAtTime(880, now + 0.08); // A5
+
+                osc2.frequency.setValueAtTime(293.66, now); // D4
+                osc2.frequency.setValueAtTime(440, now + 0.08); // A4
+
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+                osc1.connect(gainNode);
+                osc2.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.35);
+                osc2.stop(now + 0.35);
+            } catch (e) {}
+        }
+
+        function playTone(frequency, duration, type = 'sine', volume = 0.08) {
+            try {
+                initAudio();
+                const oscillator = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const now = audioCtx.currentTime;
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(frequency, now);
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                oscillator.connect(gain);
+                gain.connect(audioCtx.destination);
+                oscillator.start(now);
+                oscillator.stop(now + duration);
+            } catch (e) {}
+        }
+
+        function playDiceTick() { playTone(620, 0.055, 'square', 0.035); }
+        function playDiceResult() { playTone(880, 0.15, 'sine', 0.08); setTimeout(() => playTone(1175, 0.2, 'sine', 0.06), 70); }
+        function playSpecialSound(type) {
+            const tones = { chance: 740, action: 570, utility: 460, corner: 680, tax: 300 };
+            playTone(tones[type] || 560, 0.18, type === 'tax' ? 'sawtooth' : 'triangle', 0.06);
+        }
+        function playWinSound() {
+            [523, 659, 784, 1047].forEach((tone, index) => setTimeout(() => playTone(tone, 0.22, 'sine', 0.08), index * 100));
+        }
+
+        const boardData = {
+            1: { name: "START", type: "corner", colorClass: "col-special", icon: "fa-flag-checkered", desc: "Titik Awal! Ambil napas dalam-dalam dan tatap mata pasanganmu." },
+            2: { name: "Berikan Pujian", type: "action", colorClass: "col-pink", icon: "fa-comments", desc: "Puji 3 hal spesifik dari penampilan atau sifat pasanganmu sekarang!" },
+            3: { name: "Chance", type: "chance", colorClass: "col-yellow", icon: "fa-box-open", desc: "Kartu Kejutan Cinta." },
+            4: { name: "Pijat Pundak", type: "action", colorClass: "col-pink", icon: "fa-hands", desc: "Berikan pijatan lembut di pundak pasangan selama 1 menit penuh." },
+            5: { name: "Pajak Manja", type: "tax", colorClass: "col-orange", icon: "fa-receipt", desc: "Denda: Berikan kecupan singkat di pipi atau kening pasangan!" },
+            6: { name: "Suapin Makanan", type: "action", colorClass: "col-blue", icon: "fa-utensils", desc: "Ambil 1 snack/minuman terdekat lalu suapin ke pasangan." },
+            7: { name: "Gombal Maut", type: "action", colorClass: "col-blue", icon: "fa-heart-pulse", desc: "Keluarkan gombalan paling garing atau paling manis buatanmu." },
+            8: { name: "Chance", type: "chance", colorClass: "col-yellow", icon: "fa-gift", desc: "Ambil Kartu Kejutan!" },
+            9: { name: "Peluk 30 Dtk", type: "action", colorClass: "col-purple", icon: "fa-shield-heart", desc: "Lakukan pelukan erat tanpa bicara selama 30 detik." },
+            10: { name: "Selfie Berdua", type: "action", colorClass: "col-purple", icon: "fa-camera-retro", desc: "Ambil foto selfie berdua dengan ekspresi paling konyol lalu update di story." },
+            11: { name: "Free Rest", type: "corner", colorClass: "col-special", icon: "fa-mug-hot", desc: "Zona Santai: Minum air putih dulu dan istirahat sejenak." },
+            
+            12: { name: "Genggam Tangan", type: "action", colorClass: "col-green", icon: "fa-handshake-angle", desc: "Pegang erat tangan pasangan sambil ceritakan 1 hal manis tentang pasanganmu hari ini." },
+            13: { name: "Tatap Mata", type: "action", colorClass: "col-green", icon: "fa-eye", desc: "Tatap-tatapan mata tanpa boleh tertawa selama 20 detik." },
+            14: { name: "Cozy Spot", type: "corner", colorClass: "col-special", icon: "fa-couch", desc: "Pojok Nyaman: Bersandar di bahu pasangan selama 1 giliran." },
+            15: { name: "Bisik Rahasia", type: "action", colorClass: "col-green", icon: "fa-ear-listen", desc: "Bisikan satu rahasia kecil atau pujian tepat di telinganya." },
+            16: { name: "Rangkul Erat", type: "action", colorClass: "col-pink", icon: "fa-child-reaching", desc: "Berikan rangkulan hangat paling erat sekarang." },
+            17: { name: "Chance", type: "chance", colorClass: "col-yellow", icon: "fa-box-open", desc: "Kartu Kejutan Rumah." },
+            18: { name: "Pilih Musik", type: "action", colorClass: "col-pink", icon: "fa-music", desc: "Putar 1 lagu romantis favorit kalian saat ini." },
+            19: { name: "Gombal Cepat", type: "action", colorClass: "col-pink", icon: "fa-bolt-lightning", desc: "Ucapkan 'Aku Cinta Padamu' dengan 3 gaya suara berbeda." },
+
+            20: { name: "Free Parking", type: "corner", colorClass: "col-special", icon: "fa-square-parking", desc: "Parkir Bebas: Aman! Bebas dari hukuman apa pun." },
+            21: { name: "Cubit Gemas", type: "action", colorClass: "col-blue", icon: "fa-hand-peace", desc: "Cubit pipi pasangan di area manapun" },
+            22: { name: "Chance", type: "chance", colorClass: "col-yellow", icon: "fa-gift", desc: "Undian Tak Terduga." },
+            23: { name: "Pilih Menu", type: "action", colorClass: "col-blue", icon: "fa-burger", desc: "Tentukan camilan apa yang akan kalian makan malam ini." },
+            24: { name: "Janji Manis", type: "action", colorClass: "col-blue", icon: "fa-file-signature", desc: "Sebutkan 1 hal kecil yang akan kamu lakukan untuknya besok." },
+            25: { name: "Scroll Galeri", type: "action", colorClass: "col-purple", icon: "fa-images", desc: "Tunjukkan foto masa lalu kalian yang paling berkesan di HP." },
+            26: { name: "Pijat Tangan", type: "action", colorClass: "col-purple", icon: "fa-hand", desc: "Pijat jari-jari tangan pasangan selama 1 menit." },
+            27: { name: "Water Works", type: "utility", colorClass: "col-orange", icon: "fa-glass-water", desc: "Ambilkan segelas air untuk pasanganmu sekarang." },
+            28: { name: "Gombal Asing", type: "action", colorClass: "col-purple", icon: "fa-globe", desc: "Ucapkan kalimat cinta menggunakan bahasa Inggris/daerah." },
+            29: { name: "Jail Rindu", type: "corner", colorClass: "col-special", icon: "fa-user-lock", desc: "MASUK PENJARA RINDU! Diskors 1 giliran atau gombalin pasangan kamu agar bebas dari penjara." },
+
+            30: { name: "Puji Suara", type: "action", colorClass: "col-green", icon: "fa-microphone-lines", desc: "Katakan betapa kamu menyukai suara atau tawanya." },
+            31: { name: "Rencana Libur", type: "action", colorClass: "col-green", icon: "fa-plane-departure", desc: "Sebutkan 1 tempat dekat rumah yang ingin dikunjungi berdua minggu ini." },
+            32: { name: "Chance", type: "chance", colorClass: "col-yellow", icon: "fa-box-open", desc: "Kartu Hoki Spesial." },
+            33: { name: "Sentuhan Doa", type: "action", colorClass: "col-green", icon: "fa-hands-holding-child", desc: "Sentuh kening pasangan dan doakan hal baik untuknya." },
+            34: { name: "Utility Song", type: "utility", colorClass: "col-orange", icon: "fa-headphones-simple", desc: "Nyanyikan reff lagu kesukaan kalian berdua bersama-sama." },
+            35: { name: "Chance", type: "chance", colorClass: "col-yellow", icon: "fa-gift", desc: "Kejutan Spesial Rumah." },
+            36: { name: "Janji Setia", type: "action", colorClass: "col-pink", icon: "fa-ring", desc: "Katakan 'Kamu adalah rumahku, belahan jiwaku dan kekasihku' sambil tersenyum." },
+            37: { name: "Luxury Tax", type: "tax", colorClass: "col-orange", icon: "fa-crown", desc: "Pajak Raja/Ratu: Berikan perlakuan bak raja/ratu selama 2 menit dengan permintaan bebas." },
+            38: { name: "True Love", type: "action", colorClass: "col-pink", icon: "fa-heart-circle-check", desc: "Menang besar! Peluk erat pasangan dan ucapkan terima kasih." }
+        };
+
+        for(let i=1; i<=TOTAL_CELLS; i++) {
+            if(!boardData[i]) {
+                boardData[i] = { name: `Aksi ${i}`, type: "action", colorClass: "col-pink", icon: "fa-heart", desc: "Berikan tatapan paling romantis ke arah pasanganmu sekarang!" };
+            }
+        }
+
+        const chanceCards = [
+            "Kartu Hoki: Minta 1 buah ciuman/kecupan bebas ke pasanganmu sekarang!",
+            "Hukuman Kartu: Nyanyikan 1 bait lagu dengan suara paling lucu.",
+            "Kejutan: Pasangan harus menuruti 1 permintaan kecilmu hari ini bebas apapun yang di minta.",
+            "Bonus: Bebas dari semua hukuman/pajak pada giliran ini.",
+            "Takdir: Katakan 'Aku sayang banget sama kamu' sebanyak 3 kali dengan nada berbeda."
+        ];
+
+        function getGridCoordinates(cellNum) {
+            let r, c;
+            if (cellNum >= 1 && cellNum <= 11) {
+                r = 9; c = 12 - cellNum;
+            } else if (cellNum >= 12 && cellNum <= 18) {
+                r = 20 - cellNum; c = 1;
+            } else if (cellNum >= 19 && cellNum <= 29) {
+                r = 1; c = cellNum - 18;
+            } else {
+                r = cellNum - 28; c = 11;
+            }
+            return { r, c };
+        }
+
+        function renderBoard() {
+            const boardEl = document.getElementById('monopolyBoard');
+            const centerLogo = boardEl.querySelector('.center-logo');
+            boardEl.innerHTML = '';
+            boardEl.appendChild(centerLogo);
+
+            for (let i = 1; i <= TOTAL_CELLS; i++) {
+                let coords = getGridCoordinates(i);
+                let cellDiv = document.createElement('div');
+                let data = boardData[i];
+                
+                cellDiv.className = `m-cell ${data.colorClass || 'col-pink'}`;
+                cellDiv.style.gridRow = coords.r;
+                cellDiv.style.gridColumn = coords.c;
+                cellDiv.id = `m-cell-${i}`;
+
+                cellDiv.innerHTML = `
+                    <i class="fa-solid ${data.icon}"></i>
+                    <span>${data.name}</span>
+                    <div class="pion-container" id="pions-m-${i}"></div>
+                `;
+                boardEl.appendChild(cellDiv);
+            }
+            updatePions();
+        }
+
+        function updatePions() {
+            document.querySelectorAll('.m-cell .pion-container').forEach(el => el.innerHTML = '');
+
+            const p1Container = document.getElementById(`pions-m-${posP1}`);
+            if(p1Container) {
+                const p1Img = document.createElement('img');
+                p1Img.src = playerPhoto1;
+                p1Img.className = 'pion-foto p1';
+                p1Img.onerror = function() { this.src = 'https://via.placeholder.com/26'; };
+                p1Container.appendChild(p1Img);
+            }
+
+            const p2Container = document.getElementById(`pions-m-${posP2}`);
+            if(p2Container) {
+                const p2Img = document.createElement('img');
+                p2Img.src = playerPhoto2;
+                p2Img.className = 'pion-foto p2';
+                p2Img.onerror = function() { this.src = 'https://via.placeholder.com/26'; };
+                p2Container.appendChild(p2Img);
+            }
+
+            document.getElementById('posP1').innerText = posP1;
+            document.getElementById('posP2').innerText = posP2;
+            
+            document.getElementById('statusP1').innerText = jailP1 > 0 ? `Di Penjara (${jailP1})` : "Aman";
+            document.getElementById('statusP2').innerText = jailP2 > 0 ? `Di Penjara (${jailP2})` : "Aman";
+
+            document.getElementById('p1Card').classList.toggle('active', turn === 1);
+            document.getElementById('p2Card').classList.toggle('active', turn === 2);
+        }
+
+        function setDiceFace(value) {
+            const diceDisplay = document.getElementById('diceDisplay');
+            const dieFace = document.getElementById('dieFace');
+            const popupDisplay = document.getElementById('dicePopupDisplay');
+            const popupFace = document.getElementById('dicePopupFace');
+            const pipMap = {
+                1: [4],
+                2: [0, 8],
+                3: [0, 4, 8],
+                4: [0, 2, 6, 8],
+                5: [0, 2, 4, 6, 8],
+                6: [0, 2, 3, 5, 6, 8]
+            };
+            const number = Math.min(6, Math.max(1, Number(value) || 1));
+            diceDisplay.dataset.value = number;
+            const CUBE_FACE_ROT = {
+                1: { x: 0,    y: 0 },
+                2: { x: 0,    y: -90 },
+                3: { x: -90,  y: 0 },
+                4: { x: 90,   y: 0 },
+                5: { x: 0,    y: 90 },
+                6: { x: 0,    y: 180 }
+            };
+            const rot = CUBE_FACE_ROT[number] || CUBE_FACE_ROT[1];
+            window.__llCubeSpin = (window.__llCubeSpin || 0);
+            if (arguments[1]) {
+                window.__llCubeSpin += 2;
+                diceDisplay.style.transition = 'transform 1.05s cubic-bezier(0.16, 0.88, 0.26, 1)';
+            } else {
+                diceDisplay.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+            }
+            const rx = rot.x + window.__llCubeSpin * 360 - 16;
+            const ry = rot.y + window.__llCubeSpin * 360 + 18;
+            diceDisplay.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+            dieFace.innerHTML = '';
+            if (popupDisplay) popupDisplay.dataset.value = pipMap[number] ? number : '';
+            if (popupFace) popupFace.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const pip = document.createElement('i');
+                pip.className = `pip ${pipMap[number]?.includes(i) ? 'on' : ''}`;
+                dieFace.appendChild(pip);
+                if (popupFace) popupFace.appendChild(pip.cloneNode(true));
+            }
+        }
+
+        function showDicePopup() {
+            document.getElementById('diceModal').classList.add('active');
+            document.getElementById('closeDiceBtn').disabled = true;
+            document.getElementById('diceModalText').innerText = 'Mengocok keberuntungan...';
+            document.getElementById('dicePopupDisplay').classList.add('rolling');
+            playPopupSound();
+        }
+
+        function closeDicePopup() {
+            document.getElementById('diceModal').classList.remove('active');
+            document.getElementById('dicePopupDisplay').classList.remove('rolling');
+        }
+
+        function rollDice() {
+            if (isRolling || waitingAction) return;
+
+            if (turn === 1 && jailP1 > 0) {
+                jailP1--;
+                updatePions();
+                showModal('<i class="fa-solid fa-lock"></i> Penjara Rindu', `${playerName1} masih di Penjara Rindu! Giliran dilewati.`);
+                return;
+            }
+            if (turn === 2 && jailP2 > 0) {
+                jailP2--;
+                updatePions();
+                showModal('<i class="fa-solid fa-lock"></i> Penjara Rindu', `${playerName2} masih di Penjara Rindu! Giliran dilewati.`);
+                return;
+            }
+
+            isRolling = true;
+            document.getElementById('rollBtn').disabled = true;
+            showDicePopup();
+
+            const diceLabel = document.getElementById('diceStatusLabel');
+            if (diceLabel) diceLabel.innerHTML = '<i class="fa-solid fa-dice"></i> MELEMPAR...';
+
+            let rolls = 0;
+            const interval = setInterval(() => {
+                const rand = Math.floor(Math.random() * 6) + 1;
+                setDiceFace(rand, false);
+                playDiceTick();
+                rolls++;
+
+                if (rolls > 8) {
+                    clearInterval(interval);
+                    const finalDice = Math.floor(Math.random() * 6) + 1;
+                    setDiceFace(finalDice, true);
+                    playDiceResult();
+                    document.getElementById('dicePopupDisplay').classList.remove('rolling');
+                    document.getElementById('diceModalText').innerText = `Hasilnya ${finalDice}! Tekan tombol untuk melanjutkan.`;
+                    document.getElementById('closeDiceBtn').disabled = false;
+                    stepsLeft = finalDice;
+                    document.getElementById('stepBtn').disabled = false;
+                    if (diceLabel) diceLabel.innerHTML = `<i class="fa-solid fa-star"></i> HASIL: ${finalDice} LANGKAH`;
+                    isRolling = false;
+                    syncStepButtons();
+                }
+            }, 70);
+        }
+
+        function manualStep() {
+            if (isRolling || stepsLeft <= 0 || waitingAction) return;
+
+            if (turn === 1) {
+                posP1++;
+                if (posP1 > TOTAL_CELLS) {
+                    posP1 = posP1 - TOTAL_CELLS;
+                    confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
+                }
+            } else {
+                posP2++;
+                if (posP2 > TOTAL_CELLS) {
+                    posP2 = posP2 - TOTAL_CELLS;
+                    confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
+                }
+            }
+
+            stepsLeft--;
+            playStepSound();
+            updatePions();
+
+            if (stepsLeft <= 0) {
+                document.getElementById('stepBtn').disabled = true;
+                syncStepButtons();
+                let targetPos = turn === 1 ? posP1 : posP2;
+                let cellInfo = boardData[targetPos];
+                playSpecialSound(cellInfo.type);
+                if (targetPos === 38) playWinSound();
+                
+                if (targetPos === 29) {
+                    if (turn === 1) jailP1 = 1;
+                    else jailP2 = 1;
+                    showModal('<i class="fa-solid fa-lock"></i> Masuk Penjara Rindu!', cellInfo.desc);
+                } 
+                else if (cellInfo.type === 'chance') {
+                    let randomChance = chanceCards[Math.floor(Math.random() * chanceCards.length)];
+                    showModal('<i class="fa-solid fa-envelope-open-text"></i> Kartu Kejutan Cinta', randomChance);
+                } 
+                else {
+                    document.getElementById('infoText').innerHTML = `<b>Kotak ${targetPos} (${cellInfo.name}):</b> ${cellInfo.desc}`;
+                    showModal(`<i class="fa-solid fa-wand-magic-sparkles"></i> Aksi Kotak ${cellInfo.name}`, cellInfo.desc);
+                }
+            } else {
+                document.getElementById('infoText').innerHTML = `<b>Sisa ${stepsLeft} langkah.</b> Tekan <b>MAJU 1</b> untuk melanjutkan.`;
+            }
+        }
+
+        let currentModalCard = null;
+        let savedLaterChallenge = null;
+        let viewingSavedLater = false;
+
+        function renderSavedChallengeInArena() {
+            const arenaCard = document.getElementById('arenaChallengeCard');
+            const kicker = document.getElementById('arenaCardKicker');
+            const titleEl = document.getElementById('arenaCardTitle');
+            const infoText = document.getElementById('infoText');
+            if (!arenaCard) return;
+            if (savedLaterChallenge) {
+                arenaCard.dataset.cardTheme = savedLaterChallenge.theme || 'action';
+                arenaCard.classList.add('has-saved-card');
+                if (kicker) kicker.innerHTML = '';
+                if (titleEl) titleEl.innerText = savedLaterChallenge.shortTitle || 'TANTANGAN';
+                if (infoText) infoText.innerText = savedLaterChallenge.text;
+            } else {
+                arenaCard.dataset.cardTheme = 'action';
+                arenaCard.classList.remove('has-saved-card');
+                if (kicker) kicker.innerText = '';
+                if (titleEl) titleEl.innerText = 'LOVEPOLLY';
+                if (infoText) infoText.innerHTML = '';
+            }
+        }
+
+        function showModal(title, text, isReopen) {
+            const box = document.querySelector('#actionModal .ll-deal-popup');
+            let theme = 'action';
+            const lower = String(title).toLowerCase();
+            if (lower.includes('penjara')) theme = 'jail';
+            else if (lower.includes('kejutan')) theme = 'chance';
+            if (box) box.dataset.cardTheme = theme;
+            const plain = String(title).replace(/<[^>]*>/g, '').replace(/^Aksi Kotak\s*/i, '').trim();
+            currentModalCard = { titleHtml: title, shortTitle: plain.toUpperCase(), text: text, theme: theme };
+            viewingSavedLater = !!isReopen;
+            document.getElementById('modalTitle').innerHTML = title;
+            document.getElementById('modalText').innerText = text;
+            document.getElementById('actionModal').classList.add('active');
+            playPopupSound(); // Suara otomatis saat pop-up muncul
+        }
+
+        function saveChallengeForLater() {
+            if (currentModalCard) {
+                savedLaterChallenge = Object.assign({}, currentModalCard);
+                renderSavedChallengeInArena();
+            }
+            document.getElementById('actionModal').classList.remove('active');
+            waitingAction = true;
+            document.getElementById('nextTurnBtn').disabled = false;
+            viewingSavedLater = false;
+        }
+
+        function openSavedChallenge() {
+            if (!savedLaterChallenge) return;
+            showModal(savedLaterChallenge.titleHtml, savedLaterChallenge.text, true);
+        }
+
+        function closeModal() {
+            document.getElementById('actionModal').classList.remove('active');
+            savedLaterChallenge = null;
+            renderSavedChallengeInArena();
+            viewingSavedLater = false;
+            waitingAction = true;
+            nextTurn();
+        }
+
+        function syncStepButtons() {
+            const canStep = !isRolling && stepsLeft > 0 && !waitingAction;
+            const b1 = document.getElementById('stepBtnP1');
+            const b2 = document.getElementById('stepBtnP2');
+            if (b1) b1.disabled = !(canStep && turn === 1);
+            if (b2) b2.disabled = !(canStep && turn === 2);
+        }
+
+        function nextTurn() {
+            if (!waitingAction) return;
+
+            turn = turn === 1 ? 2 : 1;
+            waitingAction = false;
+            stepsLeft = 0;
+            document.getElementById('nextTurnBtn').disabled = true;
+            document.getElementById('rollBtn').disabled = false;
+            document.getElementById('stepBtn').disabled = true;
+            syncStepButtons();
+
+            let playerName = turn === 1 ? playerName1 : playerName2;
+            const diceLabel = document.getElementById('diceStatusLabel');
+            if (diceLabel) diceLabel.innerHTML = '<i class="fa-solid fa-hand-pointer"></i> KLIK DADU';
+            if (!savedLaterChallenge) {
+                renderSavedChallengeInArena();
+            } else {
+                renderSavedChallengeInArena();
+            }
+            updatePions();
+        }
+
+        function saveProgress() {
+            const payload = {
+                turn,
+                posP1,
+                posP2,
+                jailP1,
+                jailP2,
+                stepsLeft,
+                waitingAction,
+                savedChallenge: typeof savedChallenge !== 'undefined' ? savedChallenge : null,
+                diceValue: document.getElementById('diceDisplay').dataset.value,
+                infoText: document.getElementById('infoText').innerHTML
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            playTone(660, 0.1, 'sine', 0.06);
+            setTimeout(() => playTone(880, 0.14, 'sine', 0.05), 65);
+            
+            const btn = document.getElementById('saveProgressBtn');
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Tersimpan!</span>';
+            setTimeout(() => { btn.innerHTML = originalHtml; }, 1500);
+        }
+
+        function restoreProgress() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) {
+                document.getElementById('infoText').innerText = 'Selamat datang! Lempar dadu untuk memulai game malam ini.';
+                return;
+            }
+
+            try {
+                const data = JSON.parse(saved);
+                if (!data) return;
+
+                turn = data.turn ?? 1;
+                posP1 = data.posP1 ?? 1;
+                posP2 = data.posP2 ?? 1;
+                jailP1 = data.jailP1 ?? 0;
+                jailP2 = data.jailP2 ?? 0;
+                stepsLeft = data.stepsLeft ?? 0;
+                waitingAction = Boolean(data.waitingAction);
+                isRolling = false;
+
+                const savedDice = Number(data.diceValue);
+                if (document.getElementById('diceDisplay')) setDiceFace(savedDice >= 1 && savedDice <= 6 ? savedDice : 1);
+
+                const infoText = document.getElementById('infoText');
+                if (infoText && data.infoText) infoText.innerHTML = data.infoText;
+
+                document.getElementById('nextTurnBtn').disabled = !waitingAction;
+                document.getElementById('rollBtn').disabled = waitingAction;
+                document.getElementById('stepBtn').disabled = stepsLeft <= 0 || waitingAction;
+                if (typeof savedChallenge !== 'undefined' && data.savedChallenge) {
+                    savedChallenge = data.savedChallenge;
+                    if (typeof renderSavedChallengeCard === 'function') renderSavedChallengeCard();
+                }
+                syncStepButtons();
+                updatePions();
+            } catch (error) {
+                console.error('Gagal memuat progress:', error);
+                localStorage.removeItem(STORAGE_KEY);
+            }
+        }
+
+        function resetProgress() {
+            localStorage.removeItem(STORAGE_KEY);
+            playTone(330, 0.12, 'triangle', 0.06);
+            setTimeout(() => playTone(220, 0.16, 'triangle', 0.05), 70);
+            turn = 1;
+            posP1 = 1;
+            posP2 = 1;
+            jailP1 = 0;
+            jailP2 = 0;
+            stepsLeft = 0;
+            isRolling = false;
+            waitingAction = false;
+            setDiceFace(1);
+            document.getElementById('diceModal').classList.remove('active');
+            document.getElementById('infoText').innerText = 'Game direset. Silakan lempar dadu untuk memulai lagi.';
+            document.getElementById('rollBtn').disabled = false;
+            document.getElementById('stepBtn').disabled = true;
+            document.getElementById('nextTurnBtn').disabled = true;
+            syncStepButtons();
+            document.getElementById('actionModal').classList.remove('active');
+            updatePions();
+        }
+
+        document.getElementById('saveProgressBtn').addEventListener('click', saveProgress);
+        document.getElementById('resetProgressBtn').addEventListener('click', resetProgress);
+        const profileSetup = document.getElementById('profileSetup');
+
+        function applySelectedProfiles() {
+            const selected1 = window.LovaProfile?.getPlayer(document.getElementById('name1Select').value) || { name: playerName1, photo: '' };
+            const selected2 = window.LovaProfile?.getPlayer(document.getElementById('name2Select').value) || { name: playerName2, photo: '' };
+            playerName1 = selected1.name;
+            playerName2 = selected2.name;
+            playerPhoto1 = selected1.photo || 'FOTO/cowo.jpg';
+            playerPhoto2 = selected2.photo || 'FOTO/cewe.jpg';
+
+            const playerCards = [
+                [document.querySelector('#p1Card .player-info h4'), document.querySelector('#p1Card .avatar-img'), selected1],
+                [document.querySelector('#p2Card .player-info h4'), document.querySelector('#p2Card .avatar-img'), selected2]
+            ];
+            playerCards.forEach(([nameElement, image, player]) => {
+                nameElement.textContent = player.name;
+                if (player.photo) {
+                    image.src = player.photo;
+                    image.alt = 'Foto ' + player.name;
+                }
+            });
+
+            const centerImages = [
+                [document.querySelector('.circle-1 img'), selected1],
+                [document.querySelector('.circle-2 img'), selected2]
+            ];
+            centerImages.forEach(([image, player]) => {
+                if (image && player.photo) {
+                    image.src = player.photo;
+                    image.alt = 'Foto ' + player.name;
+                }
+            });
+        }
+
+        function startMonopoly() {
+            const startScreen = document.getElementById('startScreen');
+            const gameContainer = document.querySelector('.game-container');
+
+            // Tutup opening dan tampilkan game di viewport saat ini — TANPA scroll.
+            document.body.classList.remove('starting');
+            startScreen.classList.add('hidden');
+            if (gameContainer) gameContainer.classList.remove('start-hidden');
+            window.scrollTo(0, 0);
+
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+            }, 500);
+        }
+
+        document.getElementById('startGameBtn').addEventListener('click', () => {
+            profileSetup.classList.add('active');
+        });
+        document.getElementById('profileStartBtn').addEventListener('click', () => {
+            applySelectedProfiles();
+            profileSetup.classList.remove('active');
+            startMonopoly();
+        });
+        document.getElementById('profileCancelBtn').addEventListener('click', () => {
+            profileSetup.classList.remove('active');
+        });
+        document.getElementById('showRulesBtn').addEventListener('click', () => {
+            document.getElementById('rulesModal').classList.add('active');
+        });
+        document.getElementById('closeRulesBtn').addEventListener('click', () => {
+            document.getElementById('rulesModal').classList.remove('active');
+        });
+
+        window.onload = function() {
+            setDiceFace(1);
+            renderBoard();
+            restoreProgress();
+        };
+    </script>
+<script src="asset/custom-profile.js"></script>
+<script type="module" src="asset/license-gate.js"></script>
+<script type="module">
+import { mountAirConsoleHost } from "./asset/lovalove-airconsole-host.js";
+
+mountAirConsoleHost({
+    game: "monopoli",
+    title: "LovePolly Monopoli",
+    buttonContainerSelector: ".start-actions",
+    onStart: ({ p1, p2 }) => {
+        if (p1?.name) {
+            const n1 = document.querySelector("#p1Card .player-info h4");
+            if (n1) n1.textContent = p1.name;
+        }
+        if (p2?.name) {
+            const n2 = document.querySelector("#p2Card .player-info h4");
+            if (n2) n2.textContent = p2.name;
+        }
+        document.getElementById("profileSetup")?.classList.remove("active");
+        if (typeof startMonopoly === "function") startMonopoly();
+    },
+    getState: () => {
+        const activeSlot = (typeof currentTurn !== "undefined" && currentTurn === 2) ? "p2" : "p1";
+        const topButtons = [{ id: "reset", command: "reset", label: "Main Ulang", icon: "fa-rotate-right", hostOnly: true }];
+
+        const modal = document.querySelector(".modal-overlay.active, #challengeModal.active, #cardModal.active");
+        if (modal && modal.id !== "rulesModal" && modal.id !== "profileSetup") {
+            const btns = [];
+            const primary = modal.querySelector("button.btn-primary, button.btn-done, button.modal-btn-done, button[onclick*='close'], button[onclick*='complete'], button[onclick*='next']");
+            const later = modal.querySelector("button.btn-later, button[onclick*='later'], button[onclick*='saveChallenge']");
+            btns.push({ id: "modal_done", label: primary?.textContent?.trim() || "Selesai & Lanjut", icon: "fa-check", tone: "green", activeSlot });
+            if (later) btns.push({ id: "modal_later", label: "Nanti", icon: "fa-clock", tone: "soft", activeSlot });
+            return { topButtons, buttons: btns };
+        }
+
+        const stepBtn = document.getElementById("stepBtn");
+        if (stepBtn && !stepBtn.disabled) {
+            return { topButtons, buttons: [{ id: "step", label: "Maju 1 Langkah", icon: "fa-shoe-prints", tone: "blue", activeSlot }] };
+        }
+        const savedCard = document.getElementById("arenaChallengeCard");
+        const rollBtn = document.getElementById("rollBtn");
+        if (savedCard && savedCard.classList.contains("has-saved-card") && rollBtn?.disabled) {
+            return { topButtons, buttons: [{ id: "open_saved", label: "Buka Kartu Tantangan", icon: "fa-heart", tone: "gold", activeSlot }] };
+        }
+        return {
+            topButtons,
+            buttons: [{ id: "roll", label: "Lempar Dadu", icon: "fa-dice", tone: "pink", activeSlot, disabled: rollBtn?.disabled }]
+        };
+    },
+    onAction: (id) => {
+        if (id === "roll") { if (typeof rollDice === "function") rollDice(); }
+        else if (id === "step") { if (typeof manualStep === "function") manualStep(); }
+        else if (id === "open_saved") { if (typeof openSavedChallenge === "function") openSavedChallenge(); }
+        else if (id === "modal_done") {
+            const modal = document.querySelector(".modal-overlay.active, #challengeModal.active, #cardModal.active");
+            const btn = modal?.querySelector("button.btn-primary, button.btn-done, button.modal-btn-done, button[onclick*='close'], button[onclick*='complete'], button[onclick*='next'], button");
+            btn?.click();
+        } else if (id === "modal_later") {
+            const modal = document.querySelector(".modal-overlay.active, #challengeModal.active, #cardModal.active");
+            const btn = modal?.querySelector("button.btn-later, button[onclick*='later'], button[onclick*='saveChallenge']");
+            btn?.click();
+        }
+    },
+    onSave: () => { if (typeof saveProgress === "function") saveProgress(); },
+    onReset: () => { if (typeof resetGame === "function") resetGame(); else if (typeof resetProgress === "function") resetProgress(); }
+});
+</script>
+</body>
+</html>

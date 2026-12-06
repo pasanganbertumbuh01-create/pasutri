@@ -1,0 +1,63 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (data.child('coupleId').exists() && (root.child('couples').child(data.child('coupleId').val()).child('player1Uid').val() === auth.uid || root.child('couples').child(data.child('coupleId').val()).child('player2Uid').val() === auth.uid)))",
+        ".write": "auth != null && auth.uid === $uid && (!newData.child('coupleId').exists() || !data.child('coupleId').exists() || newData.child('coupleId').val() === data.child('coupleId').val() || root.child('couples').child(newData.child('coupleId').val()).child('player1Uid').val() === auth.uid || root.child('couples').child(newData.child('coupleId').val()).child('player2Uid').val() === auth.uid || (root.child('couples').child(newData.child('coupleId').val()).child('player1Uid').isString() && root.child('users').child(auth.uid).child('licenseCode').val() === root.child('users').child(root.child('couples').child(newData.child('coupleId').val()).child('player1Uid').val()).child('licenseCode').val()) || newData.child('coupleId').val() === ('couple_' + auth.uid))",
+        "licenseCode": {
+          ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('licenseCodes').child(newData.val()).child('active').val() === true && (root.child('licenseCodes').child(newData.val()).child('slots').child('slot1').val() === auth.uid || root.child('licenseCodes').child(newData.val()).child('slots').child('slot2').val() === auth.uid)",
+          ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())"
+        },
+        ".validate": "!newData.child('licenseCode').exists() || (newData.child('licenseCode').isString() && (!data.child('licenseCode').exists() || data.child('licenseCode').val() === newData.child('licenseCode').val()) && root.child('licenseCodes').child(newData.child('licenseCode').val()).child('active').val() === true && (root.child('licenseCodes').child(newData.child('licenseCode').val()).child('slots').child('slot1').val() === auth.uid || root.child('licenseCodes').child(newData.child('licenseCode').val()).child('slots').child('slot2').val() === auth.uid))"
+      }
+    },
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null && (data.child('hostUid').val() === auth.uid || data.child('guestUid').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || (data.exists() && (data.child('hostUid').val() === auth.uid || data.child('guestUid').val() === auth.uid || (!data.child('guestUid').exists() && newData.child('guestUid').val() === auth.uid))))"
+      }
+    },
+    "couples": {
+      "$coupleId": {
+        ".read": "auth != null && (data.child('player1Uid').val() === auth.uid || data.child('player2Uid').val() === auth.uid || data.child('player1/uid').val() === auth.uid || data.child('player2/uid').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('player1Uid').val() === auth.uid && $coupleId === ('couple_' + auth.uid) && root.child('users').child(auth.uid).child('licenseCode').exists() && !root.child('users').child(auth.uid).child('coupleId').exists()) || (data.exists() && ((data.child('player1Uid').val() === auth.uid && newData.child('player1Uid').val() === data.child('player1Uid').val() && (!data.child('player2Uid').exists() || newData.child('player2Uid').val() === data.child('player2Uid').val() || newData.child('player2Uid').val() === auth.uid)) || (data.child('player2Uid').val() === auth.uid && newData.child('player1Uid').val() === data.child('player1Uid').val() && newData.child('player2Uid').val() === data.child('player2Uid').val()) || (!data.child('player2Uid').exists() && newData.child('player2Uid').val() === auth.uid && root.child('inviteCodes').child(data.child('inviteCode').val()).child('ownerUid').val() === data.child('player1Uid').val() && root.child('users').child(auth.uid).child('licenseCode').val() === root.child('users').child(data.child('player1Uid').val()).child('licenseCode').val()))))",
+        ".validate": "newData.child('player1Uid').isString() && root.child('users').child(newData.child('player1Uid').val()).child('licenseCode').isString() && (!newData.child('player2Uid').exists() || (newData.child('player2Uid').isString() && newData.child('player2Uid').val() !== newData.child('player1Uid').val() && root.child('users').child(newData.child('player2Uid').val()).child('licenseCode').val() === root.child('users').child(newData.child('player1Uid').val()).child('licenseCode').val()))"
+      }
+    },
+    "inviteCodes": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.child('ownerUid').val() === auth.uid"
+      }
+    },
+    "licenseCodes": {
+      "$code": {
+        ".read": "auth != null",
+        "slots": {
+          "$slot": {
+            ".write": "auth != null && ($slot === 'slot1' || $slot === 'slot2') && root.child('licenseCodes').child($code).child('active').val() === true && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)",
+            ".validate": "newData.isString()"
+          }
+        },
+        "users": {
+          "$uid": {
+            ".write": false,
+            ".validate": "newData.val() === true"
+          }
+        }
+      }
+    },
+    "airconsole": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9]{6}$/)",
+        ".write": "$code.matches(/^[0-9]{6}$/)"
+      }
+    }
+  }
+}
