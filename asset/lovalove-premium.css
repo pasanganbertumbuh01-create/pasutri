@@ -9760,12 +9760,12 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
     gap: 10px !important;
   }
 
-  /* 7. Couple Drawing (Gambar): Full Height Stage + Clean Scroll Down */
+  /* 7. Couple Drawing (Gambar): Clean Non-Overlapping Flow + Action Button Below on Slide */
   body[data-ll-game="gambar"] {
     height: auto !important;
     min-height: 100dvh !important;
     overflow-y: auto !important;
-    padding: 12px 60px 22px 14px !important;
+    padding: 12px 60px 26px 14px !important;
   }
   body[data-ll-game="gambar"] .page,
   body[data-ll-game="gambar"] main {
@@ -9774,27 +9774,51 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
     overflow: visible !important;
   }
   body[data-ll-game="gambar"] #gameScreen.active {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
     height: auto !important;
     min-height: calc(100dvh - 24px) !important;
-    padding: 16px 18px !important;
+    padding: 16px 18px 20px !important;
     gap: 14px !important;
     overflow: visible !important;
   }
   body[data-ll-game="gambar"] .mode-grid {
     gap: 12px !important;
   }
-  body[data-ll-game="gambar"] .reference-area:not(.hidden),
-  body[data-ll-game="gambar"] .ll-capture-card:not(.hidden) {
+  body[data-ll-game="gambar"] .ll-gambar-stage,
+  body[data-ll-game="gambar"] #gameScreen:has(#result:not(.hidden)) .ll-gambar-stage {
+    flex: none !important;
+    height: auto !important;
     max-height: none !important;
-    min-height: 310px !important;
-    padding: 14px !important;
-  }
-  body[data-ll-game="gambar"] .reference-image {
-    max-height: 310px !important;
+    width: 100% !important;
+    gap: 14px !important;
   }
   body[data-ll-game="gambar"] #gameScreen:has(#result:not(.hidden)) .ll-gambar-stage {
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
-    gap: 14px !important;
+  }
+  body[data-ll-game="gambar"] .reference-area:not(.hidden),
+  body[data-ll-game="gambar"] .ll-capture-card:not(.hidden) {
+    flex: none !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 250px !important;
+    padding: 14px 16px !important;
+  }
+  body[data-ll-game="gambar"] .reference-image {
+    flex: none !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 280px !important;
+    height: auto !important;
+  }
+  body[data-ll-game="gambar"] .actions {
+    position: static !important;
+    flex: none !important;
+    width: 100% !important;
+    margin: 4px auto 0 !important;
+    padding-bottom: 4px !important;
   }
 
   /* 8. Botol Perasaan / Cari Kata / Puzzle / Book */
