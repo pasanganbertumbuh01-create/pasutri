@@ -182,6 +182,26 @@
         }
         .ctrl-settings-orb:hover { transform: translateY(-2px); }
         .ctrl-settings-orb:active { transform: translateY(2px); }
+        .ctrl-fs-orb {
+            position: fixed;
+            top: 14px;
+            right: 70px;
+            z-index: 200;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px solid #ffe4a3;
+            background: linear-gradient(180deg, #ffbd4a 0%, #f07b18 58%, #c9520a 100%);
+            color: #ffffff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #8a3605, 0 10px 22px rgba(201, 82, 10, 0.35);
+            display: grid;
+            place-items: center;
+            transition: transform 0.14s ease;
+        }
+        .ctrl-fs-orb:hover { transform: translateY(-2px); }
+        .ctrl-fs-orb:active { transform: translateY(2px); }
 
         .kicker {
             display: inline-flex;
@@ -806,7 +826,10 @@
         <p>Miringkan HP ke posisi <b>mendatar (Landscape)</b> agar tampilan controller nyaman dimainkan seperti gamepad konsol!</p>
     </div>
 
-    <!-- TOP-RIGHT SETTINGS ORB -->
+    <!-- TOP-RIGHT FULLSCREEN & SETTINGS ORBS -->
+    <button type="button" id="ctrlFsBtn" class="ctrl-fs-orb" title="Layar Penuh" aria-label="Layar Penuh">
+        <i class="fa-solid fa-expand"></i>
+    </button>
     <button type="button" id="ctrlSettingsBtn" class="ctrl-settings-orb" title="Pengaturan" aria-label="Pengaturan">
         <i class="fa-solid fa-gear"></i>
     </button>
@@ -1042,17 +1065,32 @@
             showScreen("lobby");
         }
 
-        document.addEventListener("pointerdown", () => {
+        const ctrlFsBtn = document.getElementById("ctrlFsBtn");
+        function isStandaloneApp() {
+            return Boolean(window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone);
+        }
+        function syncFsOrb() {
+            if (!ctrlFsBtn) return;
+            const hideOrb = isStandaloneApp() || Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            ctrlFsBtn.classList.toggle("hidden", hideOrb);
+        }
+        function enterConsoleFullscreen() {
             try {
-                const isStandalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone;
-                if (!isStandalone && window.innerWidth <= 960 && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-                    document.documentElement.requestFullscreen().catch(() => {});
+                if (!isStandaloneApp() && !document.fullscreenElement && !document.webkitFullscreenElement) {
+                    const el = document.documentElement;
+                    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+                    if (req) Promise.resolve(req.call(el)).then(syncFsOrb).catch(() => {});
                 }
-                if (window.innerWidth <= 900 && screen.orientation && screen.orientation.lock) {
+                if (window.innerWidth <= 960 && screen.orientation && screen.orientation.lock) {
                     screen.orientation.lock("landscape").catch(() => {});
                 }
             } catch (_) {}
-        }, { once: true, passive: true });
+        }
+        syncFsOrb();
+        document.addEventListener("fullscreenchange", syncFsOrb);
+        document.addEventListener("webkitfullscreenchange", syncFsOrb);
+        ctrlFsBtn?.addEventListener("click", enterConsoleFullscreen);
+        document.addEventListener("click", enterConsoleFullscreen, { passive: true });
 
         const params = new URLSearchParams(window.location.search);
         const urlCode = (params.get("code") || localStorage.getItem("lovalove_airconsole_code") || "").replace(/\D/g, "").slice(0, 6);

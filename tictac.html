@@ -830,7 +830,7 @@
             <span>CONSOLE MODE · KODE <b id="acLiveCode">------</b></span>
             <span id="acLiveP1">P1: -</span>
             <span id="acLiveP2">P2: -</span>
-            <button type="button" id="acExitBtn" class="ac-exit-btn">Keluar</button>
+            <button type="button" id="acFsBtn" class="ac-exit-btn" style="background:#2485f5;" title="Layar Penuh"><i class="fa-solid fa-expand"></i></button><button type="button" id="acExitBtn" class="ac-exit-btn">Keluar</button>
         </div>
         <div class="title-box">
             <h1>TIC-TAC-TOE COUPLE</h1>
@@ -1683,8 +1683,18 @@
         }
     }
 
-    acBtn?.addEventListener("click", () => launchTicTacAirConsole(false));
-    document.getElementById("openingAirConsoleBtn")?.addEventListener("click", () => launchTicTacAirConsole(false));
+    function enterTicTacFullscreen() {
+        try {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                const el = document.documentElement;
+                const req = el.requestFullscreen || el.webkitRequestFullscreen;
+                if (req) Promise.resolve(req.call(el)).catch(() => {});
+            }
+        } catch (_) {}
+    }
+    document.getElementById("acFsBtn")?.addEventListener("click", enterTicTacFullscreen);
+    acBtn?.addEventListener("click", () => { enterTicTacFullscreen(); launchTicTacAirConsole(false); });
+    document.getElementById("openingAirConsoleBtn")?.addEventListener("click", () => { enterTicTacFullscreen(); launchTicTacAirConsole(false); });
 
     function exitTicTacAirConsole() {
         setAirConsoleSessionActive(false);
