@@ -1,6 +1,13 @@
 {
   "rules": {
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
     "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (data.child('coupleId').exists() && (root.child('couples').child(data.child('coupleId').val()).child('player1Uid').val() === auth.uid || root.child('couples').child(data.child('coupleId').val()).child('player2Uid').val() === auth.uid)))",
         ".write": "auth != null && auth.uid === $uid && (!newData.child('coupleId').exists() || !data.child('coupleId').exists() || newData.child('coupleId').val() === data.child('coupleId').val() || root.child('couples').child(newData.child('coupleId').val()).child('player1Uid').val() === auth.uid || root.child('couples').child(newData.child('coupleId').val()).child('player2Uid').val() === auth.uid || (root.child('couples').child(newData.child('coupleId').val()).child('player1Uid').isString() && root.child('users').child(auth.uid).child('licenseCode').val() === root.child('users').child(root.child('couples').child(newData.child('coupleId').val()).child('player1Uid').val()).child('licenseCode').val()) || newData.child('coupleId').val() === ('couple_' + auth.uid))",
@@ -24,6 +31,7 @@
       }
     },
     "couples": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$coupleId": {
         ".read": "auth != null && (data.child('player1Uid').val() === auth.uid || data.child('player2Uid').val() === auth.uid || data.child('player1/uid').val() === auth.uid || data.child('player2/uid').val() === auth.uid)",
         ".write": "auth != null && ((!data.exists() && newData.child('player1Uid').val() === auth.uid && $coupleId === ('couple_' + auth.uid) && root.child('users').child(auth.uid).child('licenseCode').exists() && !root.child('users').child(auth.uid).child('coupleId').exists()) || (data.exists() && ((data.child('player1Uid').val() === auth.uid && newData.child('player1Uid').val() === data.child('player1Uid').val() && (!data.child('player2Uid').exists() || newData.child('player2Uid').val() === data.child('player2Uid').val() || newData.child('player2Uid').val() === auth.uid)) || (data.child('player2Uid').val() === auth.uid && newData.child('player1Uid').val() === data.child('player1Uid').val() && newData.child('player2Uid').val() === data.child('player2Uid').val()) || (!data.child('player2Uid').exists() && newData.child('player2Uid').val() === auth.uid && root.child('inviteCodes').child(data.child('inviteCode').val()).child('ownerUid').val() === data.child('player1Uid').val() && root.child('users').child(auth.uid).child('licenseCode').val() === root.child('users').child(data.child('player1Uid').val()).child('licenseCode').val()))))",
@@ -31,12 +39,15 @@
       }
     },
     "inviteCodes": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$code": {
         ".read": "auth != null",
         ".write": "auth != null && !data.exists() && newData.child('ownerUid').val() === auth.uid"
       }
     },
     "licenseCodes": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$code": {
         ".read": "auth != null",
         "slots": {
