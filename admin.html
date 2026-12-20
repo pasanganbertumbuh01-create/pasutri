@@ -396,6 +396,16 @@
         @media (max-width: 520px) {
             .gen-grid { grid-template-columns: 1fr; }
         }
+        @media (display-mode: standalone) {
+            body {
+                padding-top: max(14px, env(safe-area-inset-top));
+                padding-bottom: max(20px, env(safe-area-inset-bottom));
+                overscroll-behavior-y: contain;
+                -webkit-tap-highlight-color: transparent;
+                user-select: none;
+            }
+            #installAdminBtn { display: none !important; }
+        }
     </style>
 </head>
 <body>
