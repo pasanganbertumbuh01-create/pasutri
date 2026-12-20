@@ -9,7 +9,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="asset/lovalovehome.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="asset/app-icon-192.png">
+    <link rel="apple-touch-icon" href="asset/app-icon-192.png">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -37,7 +38,7 @@ body::before {
 }
 .nav-inner { max-width:1240px; height:100%; margin:auto; padding:0 22px; display:flex; align-items:center; justify-content:space-between; }
 .logo { display:flex; align-items:center; gap:10px; font-weight:900; font-size:22px; letter-spacing:-.8px; }
-.logo-heart { width:31px; height:31px; border-radius:9px; display:grid; place-items:center; color:white; background:linear-gradient(135deg,#ff3f91,#b82066); transform:rotate(-8deg); box-shadow:0 8px 28px rgba(255,63,145,.25); }
+.logo-heart { width:36px; height:36px; border-radius:11px; overflow:hidden; display:grid; place-items:center; border:1.5px solid rgba(255,212,230,.75); box-shadow:0 6px 20px rgba(255,63,145,.32); flex-shrink:0; } .logo-heart img { width:100%; height:100%; object-fit:cover; display:block; }
 .navlinks { display:flex; gap:30px; align-items:center; }
 .navlinks a { color:#bdb6c1; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; transition:.2s; }
 .navlinks a:hover { color:#fff; }
@@ -281,7 +282,7 @@ body.profile-modal-open { overflow:hidden; }
 <body data-ll-page="home">
 <header class="topbar">
   <div class="nav-inner">
-    <a href="#" class="logo"><span class="logo-heart"><i class="fa-solid fa-heart"></i></span><span>Lovalove</span></a>
+    <a href="#" class="logo"><span class="logo-heart"><img src="asset/app-icon-192.png" alt="Logo LovaLove"></span><span>Lovalove</span></a>
     <nav class="navlinks">
       <a href="#game-grid" class="active">Games</a>
       <a href="#arena">Arena</a>
@@ -667,7 +668,7 @@ body.profile-modal-open { overflow:hidden; }
 
 <footer>
   <div class="footer-inner">
-    <div class="logo"><span class="logo-heart"><i class="fa-solid fa-heart"></i></span><span>Lovalove</span></div>
+    <div class="logo"><span class="logo-heart"><img src="asset/app-icon-192.png" alt="Logo LovaLove"></span><span>Lovalove</span></div>
     <span>PLAY TOGETHER · GET CLOSER · © 2026</span>
   </div>
 </footer>
