@@ -463,6 +463,8 @@
             <div class="stat-card"><div class="stat-label">Siap Jual (0/2)</div><div class="stat-val" id="statAvailable" style="color:#10b981;">0</div></div>
             <div class="stat-card"><div class="stat-label">Sudah Terpakai</div><div class="stat-val" id="statUsed" style="color:#e11d48;">0</div></div>
             <div class="stat-card"><div class="stat-label">Total Pasangan</div><div class="stat-val" id="statCouples">0</div></div>
+            <div class="stat-card" onclick="openAdminTab('requests')" style="cursor:pointer;"><div class="stat-label">Menunggu Verifikasi</div><div class="stat-val" id="statReqPending" style="color:#f59e0b;">0</div></div>
+            <div class="stat-card" onclick="openAdminTab('requests')" style="cursor:pointer;"><div class="stat-label">Verifikasi Terkirim</div><div class="stat-val" id="statReqApproved" style="color:#3b82f6;">0</div></div>
         </section>
         <div class="home-menu-grid">
             <button type="button" class="home-menu-card" onclick="openAdminTab('requests')">
@@ -1129,6 +1131,12 @@
                 return;
             }
             const items = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+            const pendingCount = items.filter(i => i.status === "pending").length;
+            const approvedCount = items.filter(i => i.status === "approved").length;
+            const pendingEl = document.getElementById("statReqPending");
+            const approvedEl = document.getElementById("statReqApproved");
+            if (pendingEl) pendingEl.textContent = pendingCount;
+            if (approvedEl) approvedEl.textContent = approvedCount;
             items.sort((a, b) => {
                 if (a.status === "pending" && b.status !== "pending") return -1;
                 if (a.status !== "pending" && b.status === "pending") return 1;
