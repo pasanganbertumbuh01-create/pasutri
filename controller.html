@@ -4,12 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>LovaLove Controller — Console Mode</title>
-    <link rel="manifest" href="manifest-controller.json">
+    <link rel="manifest" href="/console/manifest.json">
     <meta name="theme-color" content="#e82575">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="LovaLove Pad">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="asset/lovalovehome.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/console/icon-192.png">
+    <link rel="apple-touch-icon" href="/console/icon-192.png">
+    <script>
+        (function () {
+            var p = window.location.pathname || "";
+            if (/\/controller(?:\.html)?$/i.test(p)) {
+                window.location.replace("/console/" + (window.location.search || "") + (window.location.hash || ""));
+            }
+        })();
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -813,7 +823,7 @@
             .ll-wait-brand { font-size: 2rem; }
         }
     </style>
-    <script src="asset/lovalove-fx.js" defer></script>
+    <script src="/asset/lovalove-fx.js" defer></script>
 </head>
 <body>
     <!-- ANIMATED ROTATE PHONE OVERLAY (MOBILE PORTRAIT) -->
@@ -824,6 +834,9 @@
         </div>
         <h2>Putar Layar HP-mu</h2>
         <p>Miringkan HP ke posisi <b>mendatar (Landscape)</b> agar tampilan controller nyaman dimainkan seperti gamepad konsol!</p>
+        <button type="button" id="installControllerPortraitBtn" class="btn-soft" style="margin-top:4px;border-radius:999px;padding:11px 20px;box-shadow:0 5px 0 #4a0a29;">
+            <i class="fa-solid fa-download"></i> Unduh Aplikasi Console Mode
+        </button>
     </div>
 
     <!-- TOP-RIGHT FULLSCREEN & SETTINGS ORBS -->
@@ -858,8 +871,8 @@
                 <button type="button" id="connectBtn" class="btn-main">
                     <i class="fa-solid fa-link"></i> SAMBUNGKAN KE LAYAR
                 </button>
-                <button type="button" id="installControllerBtn" class="btn-soft hidden" style="width:100%;margin-top:8px;border-radius:999px;">
-                    <i class="fa-solid fa-mobile-screen-button"></i> Pasang Aplikasi Controller (Full Screen)
+                <button type="button" id="installControllerBtn" class="btn-soft" style="width:100%;margin-top:8px;border-radius:999px;">
+                    <i class="fa-solid fa-download"></i> Unduh Aplikasi Console Mode
                 </button>
                 <p id="connectError" class="err-msg" role="status" aria-live="polite"></p>
             </div>
@@ -939,6 +952,7 @@
         <div class="settings-card">
             <h3><i class="fa-solid fa-gear"></i> Pengaturan</h3>
             <div class="settings-list">
+                <button type="button" id="setInstallBtn" class="set-btn pink"><i class="fa-solid fa-download"></i> Unduh Aplikasi Console Mode</button>
                 <button type="button" id="setSaveBtn" class="set-btn green"><i class="fa-solid fa-floppy-disk"></i> Simpan Progress</button>
                 <button type="button" id="setPuzzlePhotoBtn" class="set-btn pink hidden"><i class="fa-solid fa-images"></i> Ganti 3 Foto Puzzle</button>
                 <button type="button" id="setResetBtn" class="set-btn gold"><i class="fa-solid fa-rotate-right"></i> Reset Permainan</button>
@@ -978,10 +992,24 @@
         </div>
     </div>
 
+    <!-- MODAL PANDUAN UNDUH CONSOLE MODE (IOS / MANUAL FALLBACK) -->
+    <div id="installGuideModal" class="settings-overlay" role="dialog" aria-modal="true" aria-hidden="true" style="z-index:100005;">
+        <div class="settings-card" style="width:min(440px,calc(100vw - 24px));text-align:left;">
+            <h3 style="text-align:center;"><i class="fa-solid fa-download" style="color:#e82575"></i> Unduh Console Mode</h3>
+            <p id="installGuideLead" style="font-size:0.8rem;color:#7d3a5a;line-height:1.5;margin-top:-4px;text-align:center;">
+                Pasang aplikasi khusus <b>LovaLove Pad</b> agar langsung terbuka ke layar Controller (bukan halaman Home).
+            </p>
+            <div id="installGuideSteps" style="background:#fff5f9;border:2px solid #f4bfd6;border-radius:16px;padding:12px 14px;font-size:0.8rem;color:#5c1837;line-height:1.6;"></div>
+            <button type="button" id="installGuideCloseBtn" class="set-btn pink" style="justify-content:center;margin-top:4px;">
+                <i class="fa-solid fa-check"></i> Mengerti
+            </button>
+        </div>
+    </div>
+
     <div id="setToast" class="set-toast"></div>
 
     <script type="module">
-        import { joinAirConsoleController, resolveBoundAirConsoleCode, fetchAirConsoleProfileNames } from "./asset/lovalove-airconsole.js";
+        import { joinAirConsoleController, resolveBoundAirConsoleCode, fetchAirConsoleProfileNames } from "/asset/lovalove-airconsole.js";
 
         const connectView = document.getElementById("connectView");
         const waitingView = document.getElementById("waitingView");
@@ -1017,17 +1045,79 @@
 
         let deferredInstallPrompt = null;
         const installBtn = document.getElementById("installControllerBtn");
+        const installPortraitBtn = document.getElementById("installControllerPortraitBtn");
+        const setInstallBtn = document.getElementById("setInstallBtn");
+        const installGuideModal = document.getElementById("installGuideModal");
+        const installGuideSteps = document.getElementById("installGuideSteps");
+
+        function syncInstallButtons() {
+            const installed = isStandaloneApp();
+            [installBtn, installPortraitBtn, setInstallBtn].forEach((btn) => {
+                if (btn) btn.classList.toggle("hidden", installed);
+            });
+        }
+
         window.addEventListener("beforeinstallprompt", (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            if (!isStandaloneApp() && installBtn) installBtn.classList.remove("hidden");
+            syncInstallButtons();
         });
-        installBtn?.addEventListener("click", async () => {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            try { await deferredInstallPrompt.userChoice; } catch (_) {}
+        window.addEventListener("appinstalled", () => {
             deferredInstallPrompt = null;
-            installBtn.classList.add("hidden");
+            syncInstallButtons();
+            showToast("Aplikasi Console Mode berhasil diunduh ✓");
+        });
+
+        function openInstallGuide() {
+            if (!installGuideModal || !installGuideSteps) return;
+            const ua = navigator.userAgent || "";
+            const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+            if (isIOS) {
+                installGuideSteps.innerHTML =
+                    `<div><b>1.</b> Ketuk tombol <b>Share / Bagikan</b> <i class="fa-solid fa-arrow-up-from-bracket"></i> di bar Safari.</div>` +
+                    `<div><b>2.</b> Geser ke bawah lalu pilih <b>Add to Home Screen (Tambah ke Layar Utama)</b>.</div>` +
+                    `<div><b>3.</b> Ketuk <b>Add / Tambah</b> — ikon <b>LovaLove Pad</b> akan muncul khusus untuk Console Mode.</div>`;
+            } else {
+                installGuideSteps.innerHTML =
+                    `<div><b>1.</b> Pastikan kamu berada di halaman <b>/console/</b> ini.</div>` +
+                    `<div><b>2.</b> Ketuk ikon <b>Install App</b> di kolom alamat browser atau buka menu <b>⋮ (titik tiga)</b> di pojok kanan atas.</div>` +
+                    `<div><b>3.</b> Pilih <b>Install app / Tambahkan ke Layar Utama</b> untuk memasang <b>LovaLove Pad</b>.</div>`;
+            }
+            installGuideModal.classList.add("active");
+            installGuideModal.setAttribute("aria-hidden", "false");
+        }
+        function closeInstallGuide() {
+            installGuideModal?.classList.remove("active");
+            installGuideModal?.setAttribute("aria-hidden", "true");
+        }
+        document.getElementById("installGuideCloseBtn")?.addEventListener("click", closeInstallGuide);
+        installGuideModal?.addEventListener("click", (e) => {
+            if (e.target === installGuideModal) closeInstallGuide();
+        });
+
+        async function triggerControllerInstall() {
+            vibe(18);
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                try {
+                    const choice = await deferredInstallPrompt.userChoice;
+                    if (choice?.outcome === "accepted") {
+                        deferredInstallPrompt = null;
+                        syncInstallButtons();
+                        return;
+                    }
+                } catch (_) {}
+                deferredInstallPrompt = null;
+                return;
+            }
+            openInstallGuide();
+        }
+
+        [installBtn, installPortraitBtn, setInstallBtn].forEach((btn) => {
+            btn?.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                triggerControllerInstall();
+            });
         });
 
         let selectedSlot = "p1";
@@ -1122,6 +1212,7 @@
             } catch (_) {}
         }
         syncFsOrb();
+        syncInstallButtons();
         document.addEventListener("fullscreenchange", syncFsOrb);
         document.addEventListener("webkitfullscreenchange", syncFsOrb);
         ctrlFsBtn?.addEventListener("click", enterConsoleFullscreen);
@@ -1506,6 +1597,10 @@
             await controller?.sendCommand("home", {});
             showToast("Kembali ke Lobby Utama ✓");
         });
+
+        if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+            navigator.serviceWorker.register("/console/sw.js", { scope: "/console/" }).catch(() => {});
+        }
 
         window.addEventListener("beforeunload", () => { controller?.disconnect(); });
     </script>

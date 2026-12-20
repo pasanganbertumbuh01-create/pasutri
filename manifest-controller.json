@@ -1,25 +1,38 @@
 {
-  "name": "LovaLove Controller",
+  "id": "/console/",
+  "name": "LovaLove Console Controller",
   "short_name": "LovaLove Pad",
-  "description": "Controller HP full-screen untuk Console Mode LovaLove Games.",
-  "start_url": "/controller.html",
-  "scope": "/",
+  "description": "Controller HP khusus untuk Console Mode LovaLove Games (TV/Laptop + HP).",
+  "start_url": "/console/",
+  "scope": "/console/",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#fff5f9",
   "theme_color": "#e82575",
   "icons": [
     {
-      "src": "/asset/lovalovehome.png",
+      "src": "/console/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/asset/lovalovehome.png",
+      "src": "/console/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/console/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/console/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

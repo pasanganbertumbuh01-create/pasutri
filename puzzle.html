@@ -120,7 +120,7 @@
         .puzzle-piece {
             width: 100%;
             height: 100%;
-            background-image: url('FOTO/foto2.jpg'); /* GANTI FILE FOTO DI SINI */
+            background-image: url('asset/lovalovehome.png'); /* GANTI FILE FOTO DI SINI */
             background-size: 500px 500px;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
@@ -898,9 +898,9 @@
 
     <!-- Photo Selector -->
     <div class="photo-selector" id="photoSelector">
-        <div class="photo-option selected" data-photo="FOTO/foto1.jpg" data-grid-size="5" style="background-image: url('FOTO/foto1.jpg');" title="Foto 1 - Mudah (5x5)"></div>
-        <div class="photo-option" data-photo="FOTO/foto2.jpg" data-grid-size="7" style="background-image: url('FOTO/foto2.jpg');" title="Foto 2 - Sedang (7x7)"></div>
-        <div class="photo-option" data-photo="FOTO/foto3.jpg" data-grid-size="9" style="background-image: url('FOTO/foto3.jpg');" title="Foto 3 - Sulit (9x9)"></div>
+        <div class="photo-option selected" data-photo="asset/puzzle.png" data-grid-size="5" style="background-image: url('asset/puzzle.png');" title="Foto 1 - Mudah (5x5)"></div>
+        <div class="photo-option" data-photo="asset/lovalovehome.png" data-grid-size="7" style="background-image: url('asset/lovalovehome.png');" title="Foto 2 - Sedang (7x7)"></div>
+        <div class="photo-option" data-photo="asset/couplebook.png" data-grid-size="9" style="background-image: url('asset/couplebook.png');" title="Foto 3 - Sulit (9x9)"></div>
     </div>
 
     <div class="bottom-controls game-content-start-hidden">
@@ -930,7 +930,7 @@
         let correctOrder = [];
         let currentOrder = [];
         let selectedPiece = null;
-        let currentPhoto = 'FOTO/foto1.jpg';
+        let currentPhoto = 'asset/puzzle.png';
         let photoSelectorVisible = false;
         let customPhotos = [];
 

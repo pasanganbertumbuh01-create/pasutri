@@ -733,10 +733,10 @@
                         <div class="arena-top-bar players-list ll-arena-players ll-players-stack">
                             <div class="arena-player-slot slot-p1">
                                 <div class="center-photo-circle circle-1">
-                                    <img src="FOTO/cowo.jpg" alt="Foto Kamu" onerror="this.src='https://via.placeholder.com/145?text=Kamu'">
+                                    <img src="asset/lovalovehome.png" alt="Foto Kamu" onerror="this.src='https://via.placeholder.com/145?text=Kamu'">
                                 </div>
                                 <div class="player-card active" id="p1Card">
-                                    <img src="FOTO/cowo.jpg" alt="Player 1" class="avatar-img" onerror="this.src='https://via.placeholder.com/60'">
+                                    <img src="asset/lovalovehome.png" alt="Player 1" class="avatar-img" onerror="this.src='https://via.placeholder.com/60'">
                                     <div class="player-info">
                                         <h4>Kamu</h4>
                                         <p class="ll-hidden-pos">Posisi : <b id="posP1">1</b> (<span class="status-badge" id="statusP1">Aman</span>)</p>
@@ -747,10 +747,10 @@
 
                             <div class="arena-player-slot slot-p2">
                                 <div class="center-photo-circle circle-2">
-                                    <img src="FOTO/cewe.jpg" alt="Foto Aku" onerror="this.src='https://via.placeholder.com/145?text=Aku'">
+                                    <img src="asset/lovepolly.png" alt="Foto Aku" onerror="this.src='https://via.placeholder.com/145?text=Aku'">
                                 </div>
                                 <div class="player-card" id="p2Card">
-                                    <img src="FOTO/cewe.jpg" alt="Player 2" class="avatar-img" onerror="this.src='https://via.placeholder.com/60'">
+                                    <img src="asset/lovepolly.png" alt="Player 2" class="avatar-img" onerror="this.src='https://via.placeholder.com/60'">
                                     <div class="player-info">
                                         <h4>Aku</h4>
                                         <p class="ll-hidden-pos">Posisi : <b id="posP2">1</b> (<span class="status-badge" id="statusP2">Aman</span>)</p>
@@ -844,8 +844,8 @@
         let waitingAction = false;
         let playerName1 = localStorage.getItem('lovalove_p1') || 'Player 1';
         let playerName2 = localStorage.getItem('lovalove_p2') || 'Player 2';
-        let playerPhoto1 = localStorage.getItem('lovalove_photo_p1') || localStorage.getItem('lovalove_photo') || 'FOTO/cowo.jpg';
-        let playerPhoto2 = localStorage.getItem('lovalove_photo_p2') || 'FOTO/cewe.jpg';
+        let playerPhoto1 = localStorage.getItem('lovalove_photo_p1') || localStorage.getItem('lovalove_photo') || 'asset/lovalovehome.png';
+        let playerPhoto2 = localStorage.getItem('lovalove_photo_p2') || 'asset/lovepolly.png';
 
         // Web Audio API untuk efek suara langkah dan pop-up
         let audioCtx = null;
@@ -1412,8 +1412,8 @@
             const selected2 = window.LovaProfile?.getPlayer(document.getElementById('name2Select').value) || { name: playerName2, photo: '' };
             playerName1 = selected1.name;
             playerName2 = selected2.name;
-            playerPhoto1 = selected1.photo || 'FOTO/cowo.jpg';
-            playerPhoto2 = selected2.photo || 'FOTO/cewe.jpg';
+            playerPhoto1 = selected1.photo || 'asset/lovalovehome.png';
+            playerPhoto2 = selected2.photo || 'asset/lovepolly.png';
 
             const playerCards = [
                 [document.querySelector('#p1Card .player-info h4'), document.querySelector('#p1Card .avatar-img'), selected1],
