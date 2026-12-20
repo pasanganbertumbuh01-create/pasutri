@@ -168,6 +168,7 @@ export function mountAirConsoleHost({
             </div>
             <p id="llAcNote" style="font-size:0.75rem;font-weight:600;color:#7d3a5a;margin:0 0 14px;"></p>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <a id="llAcOpenPadBtn" href="/console/" target="_blank" rel="noopener" class="ll-couple-btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-download"></i> Buka / Unduh App Controller</a>
                 <button type="button" id="llAcCopyBtn" class="ll-couple-btn-secondary"><i class="fa-regular fa-copy"></i> Salin Link Controller</button>
                 <button type="button" id="llAcCloseBtn" class="ll-pg-close" style="padding:10px 20px;font-size:0.84rem;"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
             </div>
@@ -356,6 +357,8 @@ export function mountAirConsoleHost({
         modal.querySelector("#llAcCode").textContent = host.code;
         pill.querySelector("#llAcPillCode").textContent = host.code;
         modal.querySelector("#llAcQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(host.controllerUrl)}`;
+        const openPadBtn = modal.querySelector("#llAcOpenPadBtn");
+        if (openPadBtn) openPadBtn.href = host.controllerUrl;
 
         if (autoResume) {
             setTimeout(() => pushStateNow(true), 180);

@@ -313,7 +313,7 @@ export async function createAirConsoleHost({ game, initialState = {}, preservePl
         window.removeEventListener("storage", onStorage);
     }
 
-    const controllerUrl = new URL("controller.html", window.location.href);
+    const controllerUrl = new URL("/console/", window.location.href);
     controllerUrl.searchParams.set("code", code);
 
     return {

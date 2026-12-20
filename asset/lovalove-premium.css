@@ -5007,6 +5007,11 @@ body[data-ll-game="puzzle"] .ll-photo-stage .photo-upload-preview {
   z-index: 2;
 }
 
+body[data-ll-game="puzzle"] .ll-photo-stage .photo-upload-preview:not([src]),
+body[data-ll-game="puzzle"] .ll-photo-stage .photo-upload-preview[src=""] {
+  display: none !important;
+}
+
 body[data-ll-game="puzzle"] .ll-photo-add-badge {
   position: relative;
   z-index: 1;
@@ -6223,9 +6228,30 @@ body[data-ll-game="yesorno"] .wheel-wrapper {
 }
 
 body[data-ll-game="yesorno"] .wheel-container {
+  position: relative !important;
   width: min(440px, 64vh) !important;
   height: min(440px, 64vh) !important;
   margin: 0 !important;
+}
+
+body[data-ll-game="yesorno"] .wheel-container .spin-btn {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 72px !important;
+  height: 72px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 12 !important;
+}
+
+body[data-ll-game="yesorno"] .wheel-container .spin-btn:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.06) !important;
+}
+
+body[data-ll-game="yesorno"] .wheel-container .spin-btn:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.95) !important;
 }
 
 body[data-ll-game="yesorno"] .challenge-section {
@@ -9538,358 +9564,1279 @@ body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
 }
 
 /* ============================================================================
-   MOBILE LANDSCAPE COMFORTABLE SCALE + SMOOTH LIGHT SCROLL (<= 960px)
-   - Keeps Laptop & Large Desktop (>= 961px) 100% 1-screen widescreen
-   - Enlarges buttons, boards, text, and cards on Mobile Landscape so it's easy
-     to tap and read with light vertical scrolling instead of tiny squished UI
+   MOBILE LANDSCAPE PRECISION FIT & TRUE CENTERING (<= 960px)
+   - Desktop & Laptop (>= 961px) remain 100% untouched
+   - Every splash screen, modal, and game arena is centered horizontally &
+     vertically inside the mobile landscape viewport (e.g. 844x390 / 740x360)
+     with symmetric safe margins so nothing shifts left or gets clipped!
 ============================================================================ */
 @media (max-width: 960px) and (orientation: landscape) {
   html,
   body[data-ll-game] {
-    height: auto !important;
-    min-height: 100dvh !important;
-    overflow-y: auto !important;
+    width: 100% !important;
     overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch;
   }
 
+  /* 0. Lock body scroll whenever an opening splash or modal is active */
+  body[data-ll-game].opening-active,
+  body[data-ll-game].starting,
+  body[data-ll-game]:has(.opening-screen:not(.hidden):not(.hide)),
+  body[data-ll-game]:has(.cover-screen:not(.hide)),
+  body[data-ll-game]:has(.ll-intro-gate:not(.hidden)) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  /* 1. Compact Widescreen 2-Column Opening Splash across ALL 13 Games (Fits 340px-390px height with 0 clipping) */
   body[data-ll-game] .ll-intro-gate,
   body[data-ll-game] .opening-screen,
   body[data-ll-game] .start-screen,
   body[data-ll-game] .cover-screen {
+    position: fixed !important;
+    inset: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
     overflow-y: auto !important;
-    padding: 16px 18px !important;
+    overflow-x: hidden !important;
+    padding: 10px 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
-  body[data-ll-game] .ll-unified-splash {
+  body[data-ll-game] .ll-unified-splash,
+  body[data-ll-game="monopoli"] .start-content.ll-monopoli-splash {
+    display: grid !important;
+    grid-template-columns: 124px minmax(0, 1fr) !important;
+    column-gap: 18px !important;
+    row-gap: 4px !important;
+    align-items: center !important;
+    justify-items: start !important;
+    text-align: left !important;
+    width: min(560px, calc(100vw - 36px)) !important;
+    max-width: 560px !important;
+    padding: 8px 12px !important;
+    margin: auto !important;
+  }
+
+  body[data-ll-game] .ll-unified-splash .ll-splash-art,
+  body[data-ll-game="monopoli"] .ll-monopoli-splash .ll-splash-art {
+    grid-column: 1 !important;
+    grid-row: 1 / 7 !important;
+    width: 124px !important;
+    height: 124px !important;
+    margin: 0 !important;
+    align-self: center !important;
+  }
+
+  body[data-ll-game] .ll-unified-splash .ll-splash-art img,
+  body[data-ll-game="monopoli"] .ll-monopoli-splash .ll-splash-art img {
+    width: 100% !important;
+    height: 100% !important;
     max-height: none !important;
-    padding: 16px 20px 18px !important;
   }
 
-  body[data-ll-game] .ll-unified-splash .ll-splash-art img {
-    max-height: 120px !important;
+  body[data-ll-game] .ll-unified-splash > :not(.ll-splash-art),
+  body[data-ll-game="monopoli"] .ll-monopoli-splash > :not(.ll-splash-art) {
+    grid-column: 2 !important;
+    width: 100% !important;
+    text-align: left !important;
   }
 
-  body[data-ll-game] .ll-unified-splash h1 {
-    font-size: 1.75rem !important;
+  body[data-ll-game] .ll-unified-splash h1,
+  body[data-ll-game] .ll-unified-splash .opening-title,
+  body[data-ll-game="monopoli"] .start-content h1 {
+    font-size: clamp(1.5rem, 3.4vw, 1.9rem) !important;
+    line-height: 1.05 !important;
+    margin: 0 0 3px !important;
   }
 
-  body[data-ll-game] .ll-unified-splash .opening-subtitle {
-    font-size: 0.9rem !important;
+  body[data-ll-game] .ll-unified-splash p,
+  body[data-ll-game] .ll-unified-splash .opening-subtitle,
+  body[data-ll-game] .ll-unified-splash .cover-subtitle,
+  body[data-ll-game] .ll-unified-splash .cover-quote,
+  body[data-ll-game="monopoli"] .start-subtitle {
+    font-size: 0.78rem !important;
+    line-height: 1.38 !important;
+    margin: 0 0 6px !important;
   }
 
-  /* Comfortable HUD Orbs */
-  body[data-ll-game] .ll-game-hud .ll-hud-orb,
-  body[data-ll-game] .ll-music-fab {
-    width: 42px !important;
-    height: 42px !important;
+  body[data-ll-game] .ll-unified-splash .opening-note,
+  body[data-ll-game] .ll-unified-splash .cover-note {
+    display: none !important;
+  }
+
+  body[data-ll-game] .ll-unified-splash .ll-intro-actions,
+  body[data-ll-game] .ll-unified-splash .opening-actions,
+  body[data-ll-game] .ll-unified-splash .cover-actions,
+  body[data-ll-game] .ll-unified-splash .start-actions,
+  body[data-ll-game="monopoli"] .ll-monopoli-splash .start-actions {
+    width: 100% !important;
+    max-width: 390px !important;
+    margin: 4px 0 0 !important;
+    gap: 6px !important;
+    justify-content: flex-start !important;
+  }
+
+  body[data-ll-game] .ll-unified-splash .ll-intro-actions > button:not(.ll-ac-launch-btn),
+  body[data-ll-game] .ll-unified-splash .opening-actions > button:not(.ll-ac-launch-btn),
+  body[data-ll-game] .ll-unified-splash .cover-actions > button:not(.ll-ac-launch-btn),
+  body[data-ll-game] .ll-unified-splash .start-actions > button:not(.ll-ac-launch-btn),
+  body[data-ll-game] .ll-unified-splash .ll-ac-launch-btn {
+    min-height: 38px !important;
+    padding: 8px 14px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* 2. Universal Modal Fit on Short Landscape Screens (Profile, Mode, Photo, Rules, Event Popups) */
+  body[data-ll-game] .profile-modal,
+  body[data-ll-game] .profile-setup,
+  body[data-ll-game] .room-setup,
+  body[data-ll-game] .photo-setup,
+  body[data-ll-game] .modal-overlay,
+  body[data-ll-game] .overlay {
+    padding: 8px 14px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body[data-ll-game] .profile-modal-card,
+  body[data-ll-game] .profile-setup-card,
+  body[data-ll-game] .room-setup-card,
+  body[data-ll-game] .photo-setup-card,
+  body[data-ll-game] .modal-box,
+  body[data-ll-game] .modal-card,
+  body[data-ll-game] .overlay .modal,
+  .ll-profile-guide-card,
+  .ll-global-settings-box {
+    max-height: calc(100dvh - 16px) !important;
+    overflow-y: auto !important;
+    padding: 14px 18px !important;
+    border-radius: 22px !important;
+  }
+
+  body[data-ll-game] .profile-modal-card h2,
+  body[data-ll-game] .profile-setup-card h2,
+  body[data-ll-game] .photo-setup-card h2,
+  body[data-ll-game] .modal-box h2,
+  body[data-ll-game] .modal-box h3 {
+    font-size: 1.25rem !important;
+    margin: 2px 0 4px !important;
+  }
+
+  body[data-ll-game] .profile-modal-card p,
+  body[data-ll-game] .profile-setup-card p,
+  body[data-ll-game] .photo-setup-card p {
+    font-size: 0.76rem !important;
+    margin: 0 0 8px !important;
+    line-height: 1.35 !important;
+  }
+
+  body[data-ll-game="puzzle"] .photo-upload-grid {
+    gap: 10px !important;
+    margin: 6px 0 10px !important;
+    max-width: 390px !important;
+    margin-inline: auto !important;
+  }
+  body[data-ll-game="puzzle"] .photo-upload.ll-photo-card {
+    padding: 6px !important;
+    gap: 4px !important;
+    border-radius: 16px !important;
+  }
+  body[data-ll-game="puzzle"] .ll-photo-stage {
+    max-height: 108px !important;
+  }
+  body[data-ll-game="puzzle"] .ll-photo-add-badge {
+    width: 38px !important;
+    height: 38px !important;
     font-size: 1rem !important;
   }
-
-  /* Bigger Tap-Friendly Buttons across all games */
-  body[data-ll-game] .btn-action,
-  body[data-ll-game] .action-btn,
-  body[data-ll-game] .primary,
-  body[data-ll-game] .secondary,
-  body[data-ll-game] .mini-action,
-  body[data-ll-game] .btn {
-    min-height: 42px !important;
-    padding: 10px 18px !important;
-    font-size: 0.9rem !important;
+  body[data-ll-game="puzzle"] .photo-setup-actions button {
+    min-height: 38px !important;
+    padding: 8px 18px !important;
+    font-size: 0.82rem !important;
   }
 
-  /* 1. Monopoli (LovePolly): Spacious Readable Board + Full-Size Center Controls */
-  body[data-ll-game="monopoli"]:not(.starting) {
-    padding: 8px 56px 14px 10px !important;
-  }
-  body[data-ll-game="monopoli"] .game-container {
-    height: auto !important;
-    min-height: 100dvh !important;
-    align-items: flex-start !important;
-  }
-  body[data-ll-game="monopoli"] .monopoly-board {
-    width: min(calc(100vw - 68px), 820px) !important;
-    height: auto !important;
-    min-height: 560px !important;
-    max-width: calc(100vw - 68px) !important;
-    max-height: none !important;
-  }
-  body[data-ll-game="monopoli"] .tile-title {
-    font-size: 0.66rem !important;
-    line-height: 1.15 !important;
-  }
-  body[data-ll-game="monopoli"] .tile-icon {
-    font-size: 1.05rem !important;
-  }
-  body[data-ll-game="monopoli"] .center-logo.ll-arena-2col {
-    grid-template-columns: 1.08fr auto !important;
-    gap: 16px !important;
-    padding: 14px 18px !important;
-  }
-  body[data-ll-game="monopoli"] .ll-arena-left-col {
-    gap: 10px !important;
-  }
-  body[data-ll-game="monopoli"] .ll-arena-left-col .center-photo-circle {
-    width: 50px !important;
-    height: 50px !important;
-  }
-  body[data-ll-game="monopoli"] .ll-arena-left-col .player-card {
-    padding: 8px 12px !important;
-    min-height: 44px !important;
-  }
-  body[data-ll-game="monopoli"] .ll-arena-left-col .player-info h4 {
-    font-size: 0.88rem !important;
-  }
-  body[data-ll-game="monopoli"] .ll-player-step-btn {
-    margin-top: 5px !important;
-    padding: 6px 12px !important;
-    min-height: 34px !important;
-    font-size: 0.78rem !important;
-  }
-  body[data-ll-game="monopoli"] .ll-arena-left-col .ll-clickable-dice {
-    width: 112px !important;
-    height: 112px !important;
-  }
-  body[data-ll-game="monopoli"] .ll-arena-2col .arena-challenge-zone {
-    width: 220px !important;
-    max-width: 220px !important;
-    height: 295px !important;
-  }
-  body[data-ll-game="monopoli"] .ll-arena-2col .ll-deal-mini:not(.has-saved-card) .ll-deal-circle {
-    width: 126px !important;
-    height: 126px !important;
-  }
-  body[data-ll-game="monopoli"] .ll-arena-2col .ll-deal-mini:not(.has-saved-card) .ll-deal-circle-title {
-    font-size: 0.92rem !important;
-  }
-
-  /* 2. Ular Tangga: Full Comfortable Square Board + Readable Sidebar */
-  body[data-ll-game="ulartangga"] .app {
-    height: auto !important;
-    min-height: 100dvh !important;
-  }
-  body[data-ll-game="ulartangga"] .main {
-    height: auto !important;
-    align-items: flex-start !important;
-  }
-  body[data-ll-game="ulartangga"] .board {
-    width: min(calc(100vw - 260px), 480px) !important;
-    height: min(calc(100vw - 260px), 480px) !important;
-  }
-
-  /* 3. Tic-Tac-Toe: Larger Playable Cells */
-  body[data-ll-game="tictac"] .game-container {
-    height: auto !important;
-    min-height: calc(100dvh - 16px) !important;
-    padding: 14px 18px !important;
-  }
-  body[data-ll-game="tictac"] .board-wrapper {
-    width: min(calc(100vw - 300px), 420px) !important;
-    height: min(calc(100vw - 300px), 420px) !important;
-  }
-
-  /* 4. Find The Number (Angka): Stack Player Boards cleanly on small mobile so every number is big & easy to tap */
-  body[data-ll-game="angka"] .game-page {
-    height: auto !important;
-    min-height: 100dvh !important;
-    overflow-y: auto !important;
-    padding: 12px 60px 22px 14px !important;
-  }
-  body[data-ll-game="angka"] .boards {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-    height: auto !important;
-  }
-  body[data-ll-game="angka"] .player-board {
-    height: auto !important;
-    padding: 14px !important;
-  }
-  body[data-ll-game="angka"] .number-grid,
-  body[data-ll-game="angka"] .blank-grid {
+  /* Compact Corner HUD Orbs */
+  body[data-ll-game] .ll-global-hud,
+  body[data-ll-game="monopoli"] .ll-game-hud.ll-hud-vertical {
+    top: 8px !important;
+    right: 8px !important;
     gap: 6px !important;
   }
-  body[data-ll-game="angka"] .number-cell,
-  body[data-ll-game="angka"] .blank-cell {
-    min-height: 42px !important;
-    font-size: 1rem !important;
-    border-radius: 10px !important;
-  }
-  body[data-ll-game="angka"] .ll-angka-board-actions {
-    margin-top: 10px !important;
-    gap: 10px !important;
+  body[data-ll-game] .ll-game-hud .ll-hud-orb,
+  body[data-ll-game] .ll-music-fab {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 0.88rem !important;
   }
 
-  /* 6. Sambung Cerita (Cerita): Clean Spacious Layout + Smooth Scroll */
-  body[data-ll-game="cerita"] {
-    height: auto !important;
-    min-height: 100dvh !important;
-    overflow-y: auto !important;
-    padding: 10px 60px 20px 14px !important;
+  /* 3. TRUTH OR DARE (trueordare.html): Centered Wheel + Zero Clipping */
+  body[data-ll-game="trueordare"] {
+    height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
   }
-  body[data-ll-game="cerita"] .screen.active {
-    height: auto !important;
-    min-height: calc(100dvh - 20px) !important;
-    padding: 16px 18px !important;
-    gap: 14px !important;
-    overflow: visible !important;
-  }
-  body[data-ll-game="cerita"] .players-row {
-    gap: 12px !important;
-  }
-  body[data-ll-game="cerita"] .letter-box {
-    padding: 14px 18px !important;
-  }
-  body[data-ll-game="cerita"] .letter {
-    font-size: clamp(2.4rem, 9vh, 3.6rem) !important;
-  }
-  body[data-ll-game="cerita"] .game-actions {
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-  }
-
-  /* 7. Couple Drawing (Gambar): Clean Non-Overlapping Flow + Action Button Below on Slide */
-  body[data-ll-game="gambar"] {
-    height: auto !important;
-    min-height: 100dvh !important;
-    overflow-y: auto !important;
-    padding: 12px 60px 26px 14px !important;
-  }
-  body[data-ll-game="gambar"] .page,
-  body[data-ll-game="gambar"] main {
-    height: auto !important;
-    min-height: calc(100dvh - 24px) !important;
-    overflow: visible !important;
-  }
-  body[data-ll-game="gambar"] #gameScreen.active {
+  body[data-ll-game="trueordare"] .game-container {
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 52px !important; /* Symmetric left/right so wheel is dead-center! */
+    margin: 0 auto !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    height: auto !important;
-    min-height: calc(100dvh - 24px) !important;
-    padding: 16px 18px 20px !important;
-    gap: 14px !important;
-    overflow: visible !important;
+    justify-content: center !important;
+    gap: 10px !important;
   }
-  body[data-ll-game="gambar"] .mode-grid {
+  body[data-ll-game="trueordare"] .game-container .title-box {
+    margin: 0 0 4px !important;
+  }
+  body[data-ll-game="trueordare"] .game-container .title-box h1 {
+    font-size: 1.2rem !important;
+    line-height: 1.05 !important;
+  }
+  body[data-ll-game="trueordare"] .wheel-container {
+    width: min(calc(100dvh - 82px), 300px) !important;
+    height: min(calc(100dvh - 82px), 300px) !important;
+    margin: 6px auto 0 !important;
+  }
+  body[data-ll-game="trueordare"] .wheel-center-btn {
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 0.7rem !important;
+  }
+
+  /* 4. BOTOL PERASAAN (jujur.html): Side-by-Side 2-Player Arena Centered in 1 Screen */
+  body[data-ll-game="jujur"] {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  body[data-ll-game="jujur"] .game-container {
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 50px !important; /* Symmetric horizontal centering */
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+  body[data-ll-game="jujur"] .title-box {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="jujur"] .title-box h1 {
+    font-size: 1.15rem !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="jujur"] .title-box p {
+    display: none !important;
+  }
+  body[data-ll-game="jujur"] .dual-sides {
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: min(760px, 100%) !important;
+    gap: 10px !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 46px) !important;
+  }
+  body[data-ll-game="jujur"] .player-side {
+    padding: 8px 10px !important;
+    border-radius: 18px !important;
+    justify-content: space-between !important;
+  }
+  body[data-ll-game="jujur"] .player-header {
+    margin-bottom: 4px !important;
+    padding-bottom: 5px !important;
+    gap: 7px !important;
+  }
+  body[data-ll-game="jujur"] .player-avatar {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  body[data-ll-game="jujur"] .player-title {
+    font-size: 0.82rem !important;
+  }
+  body[data-ll-game="jujur"] .jars-grid {
+    gap: 5px !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    align-content: center !important;
+  }
+  body[data-ll-game="jujur"] .jar-card {
+    padding: 4px 2px !important;
+    border-radius: 10px !important;
+  }
+  body[data-ll-game="jujur"] .jar-container {
+    width: 32px !important;
+    height: 44px !important;
+  }
+  body[data-ll-game="jujur"] .jar-label {
+    font-size: 0.56rem !important;
+    margin-top: 2px !important;
+  }
+  body[data-ll-game="jujur"] .jar-level-text {
+    font-size: 0.5rem !important;
+  }
+  body[data-ll-game="jujur"] .ll-jujur-finish-btn {
+    margin-top: 5px !important;
+    padding: 6px 10px !important;
+    min-height: 30px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* 5. CARI KATA (labirin.html): Keep Crisp Centered Single-Screen Fit */
+  body[data-ll-game="labirin"] {
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="labirin"] .game-container {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding: 6px 12px 58px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="labirin"] .ll-global-hud {
+    top: auto !important;
+    right: auto !important;
+    bottom: 8px !important;
+    left: 10px !important;
+    flex-direction: row !important;
+  }
+
+  /* 6. ONE WORD (belajar.html): Centered 2-Column Arena + Compact Modals + Clear HUD Clearance */
+  body[data-ll-game="belajar"] {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 6px 52px !important; /* Symmetric left/right so HUD never overlaps Score pill */
+  }
+  body[data-ll-game="belajar"] .app {
+    width: min(760px, 100%) !important;
+    max-height: calc(100dvh - 12px) !important;
+    margin: auto !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+  body[data-ll-game="belajar"] .modal {
+    z-index: 20000 !important;
+    background: rgba(74, 18, 48, 0.72) !important;
+    backdrop-filter: blur(12px) !important;
+    padding: 8px 14px !important;
+  }
+  body[data-ll-game="belajar"] .profile-modal-content {
+    width: min(520px, calc(100vw - 28px)) !important;
+    max-height: calc(100dvh - 16px) !important;
+    overflow-y: auto !important;
+    padding: 14px 18px !important;
+    border-radius: 24px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #fff0f6 100%) !important;
+    border: 3px solid #f7b8d2 !important;
+    box-shadow: 0 10px 0 #df8cae, 0 24px 55px rgba(74, 18, 48, 0.35) !important;
+    color: #4a1530 !important;
+  }
+  body[data-ll-game="belajar"] .profile-modal-content .modal-top {
+    margin-bottom: 4px !important;
+    color: #c4185e !important;
+  }
+  body[data-ll-game="belajar"] .profile-modal-content .modal-title {
+    font-family: 'Fredoka', sans-serif !important;
+    font-size: 1.35rem !important;
+    color: #8a1647 !important;
+    margin-bottom: 4px !important;
+  }
+  body[data-ll-game="belajar"] .profile-modal-content .modal-sub {
+    font-size: 0.76rem !important;
+    color: #6b2949 !important;
+    line-height: 1.35 !important;
+  }
+  body[data-ll-game="belajar"] .profile-setup-grid {
+    margin: 10px 0 12px !important;
+    gap: 10px !important;
+  }
+  body[data-ll-game="belajar"] .learn-profile-preview {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  body[data-ll-game="belajar"] .profile-choice select {
+    padding: 8px 10px !important;
+    background: #ffffff !important;
+    color: #4a1530 !important;
+    border: 2px solid #f3b5cf !important;
+  }
+  /* Compact 3-Column How-To Modal in One Word so Close button fits inside 390px without scrolling */
+  body[data-ll-game="belajar"] #howtoModal .howto-box {
+    width: min(800px, calc(100vw - 24px)) !important;
+    max-width: 800px !important;
+    max-height: calc(100dvh - 16px) !important;
+    padding: 12px 16px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px 8px !important;
+  }
+  body[data-ll-game="belajar"] #howtoModal .howto-box .eyebrow,
+  body[data-ll-game="belajar"] #howtoModal .howto-box .howto-intro,
+  body[data-ll-game="belajar"] #howtoModal .howto-box .howto-tip {
+    display: none !important;
+  }
+  body[data-ll-game="belajar"] #howtoModal .howto-box h2 {
+    font-size: 1.2rem !important;
+    margin: 0 0 2px !important;
+  }
+  body[data-ll-game="belajar"] #howtoModal .howto-box h2 br {
+    display: none !important;
+  }
+  body[data-ll-game="belajar"] #howtoModal .howto-step {
+    padding: 7px 9px !important;
+    gap: 7px !important;
+  }
+  body[data-ll-game="belajar"] #howtoModal .howto-step .step-content strong {
+    font-size: 0.74rem !important;
+    margin-bottom: 2px !important;
+  }
+  body[data-ll-game="belajar"] #howtoModal .howto-step .step-content p {
+    font-size: 0.64rem !important;
+    line-height: 1.28 !important;
+  }
+  body[data-ll-game="belajar"] #howtoModal .close-howto {
+    margin-top: 2px !important;
+    padding: 7px 18px !important;
+    min-height: 34px !important;
+    font-size: 0.78rem !important;
+  }
+  /* Compact Round Setup Screen (#setup) fitting 100% inside 390px */
+  body[data-ll-game="belajar"]:has(#setup.active) .topbar {
+    display: none !important;
+  }
+  body[data-ll-game="belajar"] #setup.active {
+    padding: 12px 18px !important;
+    border-radius: 22px !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .section-head {
+    margin-bottom: 8px !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .section-head h2 {
+    font-size: 1.3rem !important;
+    margin: 0 0 2px !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .section-head p {
+    font-size: 0.76rem !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .players {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    margin-bottom: 8px !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .field input {
+    padding: 8px 12px !important;
+    font-size: 0.84rem !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .options {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin: 8px 0 10px !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .option-row {
+    padding: 8px 10px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .actions {
+    flex-direction: row !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    margin-top: 6px !important;
+  }
+  body[data-ll-game="belajar"] #setup.active .actions button {
+    min-height: 38px !important;
+    padding: 8px 18px !important;
+    font-size: 0.82rem !important;
+  }
+  /* Compact Centered Active Game Arena (#game) */
+  body[data-ll-game="belajar"] #game.active {
+    gap: 6px 12px !important;
+    align-items: stretch !important;
+    padding: 4px 0 !important;
+  }
+  body[data-ll-game="belajar"] #game.active .game-head {
+    padding: 5px 12px !important;
+  }
+  body[data-ll-game="belajar"] #game.active .progress {
+    margin: 0 !important;
+    height: 5px !important;
+  }
+  body[data-ll-game="belajar"] #game.active .round-info,
+  body[data-ll-game="belajar"] #game.active .score {
+    font-size: 0.76rem !important;
+    padding: 4px 10px !important;
+  }
+  body[data-ll-game="belajar"] #game.active > .spin-card,
+  body[data-ll-game="belajar"] #game.active > .selected-word-box {
+    padding: 8px 14px !important;
+    border-radius: 20px !important;
+  }
+  body[data-ll-game="belajar"] .spin-card .instruction {
+    display: none !important;
+  }
+  body[data-ll-game="belajar"] .wheel-wrap {
+    width: min(148px, calc(100dvh - 175px)) !important;
+    height: min(148px, calc(100dvh - 175px)) !important;
+    margin: 4px auto 6px !important;
+  }
+  body[data-ll-game="belajar"] #spin,
+  body[data-ll-game="belajar"] #spinBtn,
+  body[data-ll-game="belajar"] .spin-card button {
+    padding: 7px 16px !important;
+    min-height: 34px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* 7. LOVEPOLLY (monopoli.html): Full Widescreen 11x11 Board Centered Inside Viewport */
+  body[data-ll-game="monopoli"]:not(.starting) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 48px !important; /* Symmetric left/right centering */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="monopoli"] .game-container {
+    width: 100% !important;
+    height: calc(100dvh - 12px) !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 12px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="monopoli"] .board-panel {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="monopoli"] .monopoly-board {
+    width: min(calc(100vw - 96px), calc((100dvh - 12px) * 1.62)) !important;
+    height: calc(100dvh - 12px) !important;
+    min-height: 0 !important;
+    max-width: calc(100vw - 96px) !important;
+    max-height: calc(100dvh - 12px) !important;
+    margin: 0 auto !important;
+  }
+  body[data-ll-game="monopoli"] .center-logo.ll-arena-2col {
+    grid-template-columns: 1.05fr auto !important;
+    gap: 8px !important;
+    padding: 6px 10px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col {
+    gap: 4px !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .ll-players-stack {
+    gap: 5px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .center-photo-circle {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .player-card {
+    padding: 3px 7px !important;
+    min-height: 0 !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .player-info h4 {
+    font-size: 0.68rem !important;
+  }
+  body[data-ll-game="monopoli"] .ll-player-step-btn {
+    margin-top: 2px !important;
+    padding: 3px 7px !important;
+    min-height: 22px !important;
+    font-size: 0.58rem !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-left-col .ll-clickable-dice {
+    width: 62px !important;
+    height: 62px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-2col .arena-challenge-zone {
+    width: 126px !important;
+    max-width: 126px !important;
+    height: min(100%, 172px) !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-2col .ll-deal-mini:not(.has-saved-card) .ll-deal-circle {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  body[data-ll-game="monopoli"] .ll-arena-2col .ll-deal-mini:not(.has-saved-card) .ll-deal-circle-title {
+    font-size: 0.58rem !important;
+  }
+
+  /* 8. FOTO PUZZLE (puzzle.html): Matching Frame & Grid Centered Cleanly */
+  body[data-ll-game="puzzle"] {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 52px !important; /* Symmetric horizontal centering */
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+  body[data-ll-game="puzzle"] .header {
+    margin: 0 !important;
+  }
+  body[data-ll-game="puzzle"] .header h1 {
+    font-size: 1.2rem !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="puzzle"] .puzzle-wrapper {
+    width: min(calc(100dvh - 54px), calc(100vw - 120px)) !important;
+    height: min(calc(100dvh - 54px), calc(100vw - 120px)) !important;
+    padding: 8px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="puzzle"] #puzzleBoard {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  body[data-ll-game="puzzle"] .bottom-controls {
+    display: none !important;
+  }
+
+  /* 9. TIC-TAC-TOE (tictac.html): Centered Square Board + Flanking Player Cards */
+  body[data-ll-game="tictac"] {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  body[data-ll-game="tictac"] .game-container {
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    padding: 6px 50px !important; /* Symmetric left/right centering */
+    margin: 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="tictac"] .title-box {
+    margin: 0 !important;
+  }
+  body[data-ll-game="tictac"] .title-box h1 {
+    font-size: 1.15rem !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="tictac"] .main-game-layout {
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+  body[data-ll-game="tictac"] .board-wrapper {
+    width: min(calc(100dvh - 54px), calc(100vw - 370px)) !important;
+    height: min(calc(100dvh - 54px), calc(100vw - 370px)) !important;
+    padding: 6px !important;
+  }
+  body[data-ll-game="tictac"] .player-card {
+    width: 124px !important;
+    padding: 8px !important;
+  }
+  body[data-ll-game="tictac"] .player-avatar {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  /* 10. ULAR TANGGA (ulartangga.html): Full 10x10 Board + Compact Sidebar Centered */
+  body[data-ll-game="ulartangga"] {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 50px 6px 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-global-hud {
+    flex-direction: column !important;
+    top: 8px !important;
+    right: 8px !important;
+  }
+  body[data-ll-game="ulartangga"] .app {
+    width: min(820px, 100%) !important;
+    height: calc(100dvh - 12px) !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 12px) !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="ulartangga"] .topbar,
+  body[data-ll-game="ulartangga"] .board-head {
+    display: none !important;
+  }
+  body[data-ll-game="ulartangga"] .game-grid {
+    height: 100% !important;
+    min-height: 0 !important;
+    grid-template-columns: 188px minmax(0, 1fr) !important;
+    gap: 8px !important;
+    padding: 6px !important;
+    align-items: stretch !important;
+  }
+  body[data-ll-game="ulartangga"] .panel {
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 7px 8px !important;
+    gap: 5px !important;
+    overflow-y: auto !important;
+  }
+  body[data-ll-game="ulartangga"] .panel-title,
+  body[data-ll-game="ulartangga"] .stats {
+    display: none !important;
+  }
+  body[data-ll-game="ulartangga"] .players {
+    flex: 0 0 auto !important;
+    gap: 5px !important;
+  }
+  body[data-ll-game="ulartangga"] .player {
+    padding: 5px 7px !important;
+    gap: 4px !important;
+  }
+  body[data-ll-game="ulartangga"] .avatar {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-mid-roll,
+  body[data-ll-game="ulartangga"] .ll-ut-step-btn {
+    min-height: 28px !important;
+    padding: 4px 8px !important;
+    font-size: 0.68rem !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-saved-card {
+    min-height: 92px !important;
+    max-height: 130px !important;
+    padding: 4px !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-saved-card:not(.has-saved-card) .ll-deal-circle {
+    width: 68px !important;
+    height: 68px !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-saved-card:not(.has-saved-card) .ll-deal-circle-icon {
+    font-size: 1rem !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-saved-card:not(.has-saved-card) .ll-deal-circle-title {
+    font-size: 0.56rem !important;
+  }
+  body[data-ll-game="ulartangga"] .board-area {
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="ulartangga"] .board-shell {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    padding: 5px !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="ulartangga"] .board {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  /* Compact Cara Bermain modal in Ular Tangga so SIAP BERMAIN fits inside 390px */
+  body[data-ll-game="ulartangga"] #coverRulesOverlay .modal {
+    width: min(810px, calc(100vw - 24px)) !important;
+    max-height: calc(100dvh - 16px) !important;
+    overflow-y: auto !important;
+    padding: 10px 14px !important;
+  }
+  body[data-ll-game="ulartangga"] #coverRulesOverlay h2 {
+    font-size: 1.25rem !important;
+    margin: 0 0 6px !important;
+  }
+  body[data-ll-game="ulartangga"] #coverRulesOverlay .event-copy.ll-ut-rules-layout {
+    gap: 10px !important;
+    margin: 0 0 8px !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-steps {
+    gap: 6px !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-step {
+    padding: 7px 8px !important;
+    border-radius: 12px !important;
+    gap: 2px !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-step b {
+    font-size: 0.72rem !important;
+  }
+  body[data-ll-game="ulartangga"] .ll-ut-step p {
+    font-size: 0.62rem !important;
+    line-height: 1.26 !important;
+  }
+  body[data-ll-game="ulartangga"] #coverRulesOverlay .guide-section {
+    padding: 8px 10px !important;
+    gap: 5px !important;
+    border-radius: 14px !important;
+  }
+  body[data-ll-game="ulartangga"] #coverRulesOverlay .guide-section .tip {
+    padding: 5px 7px !important;
+    font-size: 0.62rem !important;
+    line-height: 1.25 !important;
+  }
+  body[data-ll-game="ulartangga"] #coverRulesOverlay #closeCoverRulesBtn {
+    min-height: 34px !important;
+    padding: 7px 18px !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* 11. YES OR NO (yesorno.html): Centered Side-by-Side Wheel + Hub SPIN Button Intact */
+  body[data-ll-game="yesorno"] {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 50px !important; /* Symmetric horizontal centering! */
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+  body[data-ll-game="yesorno"] .header h1 {
+    font-size: 1.25rem !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="yesorno"] .header p {
+    display: none !important;
+  }
+  body[data-ll-game="yesorno"] .ll-yn-arena {
+    width: min(720px, 100%) !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    grid-template-columns: auto minmax(250px, 340px) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 16px !important;
+  }
+  body[data-ll-game="yesorno"] .wheel-wrapper {
+    width: auto !important;
+    height: auto !important;
+    padding: 8px !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="yesorno"] .wheel-container {
+    position: relative !important;
+    width: min(260px, calc(100dvh - 76px)) !important;
+    height: min(260px, calc(100dvh - 76px)) !important;
+  }
+  body[data-ll-game="yesorno"] .spin-btn {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 54px !important;
+    height: 54px !important;
+    padding: 0 !important;
+    font-size: 0.74rem !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="yesorno"] .spin-btn:hover {
+    transform: translate(-50%, -50%) scale(1.05) !important;
+  }
+  body[data-ll-game="yesorno"] .spin-btn:active {
+    transform: translate(-50%, -50%) scale(0.95) !important;
+  }
+  body[data-ll-game="yesorno"] .challenge-section {
+    height: auto !important;
+    padding: 12px 14px !important;
+    gap: 8px !important;
+  }
+  body[data-ll-game="yesorno"] .challenge-card-box {
+    min-height: 76px !important;
+    padding: 10px 12px !important;
+  }
+
+  /* 12. FIND THE NUMBER (angka.html): 3-Column Arena Without Grid Protruding Over Buttons */
+  body[data-ll-game="angka"] {
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="angka"] #gamePage.active {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 6px 48px 6px 10px !important;
+    gap: 4px !important;
+  }
+  body[data-ll-game="angka"] .game-layout {
+    grid-template-columns: minmax(150px, 1fr) minmax(260px, 1.75fr) minmax(150px, 1fr) !important;
+    gap: 8px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  body[data-ll-game="angka"] .player-board,
+  body[data-ll-game="angka"] .number-board {
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 6px 8px !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="angka"] .blank-grid {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    gap: 2px !important;
+    padding: 3px !important;
+  }
+  body[data-ll-game="angka"] .blank-cell {
+    min-height: 0 !important;
+    height: 100% !important;
+    font-size: 0.56rem !important;
+    border-radius: 5px !important;
+  }
+  body[data-ll-game="angka"] .number-grid {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    gap: 3px !important;
+  }
+  body[data-ll-game="angka"] .number-cell {
+    min-height: 0 !important;
+    height: 100% !important;
+    font-size: 0.68rem !important;
+    border-radius: 7px !important;
+  }
+  body[data-ll-game="angka"] .ll-angka-player-actions .btn {
+    min-height: 28px !important;
+    padding: 5px 6px !important;
+    font-size: 0.66rem !important;
+  }
+
+  /* 13. COUPLE BOOK (book.html): Full Viewport Studio + Clear HUD Position */
+  body[data-ll-game="book"] {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="book"] #libraryPage:not(.hidden),
+  body[data-ll-game="book"] #builderPage:not(.hidden),
+  body[data-ll-game="book"] #readerPage:not(.hidden) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  body[data-ll-game="book"] .ll-global-hud {
+    top: 8px !important;
+    right: 10px !important;
+    bottom: auto !important;
+    left: auto !important;
+  }
+  body[data-ll-game="book"] .ll-global-hud .ll-hud-orb {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 0.84rem !important;
+  }
+  body[data-ll-game="book"] .builder-sidebar {
+    padding: 5px 8px !important;
+    margin-right: 42px !important;
+    width: calc(100% - 42px) !important;
+  }
+  body[data-ll-game="book"] .ll-lib-toolbar {
+    padding: 6px 12px !important;
+    margin-right: 42px !important;
+    width: calc(100% - 42px) !important;
+  }
+  body[data-ll-game="book"] .empty-library {
+    padding: 20px 24px !important;
+    border-radius: 24px !important;
+  }
+  body[data-ll-game="book"] main.editor {
+    padding: 10px 14px !important;
+  }
+
+  /* 14. SAMBUNG CERITA (cerita.html): Non-Overlapping 1-Screen Arena & Compact Cara Main */
+  body[data-ll-game="cerita"]:has(#howToScreen.active) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  body[data-ll-game="cerita"]:has(#howToScreen.active) .app {
+    height: 100dvh !important;
+    width: 100% !important;
+    padding: 8px 50px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active {
+    width: min(760px, 100%) !important;
+    max-height: calc(100dvh - 16px) !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .content-card {
+    width: 100% !important;
+    max-height: calc(100dvh - 16px) !important;
+    overflow-y: auto !important;
+    padding: 12px 16px !important;
+    border-radius: 24px !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .page-heading {
+    margin-bottom: 8px !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .page-heading .eyebrow {
+    display: none !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .page-heading h2 {
+    font-size: 1.25rem !important;
+    margin: 0 0 2px !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .page-heading p {
+    font-size: 0.76rem !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .rules {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin: 0 0 10px !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .rule {
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .rule h3 {
+    font-size: 0.78rem !important;
+    margin: 4px 0 3px !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .rule p {
+    font-size: 0.66rem !important;
+    line-height: 1.3 !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .example-box {
+    display: none !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .info-box {
+    padding: 7px 12px !important;
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+    margin: 0 0 10px !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .center-actions {
+    margin-top: 4px !important;
+    gap: 10px !important;
+  }
+  body[data-ll-game="cerita"] #howToScreen.active .center-actions .btn {
+    min-height: 36px !important;
+    padding: 7px 18px !important;
+    font-size: 0.8rem !important;
+  }
+  body[data-ll-game="cerita"]:has(#gameScreen.active) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  body[data-ll-game="cerita"]:has(#gameScreen.active) .app {
+    height: 100dvh !important;
+    width: 100% !important;
+  }
+  body[data-ll-game="cerita"] #gameScreen.active {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 6px 50px !important; /* Symmetric horizontal centering */
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  body[data-ll-game="cerita"] .game-top {
+    padding: 4px 14px !important;
+    width: min(740px, 100%) !important;
+    flex-shrink: 0 !important;
+  }
+  body[data-ll-game="cerita"] .player-grid {
+    width: min(740px, 100%) !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
     gap: 12px !important;
   }
-  body[data-ll-game="gambar"] .ll-gambar-stage,
-  body[data-ll-game="gambar"] #gameScreen:has(#result:not(.hidden)) .ll-gambar-stage {
-    flex: none !important;
-    height: auto !important;
+  body[data-ll-game="cerita"] .player-card {
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 8px 12px !important;
+    gap: 4px !important;
+  }
+  body[data-ll-game="cerita"] .player-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    aspect-ratio: 1 / 1 !important;
+    flex-shrink: 0 !important;
+  }
+  body[data-ll-game="cerita"] .letter-box {
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: 1 1 0 !important;
+    padding: 4px 10px !important;
+    margin: 2px auto !important;
+  }
+  body[data-ll-game="cerita"] .letter {
+    font-size: clamp(2rem, 11dvh, 2.8rem) !important;
+  }
+  body[data-ll-game="cerita"] .letter-caption {
+    font-size: 0.7rem !important;
+  }
+  body[data-ll-game="cerita"] .ll-cerita-card-actions {
+    margin-top: 4px !important;
+    gap: 6px !important;
+  }
+  body[data-ll-game="cerita"] .ll-cerita-card-actions .result-btn {
+    min-height: 30px !important;
+    padding: 5px 10px !important;
+    font-size: 0.76rem !important;
+  }
+  body[data-ll-game="cerita"] .ll-cerita-bottom-bar {
+    position: static !important;
+    margin: 0 auto !important;
+    width: min(740px, 100%) !important;
+    flex-shrink: 0 !important;
+  }
+  body[data-ll-game="cerita"] .ll-cerita-bottom-btns {
+    grid-template-columns: repeat(2, minmax(170px, 230px)) !important;
+    gap: 10px !important;
+  }
+  body[data-ll-game="cerita"] #startTimerBtn,
+  body[data-ll-game="cerita"] #nextRoundBtn {
+    min-height: 34px !important;
+    padding: 7px 14px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* 15. COUPLE DRAWING (gambar.html): Centered 1-Screen Arena Without Double Scrollbars */
+  body[data-ll-game="gambar"] {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 6px 50px !important; /* Symmetric horizontal centering */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="gambar"] .page,
+  body[data-ll-game="gambar"] main {
+    width: min(760px, 100%) !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    gap: 6px !important;
+    justify-content: center !important;
+  }
+  body[data-ll-game="gambar"] .header .eyebrow,
+  body[data-ll-game="gambar"] .header .subtitle {
+    display: none !important;
+  }
+  body[data-ll-game="gambar"] .header .title {
+    font-size: 1.25rem !important;
+    margin: 0 !important;
+  }
+  body[data-ll-game="gambar"] .mode-card {
+    padding: 10px 14px !important;
+  }
+  body[data-ll-game="gambar"] .start-wrapper {
+    margin-top: 8px !important;
+  }
+  body[data-ll-game="gambar"] #gameScreen.active {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 4px 0 !important;
+    gap: 6px !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+  body[data-ll-game="gambar"] .ll-gambar-stage {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
     max-height: none !important;
     width: 100% !important;
-    gap: 14px !important;
-  }
-  body[data-ll-game="gambar"] #gameScreen:has(#result:not(.hidden)) .ll-gambar-stage {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+    gap: 10px !important;
   }
   body[data-ll-game="gambar"] .reference-area:not(.hidden),
   body[data-ll-game="gambar"] .ll-capture-card:not(.hidden) {
-    flex: none !important;
-    height: auto !important;
-    max-height: none !important;
-    min-height: 250px !important;
-    padding: 14px 16px !important;
+    flex: 1 1 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding: 8px 12px !important;
+    gap: 4px !important;
   }
   body[data-ll-game="gambar"] .reference-image {
-    flex: none !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
     width: auto !important;
     max-width: 100% !important;
-    max-height: 280px !important;
-    height: auto !important;
+    object-fit: contain !important;
+  }
+  body[data-ll-game="gambar"] .memory-drawing:not(.hidden) {
+    padding: 16px 22px !important;
+    gap: 8px !important;
+  }
+  body[data-ll-game="gambar"] .big-timer {
+    font-size: 3.2rem !important;
+    margin: 2px 0 !important;
   }
   body[data-ll-game="gambar"] .actions {
-    position: static !important;
-    flex: none !important;
-    width: 100% !important;
-    margin: 4px auto 0 !important;
-    padding-bottom: 4px !important;
-  }
-
-  /* 8. Yes or No / Truth or Dare / One Word: Unclipped Cards + Clean Action Buttons Below */
-  body[data-ll-game="yesorno"] .ll-yn-arena,
-  body[data-ll-game="trueordare"] .game-container,
-  body[data-ll-game="belajar"] .game-shell {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding: 14px 60px 22px 16px !important;
-  }
-  body[data-ll-game="yesorno"] .ll-yn-arena {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
-    gap: 16px !important;
-  }
-  body[data-ll-game="yesorno"] .wheel-col,
-  body[data-ll-game="yesorno"] .card-col,
-  body[data-ll-game="yesorno"] .challenge-card,
-  body[data-ll-game="trueordare"] .arena-grid,
-  body[data-ll-game="trueordare"] .wheel-section,
-  body[data-ll-game="trueordare"] .number-grid-section,
-  body[data-ll-game="belajar"] .main-grid,
-  body[data-ll-game="belajar"] .wheel-card,
-  body[data-ll-game="belajar"] .result-card {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-  body[data-ll-game="yesorno"] .wheel-wrapper,
-  body[data-ll-game="trueordare"] .wheel-wrapper {
-    width: min(300px, 42vw) !important;
-    height: min(300px, 42vw) !important;
-    margin: 0 auto 10px !important;
-  }
-
-  /* 9. Botol Perasaan (Jujur) & Cari Kata (Labirin): Clean Non-Overlapping Grid & Bottom Controls */
-  body[data-ll-game="jujur"] .container,
-  body[data-ll-game="labirin"] .container,
-  body[data-ll-game="puzzle"] .game-container,
-  body[data-ll-game="book"] .app-shell {
-    height: auto !important;
-    max-height: none !important;
-    min-height: calc(100dvh - 16px) !important;
-    overflow: visible !important;
-    padding: 14px 60px 22px 16px !important;
-  }
-  body[data-ll-game="jujur"] .players-wrapper,
-  body[data-ll-game="jujur"] .game-shell,
-  body[data-ll-game="labirin"] .board-layout,
-  body[data-ll-game="labirin"] .word-grid-card,
-  body[data-ll-game="puzzle"] .puzzle-wrapper {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-  body[data-ll-game="puzzle"] #puzzleBoard {
-    width: min(calc(100vw - 320px), 340px) !important;
-    height: min(calc(100vw - 320px), 340px) !important;
-  }
-
-  /* 10. Couple Book: Stack Editor & Live Preview cleanly on small mobile */
-  body[data-ll-game="book"] #builderPage,
-  body[data-ll-game="book"] #libraryPage,
-  body[data-ll-game="book"] .builder-layout,
-  body[data-ll-game="book"] .live-preview {
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-  body[data-ll-game="book"] .builder-layout {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
-
-  /* Universal Guarantee: Bottom Action Bars never overlap cards in Mobile Landscape */
-  body[data-ll-game] .bottom-controls,
-  body[data-ll-game] .controls,
-  body[data-ll-game] .game-actions,
-  body[data-ll-game] .actions,
-  body[data-ll-game] .preview-nav {
-    position: static !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
     flex-shrink: 0 !important;
-    margin-top: 12px !important;
-    padding-bottom: 4px !important;
+  }
+  body[data-ll-game="gambar"] .actions .action-btn {
+    min-height: 36px !important;
+    padding: 8px 20px !important;
+    font-size: 0.84rem !important;
   }
 }
 

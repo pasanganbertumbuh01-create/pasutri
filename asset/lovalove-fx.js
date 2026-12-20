@@ -15,11 +15,11 @@
   let audioEnabled = localStorage.getItem('lovalove_sfx') !== 'off';
 
   /* ---------- BACKGROUND MUSIC ---------- */
-  const isControllerPage = /(?:^|\/)controller\.html$/i.test(window.location.pathname || '');
+  const isControllerPage = /(?:^|\/)(?:controller\.html|console(?:\/(?:index\.html)?)?)$/i.test(window.location.pathname || '');
   const isBookPage =
     (document.body && document.body.dataset && document.body.dataset.llGame === 'book') ||
     /(?:^|\/)book\.html$/i.test(window.location.pathname || '');
-  const bgmSrc = isBookPage ? 'asset/music/song_book.mp3' : 'asset/music/Ready_for_the_Punchline.mp3';
+  const bgmSrc = isBookPage ? '/asset/music/song_book.mp3' : '/asset/music/Ready_for_the_Punchline.mp3';
   const bgmStorageKey = isBookPage ? 'lovalove_bgm_time_book' : 'lovalove_bgm_time';
   const bgm = new Audio(bgmSrc);
   bgm.loop = true;
@@ -802,7 +802,11 @@
   /* ---------- PWA SERVICE WORKER REGISTRATION (CLEAN STANDALONE WEB APP) ---------- */
   if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      if (isControllerPage) {
+        navigator.serviceWorker.register('/console/sw.js', { scope: '/console/' }).catch(function () {});
+      } else {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      }
     });
   }
 })();
